@@ -15,6 +15,7 @@ import { PostComposer } from '../components/domain/PostComposer';
 import { ReportSheet } from '../components/domain/ReportSheet';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useAuthModal } from '../context/AuthModalContext';
 import { useSocket } from '../context/SocketContext';
 import { useStaggerReveal } from '../lib/gsapMotion';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
@@ -29,6 +30,7 @@ function getGreeting(): string {
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const { socket } = useSocket();
   const [feedMode, setFeedMode] = useState<'latest' | 'recommended'>('latest');
   const [posts, setPosts] = useState<PostItem[]>([]);
@@ -202,7 +204,7 @@ export function HomePage() {
             ) : (
               <div className="w-full flex items-center justify-between gap-3">
                 <span className="text-[15px] font-medium">Đăng nhập để đăng bài, nhắn tin và gửi quà LIVE</span>
-                <Button size="sm" onClick={() => navigate('/auth')}>
+                <Button size="sm" onClick={() => openAuthModal('login')}>
                   Đăng nhập
                 </Button>
               </div>

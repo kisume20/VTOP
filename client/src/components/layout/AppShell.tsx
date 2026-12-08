@@ -24,6 +24,7 @@ import {
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import { Avatar, Button, IconButton } from '../ui';
 import { MessengerDropdown } from '../domain/MessengerDropdown';
 import { CrownBadge } from '../domain/CrownBadge';
@@ -112,6 +113,7 @@ export function AppShell({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user, refreshMe } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const { unreadMessages, unreadNotifications } = useSocket();
   const { theme, toggleTheme } = useTheme();
   const [msgMenuOpen, setMsgMenuOpen] = useState(false);
@@ -150,7 +152,7 @@ export function AppShell({
 
   const toggleMessengerMenu = () => {
     if (!user) {
-      navigate('/auth');
+      openAuthModal('login');
       return;
     }
     setMsgMenuOpen((v) => !v);
@@ -543,7 +545,7 @@ export function AppShell({
               <div className="vtop-elevated rounded-2xl p-4 space-y-2.5">
                 <div className="text-[15px] font-bold">Tham gia VTOP</div>
                 <p className="text-[13px] vtop-muted">Kết nối bạn bè, phát LIVE, đấu PK và nhận quà tặng.</p>
-                <Button fullWidth size="sm" onClick={() => navigate('/auth')}>
+                <Button fullWidth size="sm" onClick={() => openAuthModal('login')}>
                   Đăng nhập / Đăng ký
                 </Button>
               </div>

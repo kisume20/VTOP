@@ -29,6 +29,7 @@ import { Avatar, BottomSheet, Button, LoadingIndicator } from '../ui';
 import { formatRelativeTime } from '../../lib/format';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthModal } from '../../context/AuthModalContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 import { CommentSection } from './CommentSection';
@@ -85,6 +86,7 @@ export function PostCard({
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const { openChatWithUser } = useChatDock();
@@ -139,7 +141,7 @@ export function PostCard({
   const handleReact = async (reaction: ReactionType) => {
     setShowReactions(false);
     if (!user) {
-      navigate('/auth');
+      openAuthModal('login');
       return;
     }
     const prev = localPost;
@@ -164,7 +166,7 @@ export function PostCard({
 
   const handleVote = async (optionId: string) => {
     if (!user) {
-      navigate('/auth');
+      openAuthModal('login');
       return;
     }
     try {
@@ -224,7 +226,7 @@ export function PostCard({
 
   const handleShare = async () => {
     if (!user) {
-      navigate('/auth');
+      openAuthModal('login');
       return;
     }
     try {
