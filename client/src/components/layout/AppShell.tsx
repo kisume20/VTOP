@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Clapperboard, Home, MessageCircle, Radio, Search, User, Users } from 'lucide-react';
+import { Bell, Clapperboard, Home, MessageCircle, Moon, Radio, Search, Sun, User, Users } from 'lucide-react';
 import { useSocket } from '../../context/SocketContext';
+import { useTheme } from '../../context/ThemeContext';
 import { IconButton } from '../ui';
 import { animatePop, usePageEnter } from '../../lib/gsapMotion';
 
@@ -25,6 +26,7 @@ export function AppShell({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { unreadMessages, unreadNotifications } = useSocket();
+  const { theme, toggleTheme } = useTheme();
   const mainRef = useRef<HTMLElement>(null);
 
   usePageEnter(mainRef, [pathname]);
@@ -53,6 +55,12 @@ export function AppShell({
             </button>
 
             <div className="flex items-center gap-2">
+              <IconButton
+                label={theme === 'dark' ? 'Chuyển sang giao diện Sáng dịu' : 'Chuyển sang giao diện Tối'}
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? <Sun className="w-5 h-5 text-[#F7B731]" /> : <Moon className="w-5 h-5" />}
+              </IconButton>
               <IconButton label="Tìm kiếm" onClick={() => navigate('/search')} active={pathname === '/search'}>
                 <Search className="w-5 h-5" />
               </IconButton>
