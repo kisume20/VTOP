@@ -343,6 +343,136 @@ liveRouter.post('/:roomId/moderate', requireAuth, (req, res, next) => {
   }
 });
 
+// Viewer requests to join LIVE as Co-Host (TikTok Multi-Guest)
+liveRouter.post('/:roomId/cohost/request', requireAuth, (req, res, next) => {
+  try {
+    const db = getDb();
+    const roomId = String(req.params.roomId);
+    const room = db.prepare("SELECT * FROM live_rooms WHERE id = ? AND status = 'live'").get(roomId) as any;
+    if (!room) throw new AppError(404, 'Phòng LIVE không hoạt động');
+    if (room.host_id === req.user!.id) throw new AppError(400, 'Bạn là chủ phòng LIVE');
+
+    const me = db
+      .prepare('SELECT id, username, display_name, avatar_url, verified, role, user_level FROM users WHERE id = ?')
+      .get(req.user!.id) as any;
+    const userSummary = mapUserSummary(me);
+
+    emitToUser(room.host_id, 'live:cohost_request', { roomId, user: userSummary });
+    res.json({ ok: true, message: 'Đã gửi yêu cầu lên sóng tới chủ phòng!' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Host invites a user/viewer up onto LIVE stage
+liveRouter.post('/:roomId/cohost/invite', requireAuth, (req, res, next) => {
+  try {
+    const targetUserId = z.string().min(1).parse(req.body?.targetUserId);
+    const db = getDb();
+    const roomId = String(req.params.roomId);
+    const room = db.prepare("SELECT * FROM live_rooms WHERE id = ? AND status = 'live'").get(roomId) as any;
+    if (!room) throw new AppError(404, 'Phòng LIVE không hoạt động');
+    if (room.host_id !== req.user!.id) throw new AppError(403, 'Chỉ chủ phòng mới có thể mời khách lên LIVE');
+
+    const host = db
+      .prepare('SELECT id, username, display_name, avatar_url, verified, role FROM users WHERE id = ?')
+      .get(room.host_id) as any;
+
+    emitToUser(targetUserId, 'live:cohost_invite', {
+      roomId,
+      roomTitle: room.title,
+      host: mapUserSummary(host),
+    });
+    createNotification({
+      userId: targetUserId,
+      actorId: req.user!.id,
+      type: 'live_cohost_invite',
+      title: 'Lời mời lên sóng LIVE!',
+      body: `${host.display_name} mời bạn tham gia lên sóng trực tiếp cùng trong phòng "${room.title}".`,
+      linkUrl: `/live/${roomId}`,
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Host approves request OR Invited user accepts to join LIVE stage (up to 3 co-hosts = 4 total on stage)
+liveRouter.post('/:roomId/cohost/accept', requireAuth, (req, res, next) => {
+  try {
+    const db = getDb();
+    const roomId = String(req.params.roomId);
+    const room = db.prepare("SELECT * FROM live_rooms WHERE id = ? AND status = 'live'").get(roomId) as any;
+    if (!room) throw new AppError(404, 'Phòng LIVE không hoạt động');
+
+    const guestUserId =
+      room.host_id === req.user!.id ? z.string().min(1).parse(req.body?.targetUserId) : req.user!.id;
+
+    const currentCount = (
+      db.prepare("SELECT COUNT(*) as c FROM live_room_roles WHERE room_id = ? AND role = 'cohost'").get(roomId) as {
+        c: number;
+      }
+    ).c;
+    if (currentCount >= 3) {
+      throw new AppError(409, 'Phòng LIVE đã đủ tối đa 4 người trên sân khấu (1 Host + 3 Khách mời)');
+    }
+
+    db.prepare("INSERT OR IGNORE INTO live_room_roles (room_id, user_id, role) VALUES (?, ?, 'cohost')").run(
+      roomId,
+      guestUserId,
+    );
+
+    const coHosts = (
+      db
+        .prepare(
+          `SELECT u.id, u.username, u.display_name, u.avatar_url, u.verified, u.role
+           FROM live_room_roles lr JOIN users u ON u.id = lr.user_id
+           WHERE lr.room_id = ? AND lr.role = 'cohost'`,
+        )
+        .all(roomId) as any[]
+    ).map((c) => mapUserSummary(c));
+
+    emitToLiveRoom(roomId, 'live:cohosts_updated', { roomId, coHosts });
+    res.json({ ok: true, coHosts });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Leave stage or Host removes a Co-Host
+liveRouter.delete('/:roomId/cohost/:userId', requireAuth, (req, res, next) => {
+  try {
+    const db = getDb();
+    const roomId = String(req.params.roomId);
+    const targetUserId = String(req.params.userId);
+    const room = db.prepare('SELECT host_id FROM live_rooms WHERE id = ?').get(roomId) as { host_id: string } | undefined;
+    if (!room) throw new AppError(404, 'Không tìm thấy phòng LIVE');
+    if (room.host_id !== req.user!.id && req.user!.id !== targetUserId) {
+      throw new AppError(403, 'Không có quyền mời khách xuống ghế');
+    }
+
+    db.prepare("DELETE FROM live_room_roles WHERE room_id = ? AND user_id = ? AND role = 'cohost'").run(
+      roomId,
+      targetUserId,
+    );
+
+    const coHosts = (
+      db
+        .prepare(
+          `SELECT u.id, u.username, u.display_name, u.avatar_url, u.verified, u.role
+           FROM live_room_roles lr JOIN users u ON u.id = lr.user_id
+           WHERE lr.room_id = ? AND lr.role = 'cohost'`,
+        )
+        .all(roomId) as any[]
+    ).map((c) => mapUserSummary(c));
+
+    emitToLiveRoom(roomId, 'live:cohosts_updated', { roomId, coHosts });
+    res.json({ ok: true, coHosts });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // End Live Room
 liveRouter.post('/:roomId/end', requireAuth, (req, res, next) => {
   try {

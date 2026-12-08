@@ -299,4 +299,36 @@ describe('VTOP Platform End-to-End API & Financial Integrity', () => {
     expect(logs.status).toBe(200);
     expect(logs.body.logs.length).toBeGreaterThan(0);
   });
+
+  it('8. TikTok-style Multi-Guest Co-Host invite/accept & In-Room Multi-PK Battle', async () => {
+    const hostRoom = await request(app)
+      .post('/api/v1/live')
+      .set('Authorization', `Bearer ${userAToken}`)
+      .send({ title: 'Multi-Guest LIVE & In-Room PK', category: 'Trò chuyện' });
+    expect(hostRoom.status).toBe(201);
+    const roomId = hostRoom.body.room.id;
+
+    // Host invites User B up to stage, User B accepts
+    const inv = await request(app)
+      .post(`/api/v1/live/${roomId}/cohost/invite`)
+      .set('Authorization', `Bearer ${userAToken}`)
+      .send({ targetUserId: userBId });
+    expect(inv.status).toBe(200);
+
+    const acc = await request(app)
+      .post(`/api/v1/live/${roomId}/cohost/accept`)
+      .set('Authorization', `Bearer ${userBToken}`)
+      .send({});
+    expect(acc.status).toBe(200);
+    expect(acc.body.coHosts.some((c: any) => c.id === userBId)).toBe(true);
+
+    // Host starts an In-Room PK directly against Co-Host User B
+    const inRoomPk = await request(app)
+      .post('/api/v1/pk/in-room')
+      .set('Authorization', `Bearer ${userAToken}`)
+      .send({ roomId, opponentUserId: userBId, mode: 'team', durationSec: 60 });
+    expect(inRoomPk.status).toBe(201);
+    expect(inRoomPk.body.pk.teamA.host.id).toBe(userAId);
+    expect(inRoomPk.body.pk.teamB.host.id).toBe(userBId);
+  });
 });

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ImagePlus, Phone, Pin, Reply, RotateCcw, Send, Video } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Mic, MicOff, Phone, PhoneOff, Pin, Reply, RotateCcw, Send, Video, VideoOff } from 'lucide-react';
 import type { ConversationItem, MessageItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, IconButton, LoadingIndicator } from '../components/ui';
@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import { formatRelativeTime } from '../lib/format';
+import { getIceConfig, stopMediaStream } from '../lib/webrtc';
 
 export function ChatPage() {
   const { convId } = useParams();
@@ -22,7 +23,25 @@ export function ChatPage() {
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<MessageItem | null>(null);
   const [typingUser, setTypingUser] = useState(false);
+  const [outgoingCall, setOutgoingCall] = useState<{ callId: string; callType: 'audio' | 'video'; status: string } | null>(null);
+  const [callMic, setCallMic] = useState(true);
+  const [callCam, setCallCam] = useState(true);
+  const localCallVideoRef = useRef<HTMLVideoElement>(null);
+  const remoteCallVideoRef = useRef<HTMLVideoElement>(null);
+  const callPcRef = useRef<RTCPeerConnection | null>(null);
+  const callStreamRef = useRef<MediaStream | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const endOutgoingCall = () => {
+    if (outgoingCall && other) {
+      socket?.emit('call:end', { targetUserId: other.id, callId: outgoingCall.callId });
+    }
+    callPcRef.current?.close();
+    callPcRef.current = null;
+    stopMediaStream(callStreamRef.current);
+    callStreamRef.current = null;
+    setOutgoingCall(null);
+  };
 
   const load = async () => {
     if (!convId) return;
@@ -126,6 +145,67 @@ export function ChatPage() {
       method: 'POST',
       body: JSON.stringify({ conversationId: convId, calleeId: other.id, callType }),
     });
+    setOutgoingCall({ callId: res.callId, callType, status: 'Đang đổ chuông...' });
+
+    try {
+      const cfg = await getIceConfig();
+      const pc = new RTCPeerConnection(cfg);
+      callPcRef.current = pc;
+
+      const stream = await navigator.mediaDevices
+        ?.getUserMedia({ audio: true, video: callType === 'video' })
+        .catch(() => null);
+      if (stream) {
+        callStreamRef.current = stream;
+        if (localCallVideoRef.current) localCallVideoRef.current.srcObject = stream;
+        stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      }
+      pc.ontrack = (ev) => {
+        if (remoteCallVideoRef.current && ev.streams[0]) {
+          remoteCallVideoRef.current.srcObject = ev.streams[0];
+        }
+      };
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          socket?.emit('webrtc:ice-candidate', { targetUserId: other.id, candidate: ev.candidate, callId: res.callId });
+        }
+      };
+
+      const onAccepted = async () => {
+        setOutgoingCall((c) => (c ? { ...c, status: 'Đang kết nối...' } : c));
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket?.emit('webrtc:offer', { targetUserId: other.id, sdp: offer, callId: res.callId });
+      };
+      const onAnswer = async (p: { sdp: RTCSessionDescriptionInit }) => {
+        await pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).catch(() => {});
+        setOutgoingCall((c) => (c ? { ...c, status: 'Đã kết nối' } : c));
+      };
+      const onIce = async (p: { candidate: RTCIceCandidateInit }) => {
+        if (p.candidate) await pc.addIceCandidate(new RTCIceCandidate(p.candidate)).catch(() => {});
+      };
+      const onEnded = () => {
+        socket?.off('call:accepted', onAccepted);
+        socket?.off('webrtc:answer', onAnswer);
+        socket?.off('webrtc:ice-candidate', onIce);
+        socket?.off('call:ended', onEnded);
+        socket?.off('call:rejected', onEnded);
+        callPcRef.current?.close();
+        callPcRef.current = null;
+        stopMediaStream(callStreamRef.current);
+        callStreamRef.current = null;
+        setOutgoingCall(null);
+      };
+
+      socket?.once('call:accepted', onAccepted);
+      socket?.on('webrtc:answer', onAnswer);
+      socket?.on('webrtc:ice-candidate', onIce);
+      socket?.once('call:ended', onEnded);
+      socket?.once('call:rejected', onEnded);
+    } catch {
+      // continue signaling even if camera unavailable
+    }
+
     socket?.emit('call:invite', {
       targetUserId: other.id,
       callId: res.callId,
@@ -133,7 +213,6 @@ export function ChatPage() {
       callerName: user.displayName,
       callerAvatar: user.avatarUrl,
     });
-    showToast(`Đang gọi ${callType === 'video' ? 'video' : 'thoại'} cho ${other.displayName}...`, 'info');
   };
 
   return (
@@ -276,6 +355,63 @@ export function ChatPage() {
           </button>
         </div>
       </form>
+
+      {/* Outgoing 2-Way WebRTC Voice/Video Call Overlay */}
+      {outgoingCall && other && (
+        <div className="fixed inset-0 z-[95] bg-[#101218] text-white flex flex-col items-center justify-between py-12 px-6">
+          <div className="text-center">
+            <Avatar src={other.avatarUrl} name={other.displayName} size="xl" className="mx-auto mb-3" />
+            <h2 className="text-[22px] font-bold">{other.displayName}</h2>
+            <p className="text-[15px] text-white/75 mt-1">{outgoingCall.status}</p>
+          </div>
+          {outgoingCall.callType === 'video' && (
+            <div className="relative w-full max-w-[420px] aspect-[3/4] rounded-2xl overflow-hidden bg-black">
+              <video ref={remoteCallVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
+              <video
+                ref={localCallVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className="w-28 h-36 object-cover rounded-xl absolute bottom-3 right-3 border border-white/30"
+              />
+            </div>
+          )}
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => {
+                setCallMic((v) => !v);
+                callStreamRef.current?.getAudioTracks().forEach((t) => (t.enabled = !callMic));
+              }}
+              aria-label="Bật/tắt micro"
+              className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
+            >
+              {callMic ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6 text-[#FF2E5B]" />}
+            </button>
+            {outgoingCall.callType === 'video' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCallCam((v) => !v);
+                  callStreamRef.current?.getVideoTracks().forEach((t) => (t.enabled = !callCam));
+                }}
+                aria-label="Bật/tắt camera"
+                className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
+              >
+                {callCam ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6 text-[#FF2E5B]" />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={endOutgoingCall}
+              aria-label="Kết thúc cuộc gọi"
+              className="w-16 h-16 rounded-full bg-[#FF2E5B] flex items-center justify-center cursor-pointer"
+            >
+              <PhoneOff className="w-7 h-7" />
+            </button>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

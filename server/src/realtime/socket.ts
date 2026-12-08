@@ -152,6 +152,39 @@ export function initSocketServer(httpServer: HttpServer): Server {
           },
         });
       }
+
+      // Notify Host & Co-hosts so they initiate real WebRTC video/audio offer to this viewer
+      const roomRow = db.prepare('SELECT host_id FROM live_rooms WHERE id = ?').get(roomId) as
+        | { host_id: string }
+        | undefined;
+      if (roomRow && roomRow.host_id !== userId) {
+        emitToUser(roomRow.host_id, 'live:viewer_ready', { roomId, viewerId: userId });
+      }
+      const coHosts = db
+        .prepare("SELECT user_id FROM live_room_roles WHERE room_id = ? AND role = 'cohost'")
+        .all(roomId) as Array<{ user_id: string }>;
+      for (const ch of coHosts) {
+        if (ch.user_id !== userId) {
+          emitToUser(ch.user_id, 'live:viewer_ready', { roomId, viewerId: userId });
+        }
+      }
+    });
+
+    // Broadcast when a streamer/co-host starts camera so existing viewers can request WebRTC stream
+    socket.on('live:broadcaster_ready', (payload: { roomId: string }) => {
+      if (!payload?.roomId) return;
+      socket.to(`live:${payload.roomId}`).emit('live:broadcaster_ready', {
+        roomId: payload.roomId,
+        broadcasterId: userId,
+      });
+    });
+
+    socket.on('live:request_stream', (payload: { roomId: string; broadcasterId: string }) => {
+      if (!payload?.roomId || !payload?.broadcasterId) return;
+      emitToUser(payload.broadcasterId, 'live:viewer_ready', {
+        roomId: payload.roomId,
+        viewerId: userId,
+      });
     });
 
     socket.on('live:leave', (roomId: string) => {

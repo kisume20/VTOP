@@ -17,6 +17,42 @@ import { createNotification } from '../../utils/audit.js';
 
 export const pkRouter = Router();
 
+// Start an In-Room Multi-Guest PK (Host vs Co-Host inside the SAME LIVE room, TikTok Multi-Guest PK!)
+pkRouter.post('/in-room', requireAuth, (req, res, next) => {
+  try {
+    const input = z
+      .object({
+        roomId: z.string().min(1),
+        opponentUserId: z.string().min(1),
+        mode: z.enum(PK_MODES).default('team'),
+        durationSec: z.number().int().min(30).max(600).default(180),
+      })
+      .parse(req.body);
+
+    const db = getDb();
+    const room = db.prepare("SELECT * FROM live_rooms WHERE id = ? AND status = 'live'").get(input.roomId) as any;
+    if (!room) throw new AppError(404, 'Phòng LIVE không hoạt động');
+    if (room.host_id !== req.user!.id) throw new AppError(403, 'Chỉ chủ phòng LIVE mới có thể mở PK trong phòng');
+    if (room.active_pk_id) throw new AppError(409, 'Phòng đang có trận PK diễn ra');
+
+    const isCoHost = db
+      .prepare("SELECT 1 FROM live_room_roles WHERE room_id = ? AND user_id = ? AND role = 'cohost'")
+      .get(room.id, input.opponentUserId);
+    if (!isCoHost) throw new AppError(400, 'Đối thủ phải đang ở trên ghế khách mời (Co-host) của phòng LIVE');
+
+    const pkId = uuid();
+    db.prepare(`
+      INSERT INTO pk_battles (id, mode, state, room_a_id, host_a_id, room_b_id, host_b_id, duration_sec)
+      VALUES (?, ?, 'ACCEPTED', ?, ?, ?, ?, ?)
+    `).run(pkId, input.mode, room.id, room.host_id, room.id, input.opponentUserId, input.durationSec);
+
+    const snap = startPkLifecycle(pkId);
+    res.status(201).json({ pk: snap });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Invite another live streamer to PK Battle (or matchmaking)
 pkRouter.post('/invite', requireAuth, (req, res, next) => {
   try {
