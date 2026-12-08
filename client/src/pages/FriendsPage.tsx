@@ -22,6 +22,7 @@ export function FriendsPage() {
   const [incoming, setIncoming] = useState<Array<{ requestId: string; user: UserProfile }>>([]);
   const [suggestions, setSuggestions] = useState<UserProfile[]>([]);
   const [friends, setFriends] = useState<UserProfile[]>([]);
+  const [closeFriendIds, setCloseFriendIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -31,14 +32,16 @@ export function FriendsPage() {
     }
     setLoading(true);
     try {
-      const [reqRes, sugRes, frRes] = await Promise.all([
+      const [reqRes, sugRes, frRes, cfRes] = await Promise.all([
         apiRequest<{ incoming: Array<{ requestId: string; user: UserProfile }> }>('/users/friends/requests', { skipDedup: true }),
         apiRequest<{ users: UserProfile[] }>('/users/friends/suggestions', { skipDedup: true }),
         apiRequest<{ friends: UserProfile[] }>('/users/friends/list', { skipDedup: true }),
+        apiRequest<{ friendIds: string[] }>('/engagement/close-friends', { skipDedup: true }).catch(() => ({ friendIds: [] })),
       ]);
       setIncoming(reqRes.incoming);
       setSuggestions(sugRes.users);
       setFriends(frRes.friends);
+      setCloseFriendIds(new Set(cfRes.friendIds));
     } finally {
       setLoading(false);
     }
@@ -83,6 +86,21 @@ export function FriendsPage() {
 
   const startChat = async (targetId: string) => {
     await openChatWithUser(targetId);
+  };
+
+  const toggleCloseFriend = async (targetId: string, name: string) => {
+    try {
+      const res = await apiRequest<{ isCloseFriend: boolean }>(`/engagement/close-friends/${targetId}`, { method: 'POST' });
+      setCloseFriendIds((prev) => {
+        const next = new Set(prev);
+        if (res.isCloseFriend) next.add(targetId);
+        else next.delete(targetId);
+        return next;
+      });
+      showToast(res.isCloseFriend ? `💚 Đã thêm ${name} vào Bạn thân!` : `Đã gỡ ${name} khỏi danh sách Bạn thân`, 'success');
+    } catch {
+      showToast('Không thể cập nhật Bạn thân', 'error');
+    }
   };
 
   const sendWave = async (targetId: string, name: string) => {
@@ -260,23 +278,49 @@ export function FriendsPage() {
             (friends.length === 0 ? (
               <EmptyState title="Chưa có bạn bè nào" description="Hãy gửi lời mời kết bạn ở mục Gợi ý nhé!" />
             ) : (
-              friends.map((u) => (
-                <div key={u.id} className="vtop-surface rounded-xl border vtop-border p-3 flex items-center gap-3">
-                  <button type="button" onClick={() => navigate(`/profile/${u.username}`)} className="cursor-pointer">
-                    <Avatar src={u.avatarUrl} name={u.displayName} isOnline={u.isOnline} verified={u.verified} />
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[16px] font-bold truncate">{u.displayName}</div>
-                    <div className="text-[13px] vtop-muted">@{u.username}</div>
+              friends.map((u) => {
+                const isClose = closeFriendIds.has(u.id);
+                return (
+                  <div key={u.id} className="vtop-surface rounded-xl border vtop-border p-3 flex items-center gap-3">
+                    <button type="button" onClick={() => navigate(`/profile/${u.username}`)} className="cursor-pointer">
+                      <Avatar
+                        src={u.avatarUrl}
+                        name={u.displayName}
+                        isOnline={u.isOnline}
+                        verified={u.verified}
+                        ring={isClose}
+                      />
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[16px] font-bold truncate flex items-center gap-1.5">
+                        <span className="truncate">{u.displayName}</span>
+                        {isClose && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#EAF3E9] text-[#176451] text-[10.5px] font-extrabold shrink-0">
+                            💚 Bạn thân
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[13px] vtop-muted">@{u.username}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleCloseFriend(u.id, u.displayName)}
+                      title={isClose ? 'Bỏ Bạn thân' : 'Thêm vào Bạn thân (Close Friends)'}
+                      className={`px-2.5 h-9 rounded-xl text-[12px] font-bold cursor-pointer transition shrink-0 ${
+                        isClose ? 'bg-[#176451] text-white' : 'vtop-surface-2 vtop-muted hover:text-[#176451]'
+                      }`}
+                    >
+                      {isClose ? '💚 Thân' : '☆ Bạn thân'}
+                    </button>
+                    <Button size="sm" variant="secondary" onClick={() => startChat(u.id)}>
+                      <MessageCircle className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => removeFriend(u.id)} aria-label="Hủy kết bạn">
+                      <UserX className="w-4 h-4 text-[#F0445D]" />
+                    </Button>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => startChat(u.id)}>
-                    <MessageCircle className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => removeFriend(u.id)} aria-label="Hủy kết bạn">
-                    <UserX className="w-4 h-4 text-[#F0445D]" />
-                  </Button>
-                </div>
-              ))
+                );
+              })
             ))}
         </div>
       )}

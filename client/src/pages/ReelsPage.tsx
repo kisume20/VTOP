@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Crown, Heart, MessageCircle, Plus, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { Bookmark, Crown, Eye, EyeOff, Heart, MessageCircle, Plus, Share2, Trophy, Volume2, VolumeX } from 'lucide-react';
 import type { LiveRoomItem, ReelItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Modal, TextArea } from '../components/ui';
@@ -71,6 +71,7 @@ export function ReelsPage() {
   const [liveRooms, setLiveRooms] = useState<LiveRoomItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [clearDisplay, setClearDisplay] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [videoUrl, setVideoUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -312,15 +313,27 @@ export function ReelsPage() {
                 className="w-full h-full object-cover"
               />
 
-              <button
-                type="button"
-                onClick={() => setMuted((m) => !m)}
-                aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer"
-              >
-                {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
+              <div className="absolute top-4 right-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setClearDisplay((v) => !v)}
+                  aria-label={clearDisplay ? 'Hiện giao diện' : 'Chế độ Xem Sạch'}
+                  title={clearDisplay ? 'Hiện nút & chữ' : 'Chế độ Xem Sạch (ẩn chữ)'}
+                  className="w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer"
+                >
+                  {clearDisplay ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+                  className="w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center cursor-pointer"
+                >
+                  {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                </button>
+              </div>
 
+              {!clearDisplay && (
               <div className="absolute right-3 bottom-20 flex flex-col items-center gap-4 text-white">
                 <button
                   type="button"
@@ -361,7 +374,9 @@ export function ReelsPage() {
                   <span className="text-[12px] font-bold">Chia sẻ</span>
                 </button>
               </div>
+              )}
 
+              {!clearDisplay && (
               <div className="absolute left-4 right-20 bottom-6 text-white drop-shadow">
                 <div className="font-bold text-[15px] flex items-center gap-1.5 flex-wrap">
                   <span>@{reel.author.username}</span>
@@ -376,6 +391,7 @@ export function ReelsPage() {
                 <p className="text-[14px] mt-1 line-clamp-2">{reel.description}</p>
                 {reel.musicTitle && <p className="text-[12px] text-white/80 mt-1">♪ {reel.musicTitle}</p>}
               </div>
+              )}
             </div>
           ))}
         </div>

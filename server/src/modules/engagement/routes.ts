@@ -654,3 +654,223 @@ engagementRouter.post('/frames/equip', requireAuth, (req, res, next) => {
     next(err);
   }
 });
+
+
+// =========================================================
+// 7. BẠN THÂN (CLOSE FRIENDS 💚 — Instagram style)
+// =========================================================
+engagementRouter.get('/close-friends', requireAuth, (req, res) => {
+  const db = getDb();
+  const rows = db
+    .prepare('SELECT friend_id FROM close_friends WHERE user_id = ?')
+    .all(req.user!.id) as Array<{ friend_id: string }>;
+  res.json({ friendIds: rows.map((r) => r.friend_id) });
+});
+
+engagementRouter.post('/close-friends/:targetUserId', requireAuth, (req, res) => {
+  const db = getDb();
+  const me = req.user!.id;
+  const targetId = String(req.params.targetUserId);
+  const exists = db.prepare('SELECT 1 FROM close_friends WHERE user_id = ? AND friend_id = ?').get(me, targetId);
+  if (exists) {
+    db.prepare('DELETE FROM close_friends WHERE user_id = ? AND friend_id = ?').run(me, targetId);
+    res.json({ isCloseFriend: false });
+  } else {
+    db.prepare('INSERT OR IGNORE INTO close_friends (user_id, friend_id) VALUES (?, ?)').run(me, targetId);
+    res.json({ isCloseFriend: true });
+  }
+});
+
+// =========================================================
+// 8. LỊCH HẸN LIVE ĐẾM NGƯỢC (LIVE SCHEDULES 📅 — TikTok style)
+// =========================================================
+engagementRouter.get('/live-schedules', optionalAuth, (req, res) => {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT ls.*, u.username, u.display_name, u.avatar_url, u.verified, u.role, u.crown_level, u.crown_enabled
+       FROM live_event_schedules ls
+       JOIN users u ON u.id = ls.host_id
+       WHERE ls.scheduled_at > datetime('now', '-2 hours')
+       ORDER BY ls.scheduled_at ASC
+       LIMIT 20`,
+    )
+    .all() as any[];
+
+  const schedules = rows.map((r) => {
+    const remindersCount = (
+      db.prepare('SELECT COUNT(*) as c FROM live_schedule_reminders WHERE schedule_id = ?').get(r.id) as { c: number }
+    ).c;
+    const remindedByMe = req.user
+      ? Boolean(
+          db
+            .prepare('SELECT 1 FROM live_schedule_reminders WHERE schedule_id = ? AND user_id = ?')
+            .get(r.id, req.user.id),
+        )
+      : false;
+    return {
+      id: r.id,
+      title: r.title,
+      category: r.category,
+      scheduledAt: r.scheduled_at,
+      remindersCount,
+      remindedByMe,
+      host: mapUserSummary({
+        id: r.host_id,
+        username: r.username,
+        display_name: r.display_name,
+        avatar_url: r.avatar_url,
+        verified: r.verified,
+        role: r.role,
+        crown_level: r.crown_level,
+        crown_enabled: r.crown_enabled,
+      }),
+    };
+  });
+
+  res.json({ schedules });
+});
+
+engagementRouter.post('/live-schedules', requireAuth, (req, res, next) => {
+  try {
+    const input = z
+      .object({
+        title: z.string().trim().min(2).max(120),
+        category: z.string().trim().max(40).default('Trò chuyện'),
+        scheduledAt: z.string().min(10),
+      })
+      .parse(req.body);
+
+    const db = getDb();
+    const id = uuid();
+    db.prepare('INSERT INTO live_event_schedules (id, host_id, title, category, scheduled_at) VALUES (?, ?, ?, ?, ?)').run(
+      id,
+      req.user!.id,
+      input.title,
+      input.category,
+      input.scheduledAt,
+    );
+    broadcastGlobal('live:schedules_updated', { id });
+    res.status(201).json({ ok: true, id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+engagementRouter.post('/live-schedules/:id/remind', requireAuth, (req, res) => {
+  const db = getDb();
+  const scheduleId = String(req.params.id);
+  const me = req.user!.id;
+  const exists = db
+    .prepare('SELECT 1 FROM live_schedule_reminders WHERE schedule_id = ? AND user_id = ?')
+    .get(scheduleId, me);
+  if (exists) {
+    db.prepare('DELETE FROM live_schedule_reminders WHERE schedule_id = ? AND user_id = ?').run(scheduleId, me);
+  } else {
+    db.prepare('INSERT OR IGNORE INTO live_schedule_reminders (schedule_id, user_id) VALUES (?, ?)').run(scheduleId, me);
+  }
+  const remindersCount = (
+    db.prepare('SELECT COUNT(*) as c FROM live_schedule_reminders WHERE schedule_id = ?').get(scheduleId) as { c: number }
+  ).c;
+  broadcastGlobal('live:schedules_updated', { id: scheduleId });
+  res.json({ reminded: !exists, remindersCount });
+});
+
+// =========================================================
+// 9. PHÒNG THOẠI CỘNG ĐỒNG 24/7 (VOICE LOUNGES 🎧 — Discord style)
+// =========================================================
+function ensureDefaultLounges() {
+  const db = getDb();
+  const count = (db.prepare('SELECT COUNT(*) as c FROM voice_lounges').get() as { c: number }).c;
+  if (count === 0) {
+    const defaults = [
+      ['lounge-chill', 'Phòng Tâm Sự & Cafe', 'Giao lưu nhẹ nhàng, kết bạn mới quanh đây', '☕'],
+      ['lounge-music', 'Acoustic Live Chill', 'Nghe nhạc, hát giao lưu cùng cộng đồng VTOP', '🎸'],
+      ['lounge-game', 'Hội Game & PK VTOP', 'Lập team leo rank và bàn kèo PK tối nay', '🎮'],
+    ];
+    for (const [id, name, topic, emoji] of defaults) {
+      db.prepare('INSERT OR IGNORE INTO voice_lounges (id, name, topic, emoji) VALUES (?, ?, ?, ?)').run(
+        id,
+        name,
+        topic,
+        emoji,
+      );
+    }
+  }
+}
+
+engagementRouter.get('/voice-lounges', optionalAuth, (req, res) => {
+  ensureDefaultLounges();
+  const db = getDb();
+  const lounges = db.prepare('SELECT * FROM voice_lounges ORDER BY created_at DESC LIMIT 20').all() as any[];
+
+  const result = lounges.map((l) => {
+    const members = db
+      .prepare(
+        `SELECT m.is_muted, u.id, u.username, u.display_name, u.avatar_url, u.verified, u.role, u.crown_level, u.crown_enabled
+         FROM voice_lounge_members m
+         JOIN users u ON u.id = m.user_id
+         WHERE m.lounge_id = ?
+         ORDER BY m.joined_at ASC`,
+      )
+      .all(l.id) as any[];
+    return {
+      id: l.id,
+      name: l.name,
+      topic: l.topic,
+      emoji: l.emoji,
+      joinedByMe: req.user ? members.some((m) => m.id === req.user!.id) : false,
+      members: members.map((m) => ({
+        ...mapUserSummary(m),
+        isMuted: Boolean(m.is_muted),
+      })),
+    };
+  });
+
+  res.json({ lounges: result });
+});
+
+engagementRouter.post('/voice-lounges', requireAuth, (req, res, next) => {
+  try {
+    const input = z
+      .object({
+        name: z.string().trim().min(2).max(60),
+        topic: z.string().trim().max(120).default('Trò chuyện tự do'),
+        emoji: z.string().trim().max(8).default('🎧'),
+      })
+      .parse(req.body);
+    const db = getDb();
+    const id = uuid();
+    db.prepare('INSERT INTO voice_lounges (id, creator_id, name, topic, emoji) VALUES (?, ?, ?, ?, ?)').run(
+      id,
+      req.user!.id,
+      input.name,
+      input.topic,
+      input.emoji,
+    );
+    db.prepare('DELETE FROM voice_lounge_members WHERE user_id = ?').run(req.user!.id);
+    db.prepare('INSERT OR IGNORE INTO voice_lounge_members (lounge_id, user_id) VALUES (?, ?)').run(id, req.user!.id);
+    broadcastGlobal('voice:lounges_updated', { id });
+    res.status(201).json({ ok: true, id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+engagementRouter.post('/voice-lounges/:id/join', requireAuth, (req, res) => {
+  const db = getDb();
+  const loungeId = String(req.params.id);
+  const me = req.user!.id;
+  db.prepare('DELETE FROM voice_lounge_members WHERE user_id = ?').run(me);
+  db.prepare('INSERT OR IGNORE INTO voice_lounge_members (lounge_id, user_id) VALUES (?, ?)').run(loungeId, me);
+  broadcastGlobal('voice:lounges_updated', { id: loungeId });
+  res.json({ ok: true });
+});
+
+engagementRouter.post('/voice-lounges/:id/leave', requireAuth, (req, res) => {
+  const db = getDb();
+  const loungeId = String(req.params.id);
+  db.prepare('DELETE FROM voice_lounge_members WHERE lounge_id = ? AND user_id = ?').run(loungeId, req.user!.id);
+  broadcastGlobal('voice:lounges_updated', { id: loungeId });
+  res.json({ ok: true });
+});

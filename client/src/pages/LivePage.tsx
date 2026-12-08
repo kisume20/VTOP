@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Radio, Swords, Trophy } from 'lucide-react';
+import { Bell, CalendarClock, Eye, Radio, Swords, Trophy } from 'lucide-react';
 import { LIVE_CATEGORIES, type LiveRoomItem, type PkBattleState } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Switch, Tabs } from '../components/ui';
@@ -18,9 +18,13 @@ export function LivePage() {
   const [category, setCategory] = useState<string>('Tất cả');
   const [rooms, setRooms] = useState<LiveRoomItem[]>([]);
   const [pkHistory, setPkHistory] = useState<PkBattleState[]>([]);
+  const [schedules, setSchedules] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [showGoLive, setShowGoLive] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [schedTitle, setSchedTitle] = useState('');
+  const [schedTime, setSchedTime] = useState('');
   const [title, setTitle] = useState('');
   const [liveCategory, setLiveCategory] = useState<string>(LIVE_CATEGORIES[0]);
   const [followerOnly, setFollowerOnly] = useState(false);
@@ -29,12 +33,14 @@ export function LivePage() {
   const load = async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const [liveRes, pkRes] = await Promise.all([
+      const [liveRes, pkRes, schRes] = await Promise.all([
         apiRequest<{ rooms: LiveRoomItem[] }>(`/live?category=${encodeURIComponent(category)}`, { skipDedup: true }),
         apiRequest<{ battles: PkBattleState[] }>('/pk/history', { skipDedup: true }),
+        apiRequest<{ schedules: any[] }>('/engagement/live-schedules', { skipDedup: true }).catch(() => ({ schedules: [] })),
       ]);
       setRooms(liveRes.rooms);
       setPkHistory(pkRes.battles);
+      setSchedules(schRes.schedules);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -53,10 +59,12 @@ export function LivePage() {
       timer = window.setTimeout(() => load(true), 250);
     };
     socket.on('live:rooms_updated', onRoomsUpdate);
+    socket.on('live:schedules_updated', onRoomsUpdate);
     socket.on('rankings:updated', onRoomsUpdate);
     return () => {
       if (timer) window.clearTimeout(timer);
       socket.off('live:rooms_updated', onRoomsUpdate);
+      socket.off('live:schedules_updated', onRoomsUpdate);
       socket.off('rankings:updated', onRoomsUpdate);
     };
   }, [socket, category]);
@@ -93,9 +101,14 @@ export function LivePage() {
             <Trophy className="w-4 h-4 text-[#C88B2B]" /> BXH
           </Button>
           {user && (
-            <Button size="sm" variant="danger" onClick={() => setShowGoLive(true)} data-testid="go-live-btn">
-              Phát LIVE
-            </Button>
+            <>
+              <Button size="sm" variant="secondary" onClick={() => setShowSchedule(true)}>
+                <CalendarClock className="w-4 h-4 text-[#176451]" /> Lên lịch
+              </Button>
+              <Button size="sm" variant="danger" onClick={() => setShowGoLive(true)} data-testid="go-live-btn">
+                Phát LIVE
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -110,7 +123,55 @@ export function LivePage() {
       />
 
       {tab === 'live' && (
-        <div className="vtop-surface border-b vtop-border px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <>
+          {schedules.length > 0 && (
+            <div className="px-3 pt-3">
+              <div className="text-[12.5px] font-extrabold uppercase tracking-wider vtop-muted mb-2 flex items-center gap-1.5">
+                <CalendarClock className="w-4 h-4 text-[#176451]" /> Lịch phát LIVE sắp tới
+              </div>
+              <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                {schedules.map((s) => (
+                  <div
+                    key={s.id}
+                    className="w-[248px] shrink-0 vtop-elevated rounded-2xl p-3 flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Avatar src={s.host.avatarUrl} name={s.host.displayName} size="xs" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-bold truncate">{s.title}</div>
+                        <div className="text-[11.5px] vtop-muted truncate">
+                          {s.host.displayName} · {new Date(s.scheduledAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!user) return;
+                        const r = await apiRequest<{ reminded: boolean; remindersCount: number }>(
+                          `/engagement/live-schedules/${s.id}/remind`,
+                          { method: 'POST' },
+                        );
+                        setSchedules((prev) =>
+                          prev.map((x) =>
+                            x.id === s.id ? { ...x, remindedByMe: r.reminded, remindersCount: r.remindersCount } : x,
+                          ),
+                        );
+                        showToast(r.reminded ? '🔔 Đã bật nhắc khi Idol lên sóng!' : 'Đã tắt nhắc lịch LIVE', 'success');
+                      }}
+                      className={`w-full py-1.5 rounded-xl text-[12px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                        s.remindedByMe ? 'bg-[#EAF3E9] text-[#176451]' : 'bg-[#176451] text-white'
+                      }`}
+                    >
+                      <Bell className="w-3.5 h-3.5" />
+                      {s.remindedByMe ? `Đã nhắc (${s.remindersCount})` : `Nhắc tôi (${s.remindersCount})`}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="vtop-surface border-b vtop-border px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar">
           {['Tất cả', ...LIVE_CATEGORIES].map((cat) => (
             <button
               key={cat}
@@ -124,6 +185,7 @@ export function LivePage() {
             </button>
           ))}
         </div>
+        </>
       )}
 
       {loading ? (
@@ -236,6 +298,40 @@ export function LivePage() {
           />
           <Button fullWidth size="lg" variant="danger" onClick={startLive} loading={creating}>
             Bắt đầu LIVE ngay
+          </Button>
+        </div>
+      </BottomSheet>
+      <BottomSheet open={showSchedule} onClose={() => setShowSchedule(false)} title="Lên lịch phát LIVE 📅">
+        <div className="space-y-3">
+          <Input
+            label="Tiêu đề buổi LIVE"
+            value={schedTitle}
+            onChange={(e) => setSchedTitle(e.target.value)}
+            placeholder="VD: Đêm nhạc Acoustic & PK giao lưu..."
+          />
+          <Input
+            label="Thời gian dự kiến"
+            type="datetime-local"
+            value={schedTime}
+            onChange={(e) => setSchedTime(e.target.value)}
+          />
+          <Button
+            fullWidth
+            onClick={async () => {
+              if (!schedTitle.trim()) return;
+              const iso = schedTime ? new Date(schedTime).toISOString() : new Date(Date.now() + 3600_000).toISOString();
+              await apiRequest('/engagement/live-schedules', {
+                method: 'POST',
+                body: JSON.stringify({ title: schedTitle.trim(), category: liveCategory, scheduledAt: iso }),
+              });
+              setShowSchedule(false);
+              setSchedTitle('');
+              setSchedTime('');
+              showToast('📅 Đã tạo lịch phát LIVE!', 'success');
+              load(true);
+            }}
+          >
+            Đăng lịch hẹn LIVE
           </Button>
         </div>
       </BottomSheet>
