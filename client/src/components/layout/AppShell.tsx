@@ -196,14 +196,13 @@ export function AppShell({
               className="flex items-center gap-2.5 cursor-pointer min-h-[44px] shrink-0"
               aria-label="VTOP Trang chủ"
             >
-              {/* Custom Geometric VTOP Brand Emblem */}
-              <span className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF2E5B] via-[#FF5744] to-[#FFB800] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(255,46,91,0.38)]">
+              {/* Clean Monochrome Geometric VTOP Brand Emblem */}
+              <span className="w-9 h-9 rounded-xl bg-[var(--vtop-primary)] text-[var(--vtop-primary-fg)] flex items-center justify-center">
                 <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
                   <path d="M4 5.5L10.8 19H13.2L20 5.5H16.2L12 14.3L7.8 5.5H4Z" fill="currentColor" />
                 </svg>
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#00D68F] ring-2 ring-[var(--vtop-surface)]" />
               </span>
-              <span className="text-[22px] font-extrabold tracking-[-0.03em] vtop-brand-text">VTOP</span>
+              <span className="text-[22px] vtop-brand-text">VTOP</span>
             </button>
 
             {/* Live Search Command Palette Input on Tablet/Desktop */}
@@ -307,7 +306,7 @@ export function AppShell({
           </div>
           <div
             ref={progressRef}
-            className="h-[2px] w-full bg-gradient-to-r from-[#FF2E5B] via-[#FF6B4A] to-[#FFB800] origin-left"
+            className="h-[2px] w-full bg-[var(--vtop-text)] opacity-80 origin-left"
             style={{ transform: 'scaleX(0)' }}
           />
         </header>
@@ -358,14 +357,14 @@ export function AppShell({
                     key={item.path}
                     type="button"
                     onClick={() => navigate(item.path)}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 min-h-[42px] rounded-xl text-[14px] font-semibold cursor-pointer transition-colors ${
+                    className={`w-full flex items-center justify-between gap-2.5 px-3 min-h-[42px] rounded-xl text-[14px] font-bold cursor-pointer transition-colors ${
                       active
-                        ? 'bg-[#FF2E5B]/14 text-[#FF2E5B] border border-[#FF2E5B]/25'
-                        : 'hover:bg-black/5 dark:hover:bg-white/5 text-[var(--vtop-text)] border border-transparent'
+                        ? 'vtop-surface-2 text-[var(--vtop-text)] border vtop-border'
+                        : 'hover:bg-black/5 dark:hover:bg-white/5 vtop-muted hover:text-[var(--vtop-text)] border border-transparent'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
-                      <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-[#FF2E5B]' : item.accent || 'vtop-muted'}`} />
+                      <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-[var(--vtop-text)]' : 'vtop-muted'}`} />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
@@ -416,7 +415,7 @@ export function AppShell({
           <div className="relative flex items-center justify-around h-[62px] px-2">
             <span
               ref={indicatorRef}
-              className="absolute top-0 left-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#FF2E5B] to-[#FFB800] pointer-events-none"
+              className="absolute top-0 left-0 h-[3px] rounded-b-full bg-[var(--vtop-text)] pointer-events-none"
               style={{ width: 0 }}
             />
             {NAV_TABS.map((tab, idx) => {
@@ -435,7 +434,7 @@ export function AppShell({
                   }}
                   aria-current={active ? 'page' : undefined}
                   className={`flex-1 flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${
-                    active ? 'text-[#FF2E5B]' : 'vtop-muted hover:text-[var(--vtop-text)]'
+                    active ? 'text-[var(--vtop-text)]' : 'vtop-muted hover:text-[var(--vtop-text)]'
                   }`}
                 >
                   <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.85} />

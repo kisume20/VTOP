@@ -32,13 +32,9 @@ export function LiveSpotlight() {
     <div className="space-y-3 sm:mt-4">
       {/* Signature 3D-Tilt VTOP Live Entertainment Stage */}
       <div
-        onMouseMove={(e) => handle3DTiltMove(e, 3.2)}
+        onMouseMove={(e) => handle3DTiltMove(e, 2.5)}
         onMouseLeave={handle3DTiltLeave}
         className="vtop-elevated vtop-spotlight sm:rounded-2xl p-5 overflow-hidden relative"
-        style={{
-          backgroundImage:
-            'linear-gradient(125deg, rgba(255, 46, 91, 0.18) 0%, rgba(17, 19, 24, 0.96) 46%, rgba(255, 184, 0, 0.14) 100%)',
-        }}
       >
         {/* Top Row: Live Equalizer + Stage Title + Magnetic CTA */}
         <div className="flex items-center justify-between gap-3 mb-4">
@@ -96,13 +92,13 @@ export function LiveSpotlight() {
           <div className="rounded-xl bg-black/35 border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="flex items-center -space-x-2.5 shrink-0">
-                <div className="p-[2px] rounded-full bg-gradient-to-tr from-[#00C2FF] to-[#38BDF8] shadow-[0_0_16px_rgba(0,194,255,0.45)]">
+                <div className="p-[2px] rounded-full border vtop-border">
                   <Avatar name="Minh Anh" size="md" />
                 </div>
-                <span className="z-10 w-8 h-8 rounded-full bg-gradient-to-br from-[#FFB800] via-[#FF5744] to-[#FF2E5B] text-white text-[11px] font-black flex items-center justify-center shadow-lg ring-2 ring-[#111318]">
-                  <Zap className="w-4 h-4 fill-white" />
+                <span className="z-10 w-8 h-8 rounded-full bg-[var(--vtop-primary)] text-[var(--vtop-primary-fg)] text-[11px] font-black flex items-center justify-center ring-2 ring-[var(--vtop-surface)]">
+                  VS
                 </span>
-                <div className="p-[2px] rounded-full bg-gradient-to-tr from-[#FF2E5B] to-[#FFB800] shadow-[0_0_16px_rgba(255,46,91,0.45)]">
+                <div className="p-[2px] rounded-full border vtop-border">
                   <Avatar name="Quốc Bảo" size="md" />
                 </div>
               </div>

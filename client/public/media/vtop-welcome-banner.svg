@@ -1,37 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
-  <defs>
-    <linearGradient id="bg1" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090A0E"/>
-      <stop offset="52%" stop-color="#19121B"/>
-      <stop offset="100%" stop-color="#2B101C"/>
-    </linearGradient>
-    <radialGradient id="glowCrimson" cx="0.82" cy="0.22" r="0.52">
-      <stop offset="0%" stop-color="#FF2E5B" stop-opacity="0.52"/>
-      <stop offset="100%" stop-color="#FF2E5B" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowGold" cx="0.18" cy="0.88" r="0.45">
-      <stop offset="0%" stop-color="#FFB800" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="#FFB800" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="titleGrad" x1="84" y1="260" x2="720" y2="340" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF2E5B"/>
-      <stop offset="55%" stop-color="#FF6B4A"/>
-      <stop offset="100%" stop-color="#FFB800"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg1)"/>
-  <rect width="1200" height="630" fill="url(#glowCrimson)"/>
-  <rect width="1200" height="630" fill="url(#glowGold)"/>
-  <circle cx="960" cy="190" r="145" stroke="#FF2E5B" stroke-opacity="0.24" stroke-width="2"/>
-  <circle cx="960" cy="190" r="220" stroke="#FFB800" stroke-opacity="0.12" stroke-width="1.5"/>
-  <rect x="84" y="98" width="164" height="42" rx="21" fill="#FF2E5B"/>
-  <circle cx="108" cy="119" r="6" fill="#FFFFFF"/>
-  <text x="124" y="125" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="800">VTOP ARENA</text>
-  <text x="84" y="246" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="66" font-weight="800">Kết nối &amp; Giải trí</text>
-  <text x="84" y="328" fill="url(#titleGrad)" font-family="system-ui, sans-serif" font-size="66" font-weight="800">Trực tiếp 24/7</text>
-  <text x="84" y="404" fill="#9CA3AF" font-family="system-ui, sans-serif" font-size="27" font-weight="500">Bảng tin · Messenger · Reels · Livestream · Đấu PK đỉnh cao</text>
-  <rect x="84" y="468" width="236" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.06" stroke="#FF2E5B" stroke-opacity="0.5"/>
-  <text x="114" y="505" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="700">⚔️ PK Battle 1v1</text>
-  <rect x="342" y="468" width="248" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFB800" stroke-opacity="0.5"/>
-  <text x="372" y="505" fill="#FFB800" font-family="system-ui, sans-serif" font-size="22" font-weight="700">🎁 Quà tặng VTOP</text>
+  <rect width="1200" height="630" fill="#101014"/>
+  <rect x="36" y="36" width="1128" height="558" rx="24" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5"/>
+  <circle cx="980" cy="180" r="160" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.5"/>
+  <circle cx="980" cy="180" r="240" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1.5"/>
+  <rect x="84" y="100" width="146" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/>
+  <circle cx="106" cy="119" r="5" fill="#E11D48"/>
+  <text x="122" y="125" fill="#F4F4F6" font-family="Montserrat, system-ui, sans-serif" font-size="15" font-weight="800" letter-spacing="1.2">VTOP LIVE</text>
+  <text x="84" y="250" fill="#FFFFFF" font-family="Montserrat, system-ui, sans-serif" font-size="68" font-weight="900">Kết nối &amp; Giải trí</text>
+  <text x="84" y="330" fill="#A1A1AA" font-family="Montserrat, system-ui, sans-serif" font-size="68" font-weight="900">Trực tiếp 24/7</text>
+  <text x="84" y="405" fill="#71717A" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="26" font-weight="600">Bảng tin · Messenger · Reels · Livestream · Đấu PK</text>
+  <rect x="84" y="468" width="218" height="54" rx="12" fill="#FFFFFF"/>
+  <text x="112" y="502" fill="#09090B" font-family="Montserrat, system-ui, sans-serif" font-size="19" font-weight="800">PK Battle 1v1</text>
+  <rect x="320" y="468" width="228" height="54" rx="12" fill="#1B1B20" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="350" y="502" fill="#F4F4F6" font-family="Montserrat, system-ui, sans-serif" font-size="19" font-weight="800">Quà tặng VTOP</text>
 </svg>

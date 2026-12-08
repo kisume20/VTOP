@@ -1,42 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Soft Alabaster Light Mode + Signature VTOP Crimson */
-  --vtop-bg: #ECEEF2;
-  --vtop-outer-bg: #ECEEF2;
-  --vtop-surface: #F9FAFC;
-  --vtop-surface-2: #E4E7EE;
-  --vtop-border: #D2D7E2;
-  --vtop-text: #0B0D12;
-  --vtop-text-muted: #555D6E;
-  --vtop-primary: #E61E4D;
-  --vtop-primary-hover: #CC1641;
-  --vtop-gold: #D99600;
-  --vtop-danger: #E61E4D;
-  --vtop-success: #10B981;
-  --vtop-warning: #F59E0B;
-  --vtop-pk-a: #00C2FF;
-  --vtop-pk-b: #FF2E5B;
+  /* Clean Architectural Light Mode */
+  --vtop-bg: #EBECEF;
+  --vtop-outer-bg: #EBECEF;
+  --vtop-surface: #F8F8FA;
+  --vtop-surface-2: #E4E6EB;
+  --vtop-border: #D4D7DF;
+  --vtop-text: #0A0A0C;
+  --vtop-text-muted: #525660;
+  --vtop-primary: #0A0A0C;
+  --vtop-primary-fg: #FFFFFF;
+  --vtop-danger: #DC2626;
+  --vtop-success: #16A34A;
+  --vtop-warning: #CA8A04;
   --vtop-content-max: 1380px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  /* Signature VTOP Carbon Obsidian + Electric Crimson & Molten Gold */
-  --vtop-bg: #08090C;
-  --vtop-outer-bg: #08090C;
-  --vtop-surface: #111318;
-  --vtop-surface-2: #191C24;
-  --vtop-border: rgba(255, 255, 255, 0.085);
-  --vtop-text: #F4F6FA;
-  --vtop-text-muted: #8E96A8;
-  --vtop-primary: #FF2E5B;
-  --vtop-primary-hover: #FF4770;
-  --vtop-gold: #FFB800;
-  --vtop-danger: #FF2E5B;
-  --vtop-success: #00D68F;
-  --vtop-warning: #FFB800;
+  /* Clean Monochrome Matte Carbon (Zero Flashy Gradients) */
+  --vtop-bg: #09090B;
+  --vtop-outer-bg: #09090B;
+  --vtop-surface: #121215;
+  --vtop-surface-2: #1B1B20;
+  --vtop-border: #27272E;
+  --vtop-text: #F4F4F6;
+  --vtop-text-muted: #8E8E9A;
+  --vtop-primary: #F4F4F6;
+  --vtop-primary-fg: #09090B;
+  --vtop-danger: #E11D48;
+  --vtop-success: #22C55E;
+  --vtop-warning: #EAB308;
 }
 
 * {
@@ -52,24 +48,23 @@ body {
   min-height: 100dvh;
   background-color: var(--vtop-bg);
   color: var(--vtop-text);
-  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 16px;
-  line-height: 1.5;
+  font-weight: 500;
+  line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-num {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-}
-
-/* Editorial atmospheric studio glow in Carbon Dark Mode */
-.dark body {
-  background-image:
-    radial-gradient(ellipse 60% 35% at 18% -5%, rgba(255, 46, 91, 0.11), transparent 65%),
-    radial-gradient(ellipse 48% 30% at 86% 0%, rgba(255, 184, 0, 0.07), transparent 60%);
-  background-attachment: fixed;
 }
 
 .vtop-shell {
@@ -104,19 +99,18 @@ body {
   color: var(--vtop-text-muted);
 }
 
-/* Signature elevated carbon card with razor-sharp hairline highlight */
 .vtop-elevated {
   background-color: var(--vtop-surface);
   border: 1px solid var(--vtop-border);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: border-color 200ms ease, box-shadow 220ms ease, transform 200ms ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  transition: border-color 180ms ease, box-shadow 200ms ease;
 }
 
 .vtop-elevated:hover {
-  border-color: rgba(255, 46, 91, 0.34);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
-/* Mouse-following Specular Spotlight */
+/* Subtle neutral white spotlight sheen (no neon colors) */
 .vtop-spotlight {
   position: relative;
   overflow: hidden;
@@ -128,27 +122,24 @@ body {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 220ms ease;
   background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 46, 91, 0.16),
-    rgba(255, 184, 0, 0.06) 40%,
-    transparent 72%
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.06),
+    transparent 70%
   );
 }
 .vtop-spotlight:hover::after {
   opacity: 1;
 }
 
-/* Signature VTOP Gradient Text */
 .vtop-brand-text {
-  background: linear-gradient(110deg, #FF2E5B 0%, #FF6B4A 55%, #FFB800 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--vtop-text);
 }
 
-/* Live Audio Equalizer Bars */
 @keyframes eqBounce {
   0%, 100% { transform: scaleY(0.28); }
   50% { transform: scaleY(1); }
@@ -156,7 +147,7 @@ body {
 .vtop-eq-bar {
   width: 3px;
   border-radius: 99px;
-  background: linear-gradient(to top, #FF2E5B, #FFB800);
+  background: #E11D48;
   transform-origin: bottom;
   animation: eqBounce 0.9s ease-in-out infinite;
 }
@@ -164,7 +155,6 @@ body {
 .vtop-eq-bar:nth-child(3) { animation-delay: 0.35s; animation-duration: 1.05s; }
 .vtop-eq-bar:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.82s; }
 
-/* Kinetic Marquee Ticker */
 @keyframes marqueeSlide {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -172,7 +162,7 @@ body {
 .vtop-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeSlide 26s linear infinite;
+  animation: marqueeSlide 28s linear infinite;
 }
 .vtop-marquee:hover {
   animation-play-state: paused;
@@ -190,7 +180,7 @@ body {
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 160ms ease;
 }
 .pressable:active {
-  transform: scale(0.965);
+  transform: scale(0.97);
 }
 
 @keyframes floatUpHeart {
@@ -226,7 +216,7 @@ body {
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 46, 91, 0.5);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .no-scrollbar::-webkit-scrollbar {
