@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, Pause, Play, Plus, Send, X } from 'lucide-react';
 import type { StoryItem } from '@vtop/shared';
-import { Avatar, BottomSheet, Button, Input } from '../ui';
+import { Avatar, Button, Input } from '../ui';
 import { apiRequest, uploadFiles } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
@@ -483,31 +483,138 @@ export function StoryBar() {
         </div>
       )}
 
-      {/* Create Story Sheet */}
-      <BottomSheet open={showCreate} onClose={() => setShowCreate(false)} title="Tạo Story 24 giờ">
-        <div className="space-y-3">
-          <label className="block w-full p-4 rounded-xl border-2 border-dashed vtop-border text-center cursor-pointer">
-            <span className="text-[15px] font-semibold text-[#176451]">
-              {uploading ? 'Đang tải tệp...' : mediaUrl ? 'Đổi ảnh / video khác' : 'Chọn ảnh hoặc video từ thiết bị'}
-            </span>
-            <input type="file" accept="image/*,video/*" className="hidden" onChange={handleUpload} />
-          </label>
-          {mediaUrl && (
-            <div className="rounded-xl overflow-hidden max-h-[240px] bg-black flex justify-center">
-              {mediaType === 'video' ? (
-                <video src={mediaUrl} controls className="max-h-[240px]" />
-              ) : (
-                <img src={mediaUrl} alt="" className="max-h-[240px] object-contain" />
-              )}
+      {/* Facebook / Instagram Style 2-Column Story Creator Studio */}
+      {showCreate && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowCreate(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tạo Tin 24 giờ"
+            className="w-full max-w-[780px] vtop-surface rounded-[28px] border vtop-border shadow-[0_28px_80px_rgba(0,0,0,0.45)] overflow-hidden animate-vtop-pop my-auto"
+          >
+            <div className="px-5 py-3.5 border-b vtop-border flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#176451] to-[#68BD80] text-white flex items-center justify-center font-black text-[15px]">
+                  +
+                </span>
+                <div>
+                  <h2 className="text-[17px] font-extrabold leading-tight">Tạo Tin 24 giờ</h2>
+                  <p className="text-[12px] vtop-muted">Chia sẻ khoảnh khắc nổi bật hiển thị trên đầu bảng tin</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                aria-label="Đóng"
+                className="w-9 h-9 rounded-full vtop-surface-2 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-          )}
-          <Input label="Chữ nổi trên Story (tùy chọn)" value={textOverlay} onChange={(e) => setTextOverlay(e.target.value)} />
-          <Input label="Chú thích (tùy chọn)" value={caption} onChange={(e) => setCaption(e.target.value)} />
-          <Button fullWidth onClick={handleCreate}>
-            Đăng Story
-          </Button>
+
+            <div className="grid grid-cols-1 md:grid-cols-[0.95fr_1.05fr]">
+              {/* Left: Live 9:16 Phone Story Preview */}
+              <div className="bg-[#0E1714] p-5 flex items-center justify-center">
+                <div className="relative w-[220px] sm:w-[240px] aspect-[9/16] rounded-[24px] overflow-hidden bg-[radial-gradient(circle_at_top,_#1D4D3E_0%,_#0D1613_80%)] border border-white/15 shadow-2xl flex flex-col justify-between">
+                  {mediaUrl ? (
+                    mediaType === 'video' ? (
+                      <video src={mediaUrl} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover" />
+                    ) : (
+                      <img src={mediaUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    )
+                  ) : (
+                    <label className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center text-white/85 cursor-pointer hover:bg-white/5 transition">
+                      <span className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-3">
+                        <Plus className="w-6 h-6 text-[#D9E878]" />
+                      </span>
+                      <span className="text-[13.5px] font-bold">
+                        {uploading ? 'Đang tải tệp...' : 'Chọn ảnh hoặc video'}
+                      </span>
+                      <span className="text-[11px] text-white/60 mt-1">Tỉ lệ dọc 9:16 đẹp nhất</span>
+                      <input type="file" accept="image/*,video/*" className="hidden" onChange={handleUpload} />
+                    </label>
+                  )}
+
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/65" />
+
+                  {/* Mock Story Header */}
+                  <div className="relative z-10 p-3 flex items-center gap-2 text-white">
+                    <Avatar src={user?.avatarUrl} name={user?.displayName || 'Bạn'} size="xs" />
+                    <div className="min-w-0">
+                      <div className="text-[12px] font-bold truncate">{user?.displayName || 'Bạn'}</div>
+                      <div className="text-[10px] text-white/70">Vừa xong</div>
+                    </div>
+                  </div>
+
+                  {/* Live Text Overlay Preview */}
+                  {textOverlay.trim() && (
+                    <div className="relative z-10 mx-3 px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-sm text-white text-[14px] font-extrabold text-center shadow-lg">
+                      {textOverlay}
+                    </div>
+                  )}
+
+                  {/* Live Caption Preview */}
+                  <div className="relative z-10 p-3 text-white text-[11.5px] line-clamp-2 min-h-[36px]">
+                    {caption.trim() || ''}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Studio Controls */}
+              <div className="p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-3.5">
+                  <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl vtop-surface-2 border border-dashed vtop-border hover:border-[#176451] cursor-pointer transition">
+                    <div>
+                      <div className="text-[14px] font-bold text-[#176451] dark:text-[#8FE3C4]">
+                        {uploading ? 'Đang tải tệp lên...' : mediaUrl ? '✅ Đổi ảnh / video khác' : '📸 Tải ảnh hoặc video từ thiết bị'}
+                      </div>
+                      <div className="text-[11.5px] vtop-muted">Hỗ trợ JPG, PNG, WebP, MP4, WebM</div>
+                    </div>
+                    <input type="file" accept="image/*,video/*" className="hidden" onChange={handleUpload} />
+                  </label>
+
+                  <div className="space-y-2">
+                    <Input
+                      label="Chữ nổi trên Tin (hiển thị giữa màn hình)"
+                      placeholder="VD: Cuối tuần chill hết nấc ✨"
+                      value={textOverlay}
+                      onChange={(e) => setTextOverlay(e.target.value)}
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {['🔥 Hot', '✨ Chill', '🎉 Cuối tuần', '☕ Cafe', '🎵 Mood'].map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setTextOverlay((prev) => `${prev.trim()} ${st}`.trim())}
+                          className="px-2.5 py-1 rounded-full text-[11.5px] font-bold bg-[#EAF3E9] dark:bg-[#173026] text-[#176451] dark:text-[#8FE3C4] cursor-pointer hover:brightness-95 transition"
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Input
+                    label="Chú thích (hiển thị phía dưới)"
+                    placeholder="Viết vài dòng chia sẻ cùng bạn bè..."
+                    value={caption}
+                    onChange={(e) => setCaption(e.target.value)}
+                  />
+                </div>
+
+                <Button fullWidth size="lg" onClick={handleCreate} disabled={uploading}>
+                  Chia sẻ lên Tin 24h
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
-      </BottomSheet>
+      )}
     </>
   );
 }

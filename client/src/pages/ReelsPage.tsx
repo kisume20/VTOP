@@ -410,32 +410,123 @@ export function ReelsPage() {
         </div>
       )}
 
-      {/* Upload VTOK Modal */}
-      <BottomSheet open={showUpload} onClose={() => setShowUpload(false)} title="Đăng video VTOK">
-        <div className="space-y-3">
-          <label className="block p-4 rounded-2xl border border-dashed vtop-border text-center cursor-pointer vtop-surface-2">
-            <span className="text-[14px] font-bold">
-              {uploading ? 'Đang tải video lên...' : videoUrl ? '✅ Đã tải video sẵn sàng' : 'Chọn tệp video MP4 / WebM'}
-            </span>
-            <input type="file" accept="video/*" className="hidden" onChange={handleVideoUpload} />
-          </label>
-          <TextArea
-            label="Mô tả video"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Chia sẻ nội dung video ngắn VTOK của bạn..."
-          />
-          <Input
-            label="Âm thanh / Nhạc nền (tuỳ chọn)"
-            value={musicTitle}
-            onChange={(e) => setMusicTitle(e.target.value)}
-            placeholder="Nhạc nền VTOP..."
-          />
-          <Button fullWidth onClick={createReel} disabled={uploading}>
-            Đăng video VTOK
-          </Button>
+      {/* TikTok Studio Style 2-Column Upload VTOK Modal */}
+      {showUpload && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowUpload(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="VTOK Studio — Đăng video ngắn"
+            className="w-full max-w-[820px] vtop-surface rounded-[28px] border vtop-border shadow-[0_28px_80px_rgba(0,0,0,0.45)] overflow-hidden animate-vtop-pop my-auto"
+          >
+            <div className="px-5 py-3.5 border-b vtop-border flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-[#176451] text-[#D9E878] flex items-center justify-center font-black text-[15px]">
+                  ▶
+                </span>
+                <div>
+                  <h2 className="text-[17px] font-extrabold leading-tight">VTOK Creator Studio</h2>
+                  <p className="text-[12px] vtop-muted">Đăng video dọc 9:16 chuẩn TikTok, gắn nhạc & hashtag xu hướng</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUpload(false)}
+                aria-label="Đóng"
+                className="w-9 h-9 rounded-full vtop-surface-2 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.1fr]">
+              {/* Left: 9:16 Vertical VTOK Phone Preview */}
+              <div className="bg-[#0E1714] p-5 flex items-center justify-center">
+                <div className="relative w-[215px] sm:w-[235px] aspect-[9/16] rounded-[24px] overflow-hidden bg-black border border-white/15 shadow-2xl flex flex-col justify-end">
+                  {videoUrl ? (
+                    <video src={videoUrl} autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover" />
+                  ) : (
+                    <label className="absolute inset-0 flex flex-col items-center justify-center p-5 text-center text-white/85 cursor-pointer hover:bg-white/5 transition">
+                      <span className="w-12 h-12 rounded-2xl bg-[#176451] text-[#D9E878] flex items-center justify-center mb-3">
+                        <Plus className="w-6 h-6" />
+                      </span>
+                      <span className="text-[13.5px] font-bold">
+                        {uploading ? 'Đang tải video...' : 'Chọn video MP4 / WebM'}
+                      </span>
+                      <span className="text-[11px] text-white/60 mt-1">Tối đa 50MB · Tỉ lệ 9:16</span>
+                      <input type="file" accept="video/*" className="hidden" onChange={handleVideoUpload} />
+                    </label>
+                  )}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+                  <div className="relative z-10 p-3 text-white space-y-1">
+                    <div className="text-[12px] font-extrabold">@{user?.username || 'vtop_creator'}</div>
+                    <p className="text-[11.5px] text-white/85 line-clamp-2">
+                      {description.trim() || 'Mô tả video VTOK của bạn sẽ hiện ở đây...'}
+                    </p>
+                    <div className="text-[11px] text-[#D9E878] truncate">
+                      ♪ {musicTitle.trim() || 'Âm thanh gốc — VTOK'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Studio Metadata Panel */}
+              <div className="p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-3.5">
+                  <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl vtop-surface-2 border border-dashed vtop-border hover:border-[#176451] cursor-pointer transition">
+                    <div>
+                      <div className="text-[14px] font-bold text-[#176451] dark:text-[#8FE3C4]">
+                        {uploading ? 'Đang tải video lên...' : videoUrl ? '✅ Đã tải video — Bấm để đổi' : '🎬 Chọn tệp video MP4 / WebM'}
+                      </div>
+                      <div className="text-[11.5px] vtop-muted">Tự động phát lặp mượt mà trên trang VTOK</div>
+                    </div>
+                    <input type="file" accept="video/*" className="hidden" onChange={handleVideoUpload} />
+                  </label>
+
+                  <div className="space-y-2">
+                    <TextArea
+                      label="Mô tả video"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Chia sẻ nội dung video ngắn VTOK của bạn..."
+                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {['#VTOK', '#XuHướng', '#ÂmNhạc', '#HàiHước', '#VTOP'].map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() =>
+                            setDescription((prev) => (prev.includes(tag) ? prev : `${prev.trim()} ${tag}`.trim()))
+                          }
+                          className="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#EAF3E9] dark:bg-[#173026] text-[#176451] dark:text-[#8FE3C4] cursor-pointer hover:brightness-95 transition"
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Input
+                    label="Âm thanh / Nhạc nền (tuỳ chọn)"
+                    value={musicTitle}
+                    onChange={(e) => setMusicTitle(e.target.value)}
+                    placeholder="Nhạc nền VTOP..."
+                  />
+                </div>
+
+                <Button fullWidth size="lg" onClick={createReel} disabled={uploading}>
+                  Đăng video VTOK
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
-      </BottomSheet>
+      )}
 
       {/* VTOK Comments BottomSheet (shows Lv + ♛ Crown badge, no VIP/Top labels per spec) */}
       <BottomSheet open={Boolean(commentReelId)} onClose={() => setCommentReelId(null)} title="Bình luận VTOK">
