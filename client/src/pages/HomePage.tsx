@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BarChart2, Coins, Compass, ImagePlus, Radio, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { BarChart2, ImagePlus, MapPin, Play, Radio, RefreshCw } from 'lucide-react';
 import type { PostItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, Button, EmptyState, ErrorState, Skeleton, Tabs } from '../components/ui';
@@ -14,6 +14,13 @@ import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useStaggerReveal } from '../lib/gsapMotion';
 
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Chào buổi sáng';
+  if (h < 18) return 'Chào buổi chiều';
+  return 'Chào buổi tối';
+}
+
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -25,10 +32,8 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
-  const shortcutsRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
 
-  useStaggerReveal(shortcutsRef, '.vtop-shortcut-pill', []);
   useStaggerReveal(feedRef, '[data-testid="post-card"]', [loading, feedMode, posts.length]);
 
   const loadFeed = async (reset = true) => {
@@ -65,16 +70,36 @@ export function HomePage() {
     loadFeed(true);
   }, [feedMode]);
 
+  const firstName = user?.displayName?.split(' ').slice(-1)[0] || 'bạn';
+
   return (
     <AppShell>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start pt-4">
         {/* Main Feed Column */}
-        <div className="min-w-0">
-          {/* LIVE & PK Spotlight */}
-          <LiveSpotlight />
+        <div className="min-w-0 space-y-4">
+          {/* VTOP Greeting Banner + "Tìm bạn quanh đây" (from VTOP_GUI_BAN) */}
+          <div className="px-4 sm:px-0 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-[24px] sm:text-[28px] font-extrabold tracking-tight leading-tight">
+                {getGreeting()}, {firstName} 👋
+              </h1>
+              <p className="text-[14px] vtop-muted mt-0.5">Hôm nay bạn muốn chia sẻ điều gì?</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/friends')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl vtop-pill-mint text-[13.5px] cursor-pointer hover:brightness-95 transition pressable"
+            >
+              <MapPin className="w-4 h-4" />
+              <span>Tìm bạn quanh đây</span>
+            </button>
+          </div>
 
-          {/* Facebook-Pro Quick Composer Card */}
-          <div className="vtop-elevated sm:mt-4 sm:rounded-2xl px-4 py-3.5 space-y-3">
+          {/* Stories Strip */}
+          <StoryBar />
+
+          {/* Crisp Rounded Composer Card */}
+          <div className="vtop-elevated rounded-[24px] px-4 py-4 space-y-3 mx-3 sm:mx-0">
             {user ? (
               <>
                 <div className="flex items-center gap-3">
@@ -85,36 +110,41 @@ export function HomePage() {
                     type="button"
                     onClick={() => setComposerOpen(true)}
                     data-testid="open-post-composer"
-                    className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 hover:opacity-90 text-left text-[15px] vtop-muted cursor-pointer transition-opacity"
+                    className="flex-1 min-h-[46px] px-4 rounded-full vtop-surface-2 hover:opacity-90 text-left text-[15px] vtop-muted cursor-pointer transition-opacity"
                   >
-                    {user.displayName} ơi, bạn đang nghĩ gì thế?
+                    {firstName} ơi, bạn đang nghĩ gì?
                   </button>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 pt-2 border-t vtop-border">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/live')}
-                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
-                  >
-                    <Radio className="w-5 h-5 text-[#F4435E]" />
-                    <span>Phát LIVE</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setComposerOpen(true)}
-                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
-                  >
-                    <ImagePlus className="w-5 h-5 text-[#36B357]" />
-                    <span>Ảnh / Video</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setComposerOpen(true)}
-                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
-                  >
-                    <BarChart2 className="w-5 h-5 text-[#F7B731]" />
-                    <span>Bình chọn</span>
-                  </button>
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t vtop-border flex-wrap">
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setComposerOpen(true)}
+                      className="flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[13.5px] font-bold cursor-pointer pressable"
+                    >
+                      <ImagePlus className="w-4 h-4 text-[#176451]" />
+                      <span>Ảnh / Video</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/live')}
+                      className="flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[13.5px] font-bold cursor-pointer pressable"
+                    >
+                      <Radio className="w-4 h-4 text-[#F0445D]" />
+                      <span>Phát LIVE</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setComposerOpen(true)}
+                      className="hidden sm:flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[13.5px] font-bold cursor-pointer pressable"
+                    >
+                      <BarChart2 className="w-4 h-4 text-[#C88B2B]" />
+                      <span>Bình chọn</span>
+                    </button>
+                  </div>
+                  <Button size="sm" onClick={() => setComposerOpen(true)}>
+                    Viết bài
+                  </Button>
                 </div>
               </>
             ) : (
@@ -127,126 +157,215 @@ export function HomePage() {
             )}
           </div>
 
-      {/* Quick Ecosystem Shortcuts (visible on mobile/tablet; desktop uses Discovery Sidebar) */}
-      <div
-        ref={shortcutsRef}
-        className="lg:hidden vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border px-3.5 py-2.5 flex items-center gap-2.5 flex-wrap"
-      >
-        <button
-          type="button"
-          onClick={() => navigate('/live')}
-          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
-        >
-          <Radio className="w-4 h-4 text-[#E41E3F]" />
-          <span>Phát LIVE</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/wallet')}
-          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
-        >
-          <Coins className="w-4 h-4 text-[#F7B125]" />
-          <span>Ví Coin</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/rankings')}
-          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
-        >
-          <Trophy className="w-4 h-4 text-[#1877F2]" />
-          <span>Bảng xếp hạng</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/community')}
-          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
-        >
-          <Compass className="w-4 h-4 text-[#31A24C]" />
-          <span>Cộng đồng</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/creator')}
-          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
-        >
-          <Sparkles className="w-4 h-4 text-[#1877F2]" />
-          <span>Nhà sáng tạo</span>
-        </button>
-      </div>
+          {/* LIVE & PK Spotlight */}
+          <div className="px-3 sm:px-0">
+            <LiveSpotlight />
+          </div>
 
-      {/* Stories Strip */}
-      <StoryBar />
-
-      {/* Feed Mode Tabs + Refresh */}
-      <div className="flex items-center vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border mb-3 overflow-hidden">
-        <div className="flex-1">
-          <Tabs
-            tabs={[
-              { id: 'latest', label: 'Mới nhất' },
-              { id: 'recommended', label: 'Đề xuất' },
-            ]}
-            activeId={feedMode}
-            onChange={(id) => setFeedMode(id as 'latest' | 'recommended')}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => loadFeed(true)}
-          aria-label="Làm mới bảng tin"
-          className="touch-target vtop-muted cursor-pointer px-2"
-        >
-          <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
-        </button>
-      </div>
-
-      {/* Feed List */}
-      {loading ? (
-        <div className="space-y-3 p-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="vtop-surface rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-3">
-                <Skeleton className="w-11 h-11 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-36" />
-                  <Skeleton className="h-3 w-24" />
-                </div>
-              </div>
-              <Skeleton className="h-20 w-full" />
+          {/* Feed Mode Tabs + Refresh */}
+          <div className="flex items-center vtop-elevated rounded-[20px] mx-3 sm:mx-0 overflow-hidden">
+            <div className="flex-1">
+              <Tabs
+                tabs={[
+                  { id: 'latest', label: 'Bài viết mới' },
+                  { id: 'recommended', label: 'Đề xuất' },
+                ]}
+                activeId={feedMode}
+                onChange={(id) => setFeedMode(id as 'latest' | 'recommended')}
+              />
             </div>
-          ))}
-        </div>
-      ) : error ? (
-        <div className="p-3">
-          <ErrorState message={error} onRetry={() => loadFeed(true)} />
-        </div>
-      ) : posts.length === 0 ? (
-        <div className="p-3">
-          <EmptyState
-            title="Bảng tin đang trống"
-            description="Hãy đăng bài viết đầu tiên hoặc kết nối thêm bạn bè trên VTOP."
-            action={user && <Button onClick={() => setComposerOpen(true)}>Tạo bài viết</Button>}
-          />
-        </div>
-      ) : (
-        <div ref={feedRef} className="space-y-3">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              onUpdated={(updated) => setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))}
-              onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))}
-              onReport={(id) => setReportPostId(id)}
-            />
-          ))}
-          {nextCursor && (
-            <div className="p-4 flex justify-center">
-              <Button variant="secondary" loading={loadingMore} onClick={() => loadFeed(false)}>
-                Xem thêm bài viết
-              </Button>
+            <button
+              type="button"
+              onClick={() => loadFeed(true)}
+              aria-label="Làm mới bảng tin"
+              className="touch-target vtop-muted cursor-pointer px-2"
+            >
+              <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+
+          {/* Feed List */}
+          {loading ? (
+            <div className="space-y-3 px-3 sm:px-0">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="vtop-elevated rounded-[24px] p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-11 h-11 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-36" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-20 w-full" />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className="px-3 sm:px-0">
+              <ErrorState message={error} onRetry={() => loadFeed(true)} />
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="px-3 sm:px-0">
+              <EmptyState
+                title="Bảng tin đang trống"
+                description="Hãy đăng bài viết đầu tiên hoặc kết nối thêm bạn bè trên VTOP."
+                action={user && <Button onClick={() => setComposerOpen(true)}>Tạo bài viết</Button>}
+              />
+            </div>
+          ) : (
+            <div ref={feedRef} className="space-y-4 px-3 sm:px-0">
+              {posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onUpdated={(updated) => setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))}
+                  onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))}
+                  onReport={(id) => setReportPostId(id)}
+                />
+              ))}
+              {nextCursor && (
+                <div className="py-2 flex justify-center">
+                  <Button variant="secondary" loading={loadingMore} onClick={() => loadFeed(false)}>
+                    Xem thêm bài viết
+                  </Button>
+                </div>
+              )}
             </div>
           )}
-        </div>
-      )}
+
+          {/* VTOP_GUI_BAN Home Blocks: Video dành cho bạn + Game gợi ý + Video PK trực tiếp */}
+          <section className="px-3 sm:px-0 pt-2 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[19px] font-extrabold">Video dành cho bạn</h2>
+                <p className="text-[13px] vtop-muted">Video ngắn VTOK đang được cộng đồng quan tâm</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/reels')}
+                className="px-3.5 py-1.5 rounded-xl vtop-pill-mint text-[12.5px] cursor-pointer"
+              >
+                Xem thêm
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/reels')}
+                className="vtop-elevated rounded-[22px] p-2.5 text-left cursor-pointer pressable"
+              >
+                <div className="h-[132px] rounded-[16px] bg-gradient-to-br from-[#B8D9CF] to-[#5D9B83] text-white flex flex-col items-center justify-center gap-1.5">
+                  <Play className="w-8 h-8 fill-current" />
+                  <span className="text-[11px] font-bold">Du lịch & khám phá</span>
+                </div>
+                <div className="font-bold text-[14px] mt-2.5 truncate">Một ngày khám phá Đà Lạt</div>
+                <div className="text-[12px] vtop-muted">12,8K lượt xem · VTOK</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/reels')}
+                className="vtop-elevated rounded-[22px] p-2.5 text-left cursor-pointer pressable"
+              >
+                <div className="h-[132px] rounded-[16px] bg-gradient-to-br from-[#E9CBA0] to-[#B77C55] text-white flex flex-col items-center justify-center gap-1.5">
+                  <Play className="w-8 h-8 fill-current" />
+                  <span className="text-[11px] font-bold">Đời sống</span>
+                </div>
+                <div className="font-bold text-[14px] mt-2.5 truncate">Món ngon hôm nay có gì?</div>
+                <div className="text-[12px] vtop-muted">8,4K lượt xem · VTOK</div>
+              </button>
+            </div>
+          </section>
+
+          <section className="px-3 sm:px-0 pt-2 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[19px] font-extrabold">Game gợi ý</h2>
+                <p className="text-[13px] vtop-muted">Thử chơi thư giãn cùng bạn bè trên VTOP</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/games')}
+                className="px-3.5 py-1.5 rounded-xl vtop-pill-mint text-[12.5px] cursor-pointer"
+              >
+                Tất cả game
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="vtop-elevated rounded-[22px] p-3.5 flex items-center gap-3">
+                <div className="w-12 h-12 rounded-[14px] bg-[#EDF4ED] dark:bg-[#1E3A2F] flex items-center justify-center text-[26px] shrink-0">
+                  🌱
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[14px]">Nông trại VTOP</div>
+                  <div className="text-[12px] vtop-muted">Nuôi trồng · Thu hoạch Đậu</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/games')}
+                  className="px-3 py-1.5 rounded-xl vtop-pill-mint text-[12px] cursor-pointer shrink-0"
+                >
+                  Chơi ngay
+                </button>
+              </div>
+              <div className="vtop-elevated rounded-[22px] p-3.5 flex items-center gap-3">
+                <div className="w-12 h-12 rounded-[14px] bg-[#FFF4DF] dark:bg-[#382C16] flex items-center justify-center text-[26px] shrink-0">
+                  🧩
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[14px]">Ghép số VTOP</div>
+                  <div className="text-[12px] vtop-muted">Giải đố · Chơi nhanh</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/games')}
+                  className="px-3 py-1.5 rounded-xl vtop-pill-mint text-[12px] cursor-pointer shrink-0"
+                >
+                  Chơi ngay
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="px-3 sm:px-0 pt-2 pb-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[19px] font-extrabold">Video PK trực tiếp</h2>
+                <p className="text-[13px] vtop-muted">Theo dõi các màn PK và cổ vũ Idol</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/live')}
+                className="px-3.5 py-1.5 rounded-xl vtop-pill-mint text-[12.5px] cursor-pointer"
+              >
+                Vào khu PK
+              </button>
+            </div>
+            <div className="vtop-elevated rounded-[24px] p-4 space-y-4">
+              <div className="flex items-center justify-between text-[12.5px] font-bold text-[#F0445D]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#F0445D] animate-pulse" />
+                  LIVE PK
+                </span>
+                <span>🔥 Đang diễn ra</span>
+              </div>
+              <div className="flex items-center justify-around text-center py-2">
+                <div className="flex flex-col items-center gap-1.5">
+                  <Avatar name="Minh Anh" size="lg" ring />
+                  <b className="text-[14px]">Minh Anh Live</b>
+                  <span className="text-[12px] vtop-muted">Đội đỏ</span>
+                </div>
+                <strong className="text-[26px] font-display font-black text-[#C88B2B]">VS</strong>
+                <div className="flex flex-col items-center gap-1.5">
+                  <Avatar name="Quốc Bảo" size="lg" />
+                  <b className="text-[14px]">Quốc Bảo VTOP</b>
+                  <span className="text-[12px] vtop-muted">Đội xanh</span>
+                </div>
+              </div>
+              <Button fullWidth onClick={() => navigate('/live')}>
+                Xem PK & Cổ vũ ngay
+              </Button>
+            </div>
+          </section>
         </div>
 
         {/* Right Sticky Discovery Column on Desktop */}

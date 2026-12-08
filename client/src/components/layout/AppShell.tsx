@@ -6,7 +6,9 @@ import {
   Clapperboard,
   Coins,
   Compass,
+  Gamepad2,
   Home,
+  MapPin,
   MessageCircle,
   Moon,
   Radio,
@@ -30,10 +32,62 @@ import { animateDropdownIn, animatePop, gsap, prefersReducedMotion, usePageEnter
 
 const NAV_TABS = [
   { id: 'home', path: '/', label: 'Trang chủ', icon: Home },
+  { id: 'vtok', path: '/reels', label: 'VTOK', icon: Clapperboard },
   { id: 'friends', path: '/friends', label: 'Bạn bè', icon: Users },
-  { id: 'reels', path: '/reels', label: 'Reels', icon: Clapperboard },
   { id: 'live', path: '/live', label: 'LIVE', icon: Radio },
-  { id: 'profile', path: '/profile', label: 'Cá nhân', icon: User },
+  { id: 'profile', path: '/profile', label: 'Tài khoản', icon: User },
+] as const;
+
+const KHAMP_TOOLS = [
+  {
+    path: '/',
+    label: 'Trang chủ',
+    emoji: '🏠',
+    cardBg: 'bg-[#E8F3E9] dark:bg-[#173026] border-[#CFE5D2] dark:border-[#244D3D]',
+    iconBg: 'bg-[#CFE8D2] dark:bg-[#1E4435] text-[#176451] dark:text-[#8FE3C4]',
+  },
+  {
+    path: '/reels',
+    label: 'VTOK',
+    emoji: '▶️',
+    cardBg: 'bg-[#FFF0ED] dark:bg-[#2F1D1B] border-[#F6D5CE] dark:border-[#4F2D29]',
+    iconBg: 'bg-[#F7D5CE] dark:bg-[#492521] text-[#BD4E3A] dark:text-[#FF9E8D]',
+  },
+  {
+    path: '/friends',
+    label: 'Bạn bè',
+    emoji: '👥',
+    cardBg: 'bg-[#EAF2FF] dark:bg-[#192538] border-[#D3E2FB] dark:border-[#293E5E]',
+    iconBg: 'bg-[#D4E4FF] dark:bg-[#233757] text-[#326AB5] dark:text-[#8BB8FF]',
+  },
+  {
+    path: '/messages',
+    label: 'Tin nhắn',
+    emoji: '💬',
+    cardBg: 'bg-[#E8F5F0] dark:bg-[#162C27] border-[#CFE9DF] dark:border-[#23473F]',
+    iconBg: 'bg-[#CFEADF] dark:bg-[#1E3F38] text-[#28745B] dark:text-[#7CE0BD]',
+  },
+  {
+    path: '/live',
+    label: 'LIVE & PK',
+    emoji: '⚔️',
+    cardBg: 'bg-[#FFEEF2] dark:bg-[#321922] border-[#FAD0DA] dark:border-[#522736]',
+    iconBg: 'bg-[#FAD0DA] dark:bg-[#4C2230] text-[#E02D4C] dark:text-[#FF8AA0]',
+  },
+  {
+    path: '/games',
+    label: 'Giải trí',
+    emoji: '🎮',
+    cardBg: 'bg-[#FFF4DF] dark:bg-[#2F2617] border-[#F4E2B9] dark:border-[#4E3E22]',
+    iconBg: 'bg-[#F7E3B8] dark:bg-[#47381D] text-[#956314] dark:text-[#F6C86B]',
+  },
+  {
+    path: '/community',
+    label: 'Fanpage',
+    emoji: '🏛️',
+    cardBg: 'bg-[#EDF2F4] dark:bg-[#1D2529] border-[#DCE5E9] dark:border-[#2F3C42]',
+    iconBg: 'bg-[#DCE7EB] dark:bg-[#28353B] text-[#47616A] dark:text-[#A8C4CE]',
+  },
 ] as const;
 
 export function AppShell({
@@ -172,18 +226,19 @@ export function AppShell({
 
   const railLinks = [
     { path: '/', label: 'Trang chủ', icon: Home },
-    { path: '/friends', label: 'Bạn bè', icon: Users },
-    { path: '/reels', label: 'Reels', icon: Clapperboard },
-    { path: '/live', label: 'LIVE & PK', icon: Radio, accent: 'text-[#F4435E]' },
-    { path: '/messages', label: 'Tin nhắn', icon: MessageCircle, badge: unreadMessages },
+    { path: '/reels', label: 'VTOK · Video ngắn', icon: Clapperboard, accent: 'text-[#BD4E3A]' },
+    { path: '/friends', label: 'Bạn bè quanh đây', icon: Users, accent: 'text-[#326AB5]' },
+    { path: '/live', label: 'LIVE & PK', icon: Radio, accent: 'text-[#F0445D]' },
+    { path: '/messages', label: 'Tin nhắn', icon: MessageCircle, badge: unreadMessages, accent: 'text-[#176451]' },
     { path: '/notifications', label: 'Thông báo', icon: Bell, badge: unreadNotifications },
-    { path: '/community', label: 'Cộng đồng', icon: Compass },
-    { path: '/rankings', label: 'Bảng xếp hạng', icon: Trophy },
-    { path: '/wallet', label: 'Ví VTOP Coin', icon: Coins, accent: 'text-[#F7B731]' },
+    { path: '/games', label: 'Giải trí & Game', icon: Gamepad2, accent: 'text-[#C88B2B]' },
+    { path: '/community', label: 'Fanpage & Cộng đồng', icon: Compass },
+    { path: '/rankings', label: 'Bảng xếp hạng', icon: Trophy, accent: 'text-[#C88B2B]' },
+    { path: '/wallet', label: 'Ví VTOP Coin', icon: Coins, accent: 'text-[#C88B2B]' },
     { path: '/creator', label: 'Nhà sáng tạo', icon: Sparkles },
     { path: '/settings', label: 'Cài đặt', icon: Settings },
     ...(['moderator', 'admin', 'super_admin'].includes(user?.role || '')
-      ? [{ path: '/admin', label: 'VTOP Admin', icon: Shield, accent: 'text-[#2F89FF]' }]
+      ? [{ path: '/admin', label: 'VTOP Admin', icon: Shield, accent: 'text-[#176451]' }]
       : []),
   ];
 
@@ -206,14 +261,11 @@ export function AppShell({
               className="flex items-center gap-2.5 cursor-pointer min-h-[44px] shrink-0"
               aria-label="VTOP Trang chủ"
             >
-              {/* Signature Vibrant Red-Gold VTOP Brand Emblem */}
-              <span className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF2E5B] via-[#FF5744] to-[#FFB800] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(255,46,91,0.42)]">
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
-                  <path d="M4 5.5L10.8 19H13.2L20 5.5H16.2L12 14.3L7.8 5.5H4Z" fill="currentColor" />
-                </svg>
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#00D68F] ring-2 ring-[var(--vtop-surface)]" />
+              {/* Signature VTOP Emerald Squircle Logo (from VTOP_GUI_BAN) */}
+              <span className="relative w-10 h-10 rounded-[14px] bg-[#176451] text-[#D9E878] flex items-center justify-center shadow-[0_3px_12px_rgba(23,100,81,0.32)] -rotate-[5deg] font-display font-black text-[22px]">
+                V
               </span>
-              <span className="text-[23px] vtop-brand-text">VTOP</span>
+              <span className="text-[22px] vtop-brand-text">VTOP</span>
             </button>
 
             {/* Live Search Command Palette Input on Tablet/Desktop */}
@@ -283,14 +335,22 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('/friends')}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-[38px] rounded-full vtop-pill-mint text-[13px] cursor-pointer hover:brightness-95 transition"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Tìm bạn quanh đây</span>
+              </button>
               <IconButton
-                label={theme === 'dark' ? 'Chuyển sang giao diện Sáng dịu' : 'Chuyển sang giao diện Tối'}
+                label={theme === 'dark' ? 'Chuyển sang giao diện Sáng VTOP' : 'Chuyển sang giao diện Tối'}
                 onClick={(e) => {
                   animatePop(e.currentTarget, 1.12);
                   toggleTheme();
                 }}
               >
-                {theme === 'dark' ? <Sun className="w-5 h-5 text-[#F7B731]" /> : <Moon className="w-5 h-5" />}
+                {theme === 'dark' ? <Sun className="w-5 h-5 text-[#F5D77E]" /> : <Moon className="w-5 h-5 text-[#176451]" />}
               </IconButton>
               <div className="md:hidden">
                 <IconButton label="Tìm kiếm" onClick={() => navigate('/search')} active={pathname === '/search'}>
@@ -322,10 +382,39 @@ export function AppShell({
           </div>
           <div
             ref={progressRef}
-            className="h-[2px] w-full bg-gradient-to-r from-[#FF2E5B] via-[#FF6B4A] to-[#FFB800] origin-left"
+            className="h-[2px] w-full bg-gradient-to-r from-[#176451] via-[#28A07A] to-[#D9E878] origin-left"
             style={{ transform: 'scaleX(0)' }}
           />
         </header>
+      )}
+
+      {/* Persistent "Khám phá VTOP" Colorful Pastel Shortcut Bar (from VTOP_GUI_BAN) */}
+      {!hideHeader && !hideBottomNav && (
+        <div className="w-full vtop-surface border-b vtop-border">
+          <div className="vtop-container px-3 sm:px-6 py-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {KHAMP_TOOLS.map((tool) => {
+                const active =
+                  tool.path === '/' ? pathname === '/' : pathname === tool.path || pathname.startsWith(`${tool.path}/`);
+                return (
+                  <button
+                    key={tool.path}
+                    type="button"
+                    onClick={() => navigate(tool.path)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-[14px] border shrink-0 cursor-pointer transition-all pressable ${
+                      tool.cardBg
+                    } ${active ? 'ring-2 ring-[#176451] dark:ring-[#8FE3C4] shadow-sm scale-[1.01]' : 'opacity-90 hover:opacity-100'}`}
+                  >
+                    <span className={`w-7 h-7 rounded-[10px] flex items-center justify-center text-[15px] ${tool.iconBg}`}>
+                      {tool.emoji}
+                    </span>
+                    <span className="text-[12.5px] font-extrabold whitespace-nowrap">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Main Layout: 3-Col Flagship on XL Desktop (Left Rail + Content), Clean Mobile/Tablet below XL */}
@@ -375,12 +464,12 @@ export function AppShell({
                     onClick={() => navigate(item.path)}
                     className={`w-full flex items-center justify-between gap-2.5 px-3 min-h-[42px] rounded-xl text-[14px] font-bold cursor-pointer transition-colors ${
                       active
-                        ? 'bg-[#FF2E5B]/16 text-[#FF2E5B] border border-[#FF2E5B]/30'
+                        ? 'bg-[#EAF3E9] dark:bg-[#1F8A6E]/25 text-[#176451] dark:text-[#8FE3C4] border border-[#176451]/25'
                         : 'hover:bg-black/5 dark:hover:bg-white/5 text-[var(--vtop-text)] border border-transparent'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0">
-                      <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-[#FF2E5B]' : item.accent || 'vtop-muted'}`} />
+                      <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-[#176451] dark:text-[#8FE3C4]' : item.accent || 'vtop-muted'}`} />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
@@ -421,17 +510,17 @@ export function AppShell({
         </button>
       )}
 
-      {/* Mobile Bottom Nav / Tablet Floating Dock (hidden on XL where Left Rail is active) */}
+      {/* Compact Floating Pill Bottom Nav (from VTOP_GUI_BAN) */}
       {!hideBottomNav && (
         <nav
           aria-label="Điều hướng chính"
-          className="xl:hidden fixed bottom-0 md:bottom-4 left-0 md:left-1/2 md:-translate-x-1/2 right-0 md:right-auto md:w-[500px] z-40 vtop-surface/92 backdrop-blur-md border-t md:border vtop-border md:rounded-2xl md:shadow-2xl"
+          className="xl:hidden fixed bottom-2.5 left-2.5 right-2.5 md:left-1/2 md:-translate-x-1/2 md:right-auto md:w-[500px] z-40 vtop-surface/95 backdrop-blur-md border vtop-border rounded-[36px] shadow-[0_6px_24px_rgba(24,37,29,0.16)]"
           style={{ paddingBottom: 'var(--safe-bottom)' }}
         >
-          <div className="relative flex items-center justify-around h-[62px] px-2">
+          <div className="relative flex items-center justify-around h-[60px] px-2">
             <span
               ref={indicatorRef}
-              className="absolute top-0 left-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#FF2E5B] to-[#FFB800] pointer-events-none"
+              className="hidden"
               style={{ width: 0 }}
             />
             {NAV_TABS.map((tab, idx) => {
@@ -449,12 +538,14 @@ export function AppShell({
                     navigate(tab.path);
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex-1 flex flex-col items-center justify-center gap-1 min-h-[48px] rounded-xl cursor-pointer transition-colors ${
-                    active ? 'text-[#FF2E5B]' : 'vtop-muted hover:text-[var(--vtop-text)]'
+                  className={`flex-1 flex flex-col items-center justify-center gap-0.5 h-[48px] rounded-[26px] cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[#EAF3E9] dark:bg-[#1F8A6E]/25 text-[#176451] dark:text-[#8FE3C4]'
+                      : 'vtop-muted hover:text-[var(--vtop-text)]'
                   }`}
                 >
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.85} />
-                  <span className="text-[11px] font-semibold leading-none">{tab.label}</span>
+                  <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.4 : 1.9} />
+                  <span className="text-[10px] font-bold leading-none">{tab.label}</span>
                 </button>
               );
             })}

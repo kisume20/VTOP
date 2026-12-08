@@ -23,11 +23,11 @@ export function Button({
 }: ButtonProps) {
   const variantCls = {
     primary:
-      'bg-gradient-to-r from-[#FF2E5B] to-[#FF5744] hover:brightness-110 text-white font-bold shadow-[0_4px_16px_rgba(255,46,91,0.34)]',
-    secondary: 'vtop-surface-2 border vtop-border hover:border-[#FF2E5B]/45 font-bold',
+      'bg-[#176451] hover:bg-[#1D7861] text-white font-bold shadow-[0_3px_12px_rgba(23,100,81,0.28)]',
+    secondary: 'vtop-surface-2 border vtop-border hover:border-[#176451]/45 font-bold',
     ghost: 'bg-transparent hover:bg-black/5 dark:hover:bg-white/10 font-semibold',
-    danger: 'bg-[#FF2E5B] hover:bg-[#FF4770] text-white font-bold shadow-[0_4px_16px_rgba(255,46,91,0.34)]',
-    success: 'bg-[#00D68F] hover:opacity-90 text-[#0A0C10] font-bold',
+    danger: 'bg-[#F0445D] hover:bg-[#FF556E] text-white font-bold shadow-[0_4px_14px_rgba(240,68,93,0.34)]',
+    success: 'bg-[#176451] hover:opacity-90 text-white font-bold',
   }[variant];
 
   const sizeCls = {
@@ -65,7 +65,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={`relative touch-target rounded-full pressable cursor-pointer ${
-        active ? 'bg-[#FF2E5B]/18 text-[#FF2E5B]' : 'vtop-surface-2'
+        active ? 'bg-[#EAF3E9] dark:bg-[#1F8A6E]/25 text-[#176451] dark:text-[#8FE3C4]' : 'vtop-surface-2'
       } ${className}`}
       {...rest}
     >
@@ -108,8 +108,8 @@ export function Avatar({
   return (
     <div className={`relative inline-flex shrink-0 ${className}`}>
       <div
-        className={`${dim} rounded-full overflow-hidden flex items-center justify-center font-bold bg-[#1877F2]/15 text-[#1877F2] ${
-          ring ? 'ring-2 ring-[#1877F2] ring-offset-2 ring-offset-[var(--vtop-surface)]' : ''
+        className={`${dim} rounded-full overflow-hidden flex items-center justify-center font-bold bg-gradient-to-br from-[#E9A16D] to-[#AD5571] text-white ${
+          ring ? 'ring-2 ring-[#176451] ring-offset-2 ring-offset-[var(--vtop-surface)]' : ''
         }`}
       >
         {src ? (

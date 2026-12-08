@@ -119,13 +119,13 @@ test.describe('VTOP Strict Mobile UI Multi-Viewport Crawler & E2E Flows', () => 
     await page.getByRole('button', { name: 'Kết thúc' }).click();
     await expect(page).toHaveURL('/live');
 
-    // Default theme is eye-friendly Dark Mode; toggle to Soft Light Mode in Settings
+    // Default theme is VTOP Emerald & Sage Paper Light Mode; toggle to Dark Mode in Settings
     await page.goto('/settings');
     const startsDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-    expect(startsDark).toBe(true);
-    await page.getByRole('switch', { name: /Chế độ Tối/ }).click();
+    expect(startsDark).toBe(false);
+    await page.getByRole('switch', { name: /Chế độ (Sáng|Tối)/ }).click();
     const afterToggle = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-    expect(afterToggle).toBe(false);
+    expect(afterToggle).toBe(true);
 
     // Admin Panel renders real stats
     await page.goto('/admin');

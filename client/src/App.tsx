@@ -25,6 +25,7 @@ const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m
 const WalletPage = lazy(() => import('./pages/WalletPage').then((m) => ({ default: m.WalletPage })));
 const CreatorCenterPage = lazy(() => import('./pages/CreatorCenterPage').then((m) => ({ default: m.CreatorCenterPage })));
 const CommunityPage = lazy(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const GamesPage = lazy(() => import('./pages/GamesPage').then((m) => ({ default: m.GamesPage })));
 const RankingsPage = lazy(() => import('./pages/RankingsPage').then((m) => ({ default: m.RankingsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
@@ -63,6 +64,7 @@ export function App() {
                   <Route path="/wallet" element={<WalletPage />} />
                   <Route path="/creator" element={<CreatorCenterPage />} />
                   <Route path="/community" element={<CommunityPage />} />
+                  <Route path="/games" element={<GamesPage />} />
                   <Route path="/rankings" element={<RankingsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/admin" element={<AdminPage />} />

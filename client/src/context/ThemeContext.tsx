@@ -9,18 +9,19 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
-const STORAGE_KEY = 'vtop_theme_v2';
+// v3 defaults to the VTOP Emerald & Sage Paper light aesthetic from VTOP_GUI_BAN
+const STORAGE_KEY = 'vtop_theme_v3';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
-    return 'dark';
+    return 'light';
   });
 
   useEffect(() => {

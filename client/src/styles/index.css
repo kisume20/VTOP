@@ -1,39 +1,43 @@
 @import "tailwindcss";
 
 :root {
-  /* Soft Alabaster Light Mode + Signature VTOP Red */
-  --vtop-bg: #ECEEF2;
-  --vtop-outer-bg: #ECEEF2;
-  --vtop-surface: #F9FAFC;
-  --vtop-surface-2: #E4E7EE;
-  --vtop-border: #D2D7E2;
-  --vtop-text: #0B0D12;
-  --vtop-text-muted: #525866;
-  --vtop-primary: #FF2E5B;
+  /* VTOP Emerald Forest & Sage Paper Theme (from VTOP_GUI_BAN) */
+  --vtop-bg: #F3F4F1;
+  --vtop-outer-bg: #F3F4F1;
+  --vtop-surface: #FFFFFF;
+  --vtop-surface-2: #F0F4ED;
+  --vtop-border: #E5E8E3;
+  --vtop-text: #202522;
+  --vtop-text-muted: #727872;
+  --vtop-primary: #176451;
+  --vtop-primary-soft: #EAF3E9;
   --vtop-primary-fg: #FFFFFF;
-  --vtop-gold: #E5A000;
-  --vtop-danger: #FF2E5B;
-  --vtop-success: #10B981;
-  --vtop-warning: #F59E0B;
+  --vtop-lime: #D9E878;
+  --vtop-gold: #C88B2B;
+  --vtop-danger: #F0445D;
+  --vtop-success: #176451;
+  --vtop-warning: #E5A000;
   --vtop-content-max: 1380px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  /* Vibrant VTOP Live Entertainment Palette (Not gloomy pitch-black) */
-  --vtop-bg: #101218;
-  --vtop-outer-bg: #101218;
-  --vtop-surface: #181B24;
-  --vtop-surface-2: #222633;
-  --vtop-border: rgba(255, 255, 255, 0.1);
-  --vtop-text: #F7F8FC;
-  --vtop-text-muted: #9AA3B5;
-  --vtop-primary: #FF2E5B;
+  /* Deep Forest Night Dark Mode */
+  --vtop-bg: #0F1412;
+  --vtop-outer-bg: #0F1412;
+  --vtop-surface: #171E1B;
+  --vtop-surface-2: #202A26;
+  --vtop-border: rgba(255, 255, 255, 0.09);
+  --vtop-text: #F2F5F3;
+  --vtop-text-muted: #9AA8A1;
+  --vtop-primary: #1F8A6E;
+  --vtop-primary-soft: rgba(31, 138, 110, 0.2);
   --vtop-primary-fg: #FFFFFF;
-  --vtop-gold: #FFB800;
-  --vtop-danger: #FF2E5B;
-  --vtop-success: #00D68F;
+  --vtop-lime: #D9E878;
+  --vtop-gold: #F5D77E;
+  --vtop-danger: #F0445D;
+  --vtop-success: #20D88A;
   --vtop-warning: #FFB800;
 }
 
@@ -50,7 +54,7 @@ body {
   min-height: 100dvh;
   background-color: var(--vtop-bg);
   color: var(--vtop-text);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.55;
@@ -67,13 +71,6 @@ h1, h2, h3, h4, .font-display {
 .font-mono-num {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-}
-
-.dark body {
-  background-image:
-    radial-gradient(ellipse 65% 40% at 16% -4%, rgba(255, 46, 91, 0.16), transparent 65%),
-    radial-gradient(ellipse 52% 34% at 86% 2%, rgba(255, 184, 0, 0.1), transparent 60%);
-  background-attachment: fixed;
 }
 
 .vtop-shell {
@@ -111,12 +108,26 @@ h1, h2, h3, h4, .font-display {
 .vtop-elevated {
   background-color: var(--vtop-surface);
   border: 1px solid var(--vtop-border);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 10px rgba(22, 59, 42, 0.06);
   transition: border-color 180ms ease, box-shadow 200ms ease;
 }
 
+.dark .vtop-elevated {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
 .vtop-elevated:hover {
-  border-color: rgba(255, 46, 91, 0.42);
+  border-color: rgba(23, 100, 81, 0.35);
+}
+
+.vtop-pill-mint {
+  background-color: var(--vtop-primary-soft);
+  color: var(--vtop-primary);
+  font-weight: 700;
+}
+
+.dark .vtop-pill-mint {
+  color: #8FE3C4;
 }
 
 .vtop-spotlight {
@@ -133,8 +144,8 @@ h1, h2, h3, h4, .font-display {
   transition: opacity 240ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 46, 91, 0.18),
-    rgba(255, 184, 0, 0.08) 42%,
+    rgba(23, 100, 81, 0.14),
+    rgba(217, 232, 120, 0.1) 42%,
     transparent 72%
   );
 }
@@ -146,10 +157,24 @@ h1, h2, h3, h4, .font-display {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   letter-spacing: -0.04em;
-  background: linear-gradient(110deg, #FF2E5B 0%, #FF6B4A 55%, #FFB800 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--vtop-text);
+}
+
+/* Signature Emerald Map Background from VTOP_GUI_BAN */
+.vtop-nearby-map {
+  background:
+    linear-gradient(120deg, transparent 47%, #C6DDD3 48% 50%, transparent 51%),
+    linear-gradient(30deg, transparent 47%, #C6DDD3 48% 50%, transparent 51%),
+    #E4F0E8;
+  border: 1px solid #D5E4DA;
+}
+
+.dark .vtop-nearby-map {
+  background:
+    linear-gradient(120deg, transparent 47%, rgba(31, 138, 110, 0.35) 48% 50%, transparent 51%),
+    linear-gradient(30deg, transparent 47%, rgba(31, 138, 110, 0.35) 48% 50%, transparent 51%),
+    #14241E;
+  border: 1px solid rgba(31, 138, 110, 0.3);
 }
 
 @keyframes eqBounce {
@@ -159,7 +184,7 @@ h1, h2, h3, h4, .font-display {
 .vtop-eq-bar {
   width: 3px;
   border-radius: 99px;
-  background: linear-gradient(to top, #FF2E5B, #FFB800);
+  background: linear-gradient(to top, #F0445D, #FFB800);
   transform-origin: bottom;
   animation: eqBounce 0.9s ease-in-out infinite;
 }
@@ -224,11 +249,11 @@ h1, h2, h3, h4, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(23, 100, 81, 0.22);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 46, 91, 0.55);
+  background: rgba(23, 100, 81, 0.5);
 }
 
 .no-scrollbar::-webkit-scrollbar {
