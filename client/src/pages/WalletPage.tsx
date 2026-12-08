@@ -6,6 +6,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { Button, EmptyState, Input, LoadingIndicator } from '../components/ui';
 import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import { formatCoins, formatRelativeTime, formatVnd } from '../lib/format';
 import { animateNumberRoll, handle3DTiltLeave, handle3DTiltMove, useStaggerReveal } from '../lib/gsapMotion';
@@ -13,6 +14,7 @@ import { animateNumberRoll, handle3DTiltLeave, handle3DTiltMove, useStaggerRevea
 export function WalletPage() {
   const navigate = useNavigate();
   const { user, updateCoinBalance } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [balance, setBalance] = useState(0);
@@ -32,12 +34,12 @@ export function WalletPage() {
     prevBalanceRef.current = balance;
   }, [balance]);
 
-  const load = async () => {
+  const load = async (silent = false) => {
     if (!user) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const res = await apiRequest<any>('/wallet', { skipDedup: true });
       setBalance(res.coinBalance);
@@ -47,13 +49,22 @@ export function WalletPage() {
       setLedger(res.ledger);
       updateCoinBalance(res.coinBalance);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!socket || !user) return;
+    const onBalance = () => load(true);
+    socket.on('wallet:balance_updated', onBalance);
+    return () => {
+      socket.off('wallet:balance_updated', onBalance);
+    };
+  }, [socket, user?.id]);
 
   const handleTopup = async (pkg: CoinPackage) => {
     setBuyingId(pkg.id);
@@ -71,7 +82,7 @@ export function WalletPage() {
         });
         updateCoinBalance(confirm.coinBalance);
         showToast(`Nạp thành công ${formatCoins(pkg.coins + pkg.bonusCoins)} VTOP Coin (Sandbox HMAC)!`, 'success');
-        await load();
+        await load(true);
       } else {
         showToast(`Đã tạo đơn ${res.order.providerOrderId}. Coin sẽ tự động cộng sau khi cổng thanh toán xác nhận webhook.`, 'info');
       }

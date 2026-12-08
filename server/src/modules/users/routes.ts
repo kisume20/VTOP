@@ -315,6 +315,8 @@ usersRouter.post('/:targetId/friend-request', requireAuth, (req, res, next) => {
       linkUrl: '/friends',
     });
     if (notifId) emitToUser(targetId, 'notification:new', { id: notifId });
+    emitToUser(targetId, 'friends:updated', { fromUserId: me });
+    emitToUser(me, 'friends:updated', { targetId });
 
     res.status(201).json({ status: 'outgoing_request' });
   } catch (err) {
@@ -347,6 +349,8 @@ usersRouter.post('/:targetId/friend-accept', requireAuth, (req, res, next) => {
       linkUrl: `/profile/${me}`,
     });
     if (notifId) emitToUser(targetId, 'notification:new', { id: notifId });
+    emitToUser(targetId, 'friends:updated', { fromUserId: me });
+    emitToUser(me, 'friends:updated', { targetId });
 
     res.json({ status: 'friends' });
   } catch (err) {
@@ -361,6 +365,8 @@ usersRouter.delete('/:targetId/friend', requireAuth, (req, res) => {
   db.prepare(
     'DELETE FROM friendships WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)',
   ).run(me, targetId, targetId, me);
+  emitToUser(targetId, 'friends:updated', { fromUserId: me });
+  emitToUser(me, 'friends:updated', { targetId });
   res.json({ status: 'none' });
 });
 
@@ -384,6 +390,7 @@ usersRouter.post('/:targetId/follow', requireAuth, (req, res, next) => {
       linkUrl: `/profile/${me}`,
     });
     if (notifId) emitToUser(targetId, 'notification:new', { id: notifId });
+    broadcastGlobal('profile:updated', { userId: targetId });
     res.json({ isFollowing: true });
   } catch (err) {
     next(err);
@@ -393,6 +400,7 @@ usersRouter.post('/:targetId/follow', requireAuth, (req, res, next) => {
 usersRouter.delete('/:targetId/follow', requireAuth, (req, res) => {
   const db = getDb();
   db.prepare('DELETE FROM follows WHERE follower_id = ? AND following_id = ?').run(req.user!.id, String(req.params.targetId));
+  broadcastGlobal('profile:updated', { userId: String(req.params.targetId) });
   res.json({ isFollowing: false });
 });
 

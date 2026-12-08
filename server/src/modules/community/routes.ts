@@ -5,6 +5,7 @@ import { getDb } from '../../db/index.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { normalizeVietnamese } from '../../utils/vnNormalize.js';
+import { broadcastGlobal } from '../../realtime/hub.js';
 
 export const communityRouter = Router();
 
@@ -57,6 +58,7 @@ communityRouter.post('/groups', requireAuth, (req, res, next) => {
       id,
       req.user!.id,
     );
+    broadcastGlobal('community:updated', { type: 'group', id });
     res.status(201).json({ id, ...input });
   } catch (err) {
     next(err);
@@ -76,6 +78,7 @@ communityRouter.post('/groups/:groupId/join', requireAuth, (req, res, next) => {
       req.user!.id,
       status,
     );
+    broadcastGlobal('community:updated', { type: 'group', id: grp.id });
     res.json({ ok: true, status });
   } catch (err) {
     next(err);
@@ -85,6 +88,7 @@ communityRouter.post('/groups/:groupId/join', requireAuth, (req, res, next) => {
 communityRouter.delete('/groups/:groupId/leave', requireAuth, (req, res) => {
   const db = getDb();
   db.prepare('DELETE FROM group_members WHERE group_id = ? AND user_id = ?').run(String(req.params.groupId), req.user!.id);
+  broadcastGlobal('community:updated', { type: 'group', id: String(req.params.groupId) });
   res.json({ ok: true });
 });
 
@@ -134,6 +138,7 @@ communityRouter.post('/pages', requireAuth, (req, res, next) => {
       input.description,
       req.user!.id,
     );
+    broadcastGlobal('community:updated', { type: 'page', id });
     res.status(201).json({ id, ...input });
   } catch (err) {
     next(err);
@@ -147,9 +152,11 @@ communityRouter.post('/pages/:pageId/follow', requireAuth, (req, res) => {
     .get(String(req.params.pageId), req.user!.id);
   if (exists) {
     db.prepare('DELETE FROM page_followers WHERE page_id = ? AND user_id = ?').run(String(req.params.pageId), req.user!.id);
+    broadcastGlobal('community:updated', { type: 'page', id: String(req.params.pageId) });
     res.json({ isFollowing: false });
   } else {
     db.prepare('INSERT OR IGNORE INTO page_followers (page_id, user_id) VALUES (?, ?)').run(String(req.params.pageId), req.user!.id);
+    broadcastGlobal('community:updated', { type: 'page', id: String(req.params.pageId) });
     res.json({ isFollowing: true });
   }
 });
@@ -203,6 +210,7 @@ communityRouter.post('/events', requireAuth, (req, res, next) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(id, input.title, normalizeVietnamese(input.title), input.description, input.location || null, input.isLiveEvent ? 1 : 0, input.startsAt, req.user!.id);
     db.prepare(`INSERT INTO event_rsvps (event_id, user_id, status) VALUES (?, ?, 'going')`).run(id, req.user!.id);
+    broadcastGlobal('community:updated', { type: 'event', id });
     res.status(201).json({ id, ...input });
   } catch (err) {
     next(err);
@@ -217,6 +225,7 @@ communityRouter.post('/events/:eventId/rsvp', requireAuth, (req, res, next) => {
       `INSERT INTO event_rsvps (event_id, user_id, status) VALUES (?, ?, ?)
        ON CONFLICT(event_id, user_id) DO UPDATE SET status = excluded.status`,
     ).run(String(req.params.eventId), req.user!.id, status);
+    broadcastGlobal('community:updated', { type: 'event', id: String(req.params.eventId) });
     res.json({ ok: true, status });
   } catch (err) {
     next(err);

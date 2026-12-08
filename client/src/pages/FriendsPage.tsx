@@ -6,6 +6,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { Avatar, Button, EmptyState, LoadingIndicator, Tabs } from '../components/ui';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
 import { useChatDock } from '../context/ChatDockContext';
@@ -13,6 +14,7 @@ import { useChatDock } from '../context/ChatDockContext';
 export function FriendsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const { openChatWithUser } = useChatDock();
@@ -25,12 +27,12 @@ export function FriendsPage() {
   const [closeFriendIds, setCloseFriendIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = async (silent = false) => {
     if (!user) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const [reqRes, sugRes, frRes, cfRes] = await Promise.all([
         apiRequest<{ incoming: Array<{ requestId: string; user: UserProfile }> }>('/users/friends/requests', { skipDedup: true }),
@@ -43,19 +45,28 @@ export function FriendsPage() {
       setFriends(frRes.friends);
       setCloseFriendIds(new Set(cfRes.friendIds));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!socket || !user) return;
+    const onFriendsUpdated = () => load(true);
+    socket.on('friends:updated', onFriendsUpdated);
+    return () => {
+      socket.off('friends:updated', onFriendsUpdated);
+    };
+  }, [socket, user?.id]);
 
   const sendRequest = async (targetId: string) => {
     try {
       await apiRequest(`/users/${targetId}/friend-request`, { method: 'POST' });
       showToast('Đã gửi lời mời kết bạn', 'success');
-      await load();
+      await load(true);
     } catch (err: any) {
       showToast(err.message || 'Thao tác thất bại', 'error');
     }
@@ -65,7 +76,7 @@ export function FriendsPage() {
     try {
       await apiRequest(`/users/${targetId}/friend-accept`, { method: 'POST' });
       showToast('Đã chấp nhận lời mời kết bạn!', 'success');
-      await load();
+      await load(true);
     } catch (err: any) {
       showToast(err.message || 'Thao tác thất bại', 'error');
     }
@@ -81,7 +92,7 @@ export function FriendsPage() {
     if (!ok) return;
     await apiRequest(`/users/${targetId}/friend`, { method: 'DELETE' });
     showToast('Đã cập nhật danh sách bạn bè');
-    await load();
+    await load(true);
   };
 
   const startChat = async (targetId: string) => {

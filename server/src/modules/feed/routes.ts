@@ -413,7 +413,9 @@ feedRouter.patch('/:postId', requireAuth, (req, res, next) => {
     }
 
     const updated = db.prepare('SELECT * FROM posts WHERE id = ?').get(existing.id);
-    res.json({ post: hydratePost(updated, req.user!.id) });
+    const hydrated = hydratePost(updated, req.user!.id);
+    broadcastGlobal('feed:post_updated', { postId: existing.id });
+    res.json({ post: hydrated });
   } catch (err) {
     next(err);
   }

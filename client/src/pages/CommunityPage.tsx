@@ -163,6 +163,7 @@ export function CommunityPage() {
     load(false);
     if (!socket) return;
     const onVoiceUpdate = () => load(true);
+    const onCommunityUpdate = () => load(true);
 
     const onPeerJoined = async (payload: { loungeId: string; userId: string; displayName: string }) => {
       if (!payload?.loungeId || payload.loungeId !== activeLoungeIdRef.current) return;
@@ -238,11 +239,13 @@ export function CommunityPage() {
     };
 
     socket.on('voice:lounges_updated', onVoiceUpdate);
+    socket.on('community:updated', onCommunityUpdate);
     socket.on('voice:peer_joined', onPeerJoined);
     socket.on('voice:peer_left', onPeerLeft);
     socket.on('voice:signal', onVoiceSignal);
     return () => {
       socket.off('voice:lounges_updated', onVoiceUpdate);
+      socket.off('community:updated', onCommunityUpdate);
       socket.off('voice:peer_joined', onPeerJoined);
       socket.off('voice:peer_left', onPeerLeft);
       socket.off('voice:signal', onVoiceSignal);
@@ -323,7 +326,7 @@ export function CommunityPage() {
     setName('');
     setDesc('');
     showToast('Tạo thành công!', 'success');
-    load();
+    load(true);
   };
 
   return (
@@ -465,7 +468,7 @@ export function CommunityPage() {
                         onClick={async () => {
                           if (g.myStatus) await apiRequest(`/community/groups/${g.id}/leave`, { method: 'DELETE' });
                           else await apiRequest(`/community/groups/${g.id}/join`, { method: 'POST' });
-                          load();
+                          load(true);
                         }}
                       >
                         {g.myStatus === 'approved' ? 'Đã tham gia' : g.myStatus === 'pending' ? 'Chờ duyệt' : 'Tham gia'}
@@ -493,7 +496,7 @@ export function CommunityPage() {
                     variant={p.isFollowing ? 'secondary' : 'primary'}
                     onClick={async () => {
                       await apiRequest(`/community/pages/${p.id}/follow`, { method: 'POST' });
-                      load();
+                      load(true);
                     }}
                   >
                     {p.isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
@@ -522,7 +525,7 @@ export function CommunityPage() {
                           body: JSON.stringify({ status: 'going' }),
                         });
                         showToast('Đã đăng ký tham gia sự kiện!', 'success');
-                        load();
+                        load(true);
                       }}
                     >
                       {ev.myRsvp === 'going' ? 'Sẽ tham gia' : 'Tham gia'}

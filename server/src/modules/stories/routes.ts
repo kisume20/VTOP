@@ -6,7 +6,7 @@ import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { getBlockedUserIds, mapUserSummary } from '../../utils/userMapper.js';
 import { createNotification } from '../../utils/audit.js';
-import { emitToUser } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToUser } from '../../realtime/hub.js';
 
 export const storiesRouter = Router();
 
@@ -92,6 +92,7 @@ storiesRouter.post('/', requireAuth, (req, res, next) => {
       input.privacy,
     );
 
+    broadcastGlobal('stories:updated', { storyId: id });
     res.status(201).json({ id, ok: true });
   } catch (err) {
     next(err);

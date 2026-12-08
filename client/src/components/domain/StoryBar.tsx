@@ -4,11 +4,13 @@ import type { StoryItem } from '@vtop/shared';
 import { Avatar, BottomSheet, Button, Input } from '../ui';
 import { apiRequest, uploadFiles } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 import { formatRelativeTime } from '../../lib/format';
 
 export function StoryBar() {
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -32,6 +34,15 @@ export function StoryBar() {
   useEffect(() => {
     load();
   }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onStoriesUpdated = () => load();
+    socket.on('stories:updated', onStoriesUpdated);
+    return () => {
+      socket.off('stories:updated', onStoriesUpdated);
+    };
+  }, [socket]);
 
   const openStory = (idx: number) => {
     setActiveIndex(idx);

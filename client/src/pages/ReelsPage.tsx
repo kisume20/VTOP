@@ -7,6 +7,7 @@ import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Modal
 import { CrownBadge, CrownForgeModal } from '../components/domain/CrownBadge';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 import { formatCompactNumber } from '../lib/format';
 
@@ -65,6 +66,7 @@ function getCrownBadgeColor(rank: number): { color: string; bg: string; label: s
 export function ReelsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const [vtokTab, setVtokTab] = useState<'foryou' | 'following'>('foryou');
   const [reels, setReels] = useState<ReelItem[]>([]);
@@ -98,8 +100,8 @@ export function ReelsPage() {
     }
   };
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [rRes, lRes] = await Promise.all([
         apiRequest<{ reels: ReelItem[] }>('/reels', { skipDedup: true }),
@@ -108,13 +110,24 @@ export function ReelsPage() {
       setReels(rRes.reels);
       setLiveRooms(lRes.rooms);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
   }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onReelsOrLive = () => load(true);
+    socket.on('reels:updated', onReelsOrLive);
+    socket.on('live:rooms_updated', onReelsOrLive);
+    return () => {
+      socket.off('reels:updated', onReelsOrLive);
+      socket.off('live:rooms_updated', onReelsOrLive);
+    };
+  }, [socket]);
 
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return;

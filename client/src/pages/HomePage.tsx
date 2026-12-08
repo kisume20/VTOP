@@ -110,10 +110,12 @@ export function HomePage() {
     };
     socket.on('feed:post_deleted', onDeleted);
     socket.on('feed:post_created', onCreated);
+    socket.on('feed:post_updated', onCreated);
     socket.on('post:reaction_updated', onReaction);
     return () => {
       socket.off('feed:post_deleted', onDeleted);
       socket.off('feed:post_created', onCreated);
+      socket.off('feed:post_updated', onCreated);
       socket.off('post:reaction_updated', onReaction);
     };
   }, [socket, feedMode]);

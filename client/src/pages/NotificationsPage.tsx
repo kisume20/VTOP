@@ -12,28 +12,37 @@ import { formatRelativeTime } from '../lib/format';
 export function NotificationsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { refreshBadges } = useSocket();
+  const { socket, refreshBadges } = useSocket();
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = async (silent = false) => {
     if (!user) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const res = await apiRequest<{ notifications: NotificationItem[] }>('/notifications', { skipDedup: true });
       setItems(res.notifications);
       refreshBadges();
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!socket || !user) return;
+    const onNewNotif = () => load(true);
+    socket.on('notification:new', onNewNotif);
+    return () => {
+      socket.off('notification:new', onNewNotif);
+    };
+  }, [socket, user?.id]);
 
   if (!user) {
     return (
@@ -57,7 +66,7 @@ export function NotificationsPage() {
             variant="ghost"
             onClick={async () => {
               await apiRequest('/notifications/read-all', { method: 'POST' });
-              load();
+              load(true);
             }}
           >
             <CheckCheck className="w-4 h-4" /> Đọc tất cả

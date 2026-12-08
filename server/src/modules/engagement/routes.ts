@@ -253,6 +253,7 @@ engagementRouter.post('/checkin', requireAuth, (req, res, next) => {
       };
     });
 
+    emitToUser(me, 'wallet:balance_updated', { coinBalance: result.coinBalance });
     res.json(result);
   } catch (err) {
     next(err);
@@ -431,6 +432,7 @@ engagementRouter.post('/envelopes', requireAuth, (req, res, next) => {
       getSocketServer()?.emit('envelope:new', created.envelope);
     }
 
+    emitToUser(me, 'wallet:balance_updated', { coinBalance: created.coinBalance });
     res.status(201).json(created);
   } catch (err) {
     next(err);

@@ -6,6 +6,7 @@ import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { extractHashtags, normalizeVietnamese } from '../../utils/vnNormalize.js';
 import { getBlockedUserIds, mapUserSummary } from '../../utils/userMapper.js';
+import { broadcastGlobal } from '../../realtime/hub.js';
 import type { ReelItem } from '@vtop/shared';
 
 export const reelsRouter = Router();
@@ -149,6 +150,7 @@ reelsRouter.post('/', requireAuth, (req, res, next) => {
          FROM reels r JOIN users u ON u.id = r.author_id WHERE r.id = ?`,
       )
       .get(id);
+    broadcastGlobal('reels:updated', { action: 'created', reelId: id });
     res.status(201).json({ reel: mapReel(row, req.user!.id) });
   } catch (err) {
     next(err);
@@ -174,6 +176,7 @@ reelsRouter.post('/:reelId/like', requireAuth, (req, res) => {
   const likesCount = (
     db.prepare('SELECT COUNT(*) as c FROM reel_likes WHERE reel_id = ?').get(String(req.params.reelId)) as { c: number }
   ).c;
+  broadcastGlobal('reels:updated', { action: 'like', reelId: String(req.params.reelId), likesCount });
   res.json({ isLiked: !exists, likesCount });
 });
 
@@ -238,6 +241,7 @@ reelsRouter.post('/:reelId/comments', requireAuth, (req, res, next) => {
       req.user!.id,
       content,
     );
+    broadcastGlobal('reels:updated', { action: 'comment', reelId: String(req.params.reelId) });
     res.status(201).json({ id, content });
   } catch (err) {
     next(err);
