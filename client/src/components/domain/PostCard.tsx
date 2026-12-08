@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Bookmark,
@@ -521,27 +522,29 @@ export function PostCard({
       </div>
 
       {/* Image Lightbox Modal */}
-      {lightboxUrl && (
-        <div
-          className="fixed inset-0 z-[95] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxUrl(null)}
-        >
-          <button
-            type="button"
+      {lightboxUrl &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setLightboxUrl(null)}
-            aria-label="Đóng ảnh"
-            className="fixed top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
           >
-            <X className="w-6 h-6" />
-          </button>
-          <img
-            src={lightboxUrl}
-            alt="Xem ảnh lớn"
-            className="max-w-full max-h-[90dvh] rounded-2xl object-contain shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Đóng ảnh"
+              className="fixed top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Xem ảnh lớn"
+              className="max-w-full max-h-[90dvh] rounded-2xl object-contain shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>,
+          document.body,
+        )}
 
       {/* Post Menu BottomSheet */}
       <BottomSheet open={showMenu} onClose={() => setShowMenu(false)} title="Tùy chọn bài viết">

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Globe, Lock, MessageSquare, Share2, ThumbsUp, Users, X } from 'lucide-react';
 import { POST_BG_PRESETS, REACTION_META, type PostItem, type ReactionType } from '@vtop/shared';
 import { Avatar } from '../ui';
@@ -51,9 +52,9 @@ export function PostCommentsModal({
     .map(([key]) => REACTION_META[key as ReactionType]?.emoji)
     .filter(Boolean);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[75] bg-black/65 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -184,6 +185,7 @@ export function PostCommentsModal({
           <CommentSection postId={post.id} onCountChange={onCountChange} />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

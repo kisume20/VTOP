@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { BadgeCheck, Loader2, Search, X } from 'lucide-react';
 import { getInitials } from '../../lib/format';
 import { gsap, prefersReducedMotion } from '../../lib/gsapMotion';
@@ -331,8 +332,8 @@ export function BottomSheet({
 
   if (!open) return null;
 
-  return (
-    <div ref={backdropRef} className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 sm:p-4" onClick={onClose}>
+  return createPortal(
+    <div ref={backdropRef} className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] sm:p-4" onClick={onClose}>
       <div
         ref={sheetRef}
         className="w-full max-w-[720px] max-h-[88dvh] vtop-surface rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl"
@@ -347,7 +348,8 @@ export function BottomSheet({
         </div>
         <div className="overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -374,8 +376,8 @@ export function Modal({
   }, [open]);
 
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/55" onClick={onClose}>
+  return createPortal(
+    <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]" onClick={onClose}>
       <div
         ref={panelRef}
         className="w-full max-w-[600px] max-h-[88dvh] vtop-surface rounded-2xl overflow-hidden flex flex-col shadow-2xl"
@@ -391,7 +393,8 @@ export function Modal({
         )}
         <div className="overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
