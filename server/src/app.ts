@@ -88,9 +88,13 @@ export function createApp() {
   app.use('/api/v1/moderation', moderationRouter);
   app.use('/api/v1/admin', adminRouter);
 
-  // Serve production client build if present
-  const clientDist = path.resolve(process.cwd(), '../client/dist');
-  if (fs.existsSync(clientDist)) {
+  // Serve production client build if present (supports both repo-root /app and server/ cwd)
+  const clientDistCandidates = [
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ];
+  const clientDist = clientDistCandidates.find((p) => fs.existsSync(p));
+  if (clientDist) {
     app.use(express.static(clientDist));
     app.get(/^(?!\/api|\/uploads|\/socket\.io).*/, (_req, res) => {
       res.sendFile(path.join(clientDist, 'index.html'));
