@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   /* VTOP Emerald Forest & Sage Paper Theme (from VTOP_GUI_BAN) */

@@ -42,51 +42,58 @@ const KHAMP_TOOLS = [
   {
     path: '/',
     label: 'Trang chủ',
+    sub: 'Bảng tin',
     emoji: '🏠',
-    cardBg: 'bg-[#E8F3E9] dark:bg-[#173026] border-[#CFE5D2] dark:border-[#244D3D]',
-    iconBg: 'bg-[#CFE8D2] dark:bg-[#1E4435] text-[#176451] dark:text-[#8FE3C4]',
+    cardBg: 'bg-[#E8F3E9] dark:bg-[#173026] border-[#CFE5D2] dark:border-[#244D3D] text-[#174639] dark:text-[#D5F5E3]',
+    iconBg: 'bg-[#CFE8D2] dark:bg-[#1E4435]',
   },
   {
     path: '/reels',
     label: 'VTOK',
+    sub: 'Video ngắn',
     emoji: '▶️',
-    cardBg: 'bg-[#FFF0ED] dark:bg-[#2F1D1B] border-[#F6D5CE] dark:border-[#4F2D29]',
-    iconBg: 'bg-[#F7D5CE] dark:bg-[#492521] text-[#BD4E3A] dark:text-[#FF9E8D]',
+    cardBg: 'bg-[#FFF0ED] dark:bg-[#2F1D1B] border-[#F6D5CE] dark:border-[#4F2D29] text-[#8F3525] dark:text-[#FFD6CE]',
+    iconBg: 'bg-[#F7D5CE] dark:bg-[#492521]',
   },
   {
     path: '/friends',
     label: 'Bạn bè',
+    sub: 'Quanh đây',
     emoji: '👥',
-    cardBg: 'bg-[#EAF2FF] dark:bg-[#192538] border-[#D3E2FB] dark:border-[#293E5E]',
-    iconBg: 'bg-[#D4E4FF] dark:bg-[#233757] text-[#326AB5] dark:text-[#8BB8FF]',
+    cardBg: 'bg-[#EAF2FF] dark:bg-[#192538] border-[#D3E2FB] dark:border-[#293E5E] text-[#1F4E8C] dark:text-[#CFE1FF]',
+    iconBg: 'bg-[#D4E4FF] dark:bg-[#233757]',
   },
   {
     path: '/messages',
     label: 'Tin nhắn',
+    sub: 'Trò chuyện',
     emoji: '💬',
-    cardBg: 'bg-[#E8F5F0] dark:bg-[#162C27] border-[#CFE9DF] dark:border-[#23473F]',
-    iconBg: 'bg-[#CFEADF] dark:bg-[#1E3F38] text-[#28745B] dark:text-[#7CE0BD]',
+    cardBg: 'bg-[#E8F5F0] dark:bg-[#162C27] border-[#CFE9DF] dark:border-[#23473F] text-[#1D5A46] dark:text-[#C9F3E4]',
+    iconBg: 'bg-[#CFEADF] dark:bg-[#1E3F38]',
   },
   {
     path: '/live',
     label: 'LIVE & PK',
+    sub: 'Trực tiếp',
     emoji: '⚔️',
-    cardBg: 'bg-[#FFEEF2] dark:bg-[#321922] border-[#FAD0DA] dark:border-[#522736]',
-    iconBg: 'bg-[#FAD0DA] dark:bg-[#4C2230] text-[#E02D4C] dark:text-[#FF8AA0]',
+    cardBg: 'bg-[#FFEEF2] dark:bg-[#321922] border-[#FAD0DA] dark:border-[#522736] text-[#A81E38] dark:text-[#FFD0DB]',
+    iconBg: 'bg-[#FAD0DA] dark:bg-[#4C2230]',
   },
   {
     path: '/games',
     label: 'Giải trí',
+    sub: 'Mini game',
     emoji: '🎮',
-    cardBg: 'bg-[#FFF4DF] dark:bg-[#2F2617] border-[#F4E2B9] dark:border-[#4E3E22]',
-    iconBg: 'bg-[#F7E3B8] dark:bg-[#47381D] text-[#956314] dark:text-[#F6C86B]',
+    cardBg: 'bg-[#FFF4DF] dark:bg-[#2F2617] border-[#F4E2B9] dark:border-[#4E3E22] text-[#7A500D] dark:text-[#FCE3AE]',
+    iconBg: 'bg-[#F7E3B8] dark:bg-[#47381D]',
   },
   {
     path: '/community',
     label: 'Fanpage',
+    sub: 'Cộng đồng',
     emoji: '🏛️',
-    cardBg: 'bg-[#EDF2F4] dark:bg-[#1D2529] border-[#DCE5E9] dark:border-[#2F3C42]',
-    iconBg: 'bg-[#DCE7EB] dark:bg-[#28353B] text-[#47616A] dark:text-[#A8C4CE]',
+    cardBg: 'bg-[#EDF2F4] dark:bg-[#1D2529] border-[#DCE5E9] dark:border-[#2F3C42] text-[#354B52] dark:text-[#D5E6EC]',
+    iconBg: 'bg-[#DCE7EB] dark:bg-[#28353B]',
   },
 ] as const;
 
@@ -388,11 +395,11 @@ export function AppShell({
         </header>
       )}
 
-      {/* Persistent "Khám phá VTOP" Colorful Pastel Shortcut Bar (from VTOP_GUI_BAN) */}
+      {/* Persistent "Khám phá VTOP" Balanced Full-Width Shortcut Bar */}
       {!hideHeader && !hideBottomNav && (
         <div className="w-full vtop-surface border-b vtop-border">
-          <div className="vtop-container px-3 sm:px-6 py-2">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="vtop-container px-3 sm:px-6 py-2.5">
+            <div className="flex md:grid md:grid-cols-7 items-stretch gap-2.5 overflow-x-auto no-scrollbar">
               {KHAMP_TOOLS.map((tool) => {
                 const active =
                   tool.path === '/' ? pathname === '/' : pathname === tool.path || pathname.startsWith(`${tool.path}/`);
@@ -401,14 +408,23 @@ export function AppShell({
                     key={tool.path}
                     type="button"
                     onClick={() => navigate(tool.path)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-[14px] border shrink-0 cursor-pointer transition-all pressable ${
+                    className={`flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 rounded-[16px] border shrink-0 cursor-pointer transition-all pressable ${
                       tool.cardBg
-                    } ${active ? 'ring-2 ring-[#176451] dark:ring-[#8FE3C4] shadow-sm scale-[1.01]' : 'opacity-90 hover:opacity-100'}`}
+                    } ${
+                      active
+                        ? 'ring-2 ring-[#176451] dark:ring-[#8FE3C4] shadow-sm'
+                        : 'hover:brightness-[0.97]'
+                    }`}
                   >
-                    <span className={`w-7 h-7 rounded-[10px] flex items-center justify-center text-[15px] ${tool.iconBg}`}>
+                    <span className={`w-8 h-8 rounded-[11px] flex items-center justify-center text-[16px] shrink-0 ${tool.iconBg}`}>
                       {tool.emoji}
                     </span>
-                    <span className="text-[12.5px] font-extrabold whitespace-nowrap">{tool.label}</span>
+                    <span className="text-left min-w-0">
+                      <span className="block text-[13px] font-extrabold leading-tight truncate">{tool.label}</span>
+                      <span className="hidden lg:block text-[11px] opacity-75 font-semibold leading-tight truncate">
+                        {tool.sub}
+                      </span>
+                    </span>
                   </button>
                 );
               })}
