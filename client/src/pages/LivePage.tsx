@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, CalendarClock, Eye, Radio, Swords, Trophy } from 'lucide-react';
 import { LIVE_CATEGORIES, type LiveRoomItem, type PkBattleState } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
-import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Switch, Tabs } from '../components/ui';
+import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Tabs } from '../components/ui';
+import { GoLiveStudioModal } from '../components/domain/GoLiveStudioModal';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
@@ -268,39 +269,18 @@ export function LivePage() {
         </div>
       )}
 
-      <BottomSheet open={showGoLive} onClose={() => setShowGoLive(false)} title="Bắt đầu phát trực tiếp (LIVE)">
-        <div className="space-y-3.5">
-          <Input
-            label="Tiêu đề phòng LIVE"
-            placeholder="Ví dụ: Giao lưu âm nhạc cuối tuần cùng mọi người!"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <label className="block">
-            <span className="block text-[14px] font-semibold mb-1.5">Danh mục</span>
-            <select
-              value={liveCategory}
-              onChange={(e) => setLiveCategory(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-lg vtop-surface-2 text-[15px] outline-none"
-            >
-              {LIVE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Switch
-            checked={followerOnly}
-            onChange={setFollowerOnly}
-            label="Chỉ người theo dõi được bình luận"
-            description="Hạn chế spam trong phòng LIVE của bạn"
-          />
-          <Button fullWidth size="lg" variant="danger" onClick={startLive} loading={creating}>
-            Bắt đầu LIVE ngay
-          </Button>
-        </div>
-      </BottomSheet>
+      <GoLiveStudioModal
+        open={showGoLive}
+        onClose={() => setShowGoLive(false)}
+        title={title}
+        setTitle={setTitle}
+        liveCategory={liveCategory}
+        setLiveCategory={setLiveCategory}
+        followerOnly={followerOnly}
+        setFollowerOnly={setFollowerOnly}
+        creating={creating}
+        onStartLive={startLive}
+      />
       <BottomSheet open={showSchedule} onClose={() => setShowSchedule(false)} title="Lên lịch phát LIVE 📅">
         <div className="space-y-3">
           <Input
