@@ -6,7 +6,7 @@ import { formatCompactNumber } from '../../lib/format';
 import { animatePop, gsap, prefersReducedMotion } from '../../lib/gsapMotion';
 
 const MVP_RING = [
-  'ring-2 ring-[#FFB800]', // Gold #1
+  'ring-2 ring-[#C88B2B]', // Gold #1
   'ring-2 ring-[#CBD5E1]', // Silver #2
   'ring-2 ring-[#CD7F32]', // Bronze #3
 ];
@@ -84,7 +84,7 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
             {pk.teamA.host.displayName}: {formatCompactNumber(pk.teamA.score)}
           </span>
           {(pk.teamA.winStreak || 0) > 0 && (
-            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFB800]/20 text-[#FFB800] text-[11px]">
+            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#C88B2B]/20 text-[#C88B2B] text-[11px]">
               <Flame className="w-3 h-3" /> {pk.teamA.winStreak}
             </span>
           )}
@@ -93,18 +93,18 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[13px] font-mono-num shrink-0 ${
             isFinalRush
-              ? 'bg-[#FF2E5B] text-white animate-pulse shadow-[0_0_16px_rgba(255,46,91,0.7)]'
+              ? 'bg-[#F0445D] text-white animate-pulse shadow-[0_0_16px_rgba(255,46,91,0.7)]'
               : 'bg-white/12 text-white'
           }`}
         >
-          <Swords className="w-3.5 h-3.5 text-[#FFB800]" />
+          <Swords className="w-3.5 h-3.5 text-[#C88B2B]" />
           {pk.state === 'RUNNING' ? (
             <span>
               {isFinalRush ? 'TĂNG TỐC ' : ''}
               {mins}:{secs}
             </span>
           ) : pk.state === 'COMPLETED' ? (
-            <span className="inline-flex items-center gap-1 text-[#FFB800]">
+            <span className="inline-flex items-center gap-1 text-[#C88B2B]">
               <Trophy className="w-3.5 h-3.5" />
               {pk.winnerTeam === 'DRAW'
                 ? 'Hòa'
@@ -119,7 +119,7 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
 
         <div className="flex items-center justify-end gap-1.5 min-w-0 max-w-[38%]">
           {(pk.teamB.winStreak || 0) > 0 && (
-            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFB800]/20 text-[#FFB800] text-[11px]">
+            <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#C88B2B]/20 text-[#C88B2B] text-[11px]">
               <Flame className="w-3 h-3" /> {pk.teamB.winStreak}
             </span>
           )}
@@ -139,7 +139,7 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
           style={{ width: '50%' }}
         />
         <div
-          className={`h-full rounded-r-full bg-gradient-to-r from-[#FF2E5B] to-[#FF6B4A] flex-1 ${
+          className={`h-full rounded-r-full bg-gradient-to-r from-[#F0445D] to-[#FF6B4A] flex-1 ${
             pk.teamB.score > pk.teamA.score ? 'shadow-[0_0_14px_rgba(255,46,91,0.9)]' : ''
           }`}
         />
@@ -148,7 +148,7 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
       {/* Lead Change Flash Banner */}
       {leadChangeText && (
         <div className="flex justify-center">
-          <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#FFB800] to-[#FF2E5B] text-white text-[12px] font-extrabold shadow-lg">
+          <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#C88B2B] to-[#F0445D] text-white text-[12px] font-extrabold shadow-lg">
             <Zap className="w-3.5 h-3.5 fill-white" /> {leadChangeText}
           </span>
         </div>

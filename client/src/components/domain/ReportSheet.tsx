@@ -55,7 +55,7 @@ export function ReportSheet({
               type="button"
               onClick={() => setReason(r)}
               className={`w-full text-left px-3.5 min-h-[44px] rounded-xl border text-[15px] font-medium cursor-pointer ${
-                reason === r ? 'border-[#1877F2] bg-[#1877F2]/10 text-[#1877F2]' : 'vtop-border vtop-surface-2'
+                reason === r ? 'border-[#176451] bg-[#176451]/10 text-[#176451]' : 'vtop-border vtop-surface-2'
               }`}
             >
               {r}

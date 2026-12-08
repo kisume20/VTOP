@@ -58,7 +58,7 @@ export function SearchPage() {
                   await apiRequest('/search/history', { method: 'DELETE' });
                   setHistory([]);
                 }}
-                className="text-[13px] text-[#E41E3F] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="text-[13px] text-[#F0445D] font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Xóa
               </button>

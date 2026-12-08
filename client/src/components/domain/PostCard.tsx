@@ -251,10 +251,10 @@ export function PostCard({
             <div className="text-[16px] font-bold leading-snug flex items-center flex-wrap gap-1.5">
               <span>{localPost.author.displayName}</span>
               {localPost.author.role === 'creator' && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#2F89FF]/15 text-[#2F89FF] font-bold">Creator</span>
+                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">Creator</span>
               )}
               {(localPost.author.userLevel || 1) >= 2 && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#F7B731]/15 text-[#F7B731] font-bold">
+                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#C88B2B]/15 text-[#C88B2B] font-bold">
                   Lv.{localPost.author.userLevel}
                 </span>
               )}
@@ -262,7 +262,7 @@ export function PostCard({
               {localPost.location && <span className="font-normal vtop-muted">tại {localPost.location}</span>}
             </div>
             <div className="flex items-center gap-1.5 text-[13px] vtop-muted">
-              {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#1877F2]" />}
+              {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#176451]" />}
               <span>{formatRelativeTime(localPost.createdAt)}</span>
               <span>·</span>
               <PrivacyIcon className="w-3.5 h-3.5" />
@@ -371,11 +371,11 @@ export function PostCard({
                   type="button"
                   onClick={() => handleVote(opt.id)}
                   className={`relative w-full min-h-[44px] px-3 py-2 rounded-lg border text-left overflow-hidden cursor-pointer ${
-                    opt.votedByMe ? 'border-[#1877F2]' : 'vtop-border'
+                    opt.votedByMe ? 'border-[#176451]' : 'vtop-border'
                   } vtop-surface`}
                 >
                   <div
-                    className="absolute inset-y-0 left-0 bg-[#1877F2]/15 transition-all"
+                    className="absolute inset-y-0 left-0 bg-[#176451]/15 transition-all"
                     style={{ width: `${pct}%` }}
                   />
                   <div className="relative flex items-center justify-between text-[15px] font-medium">
@@ -575,7 +575,7 @@ export function PostCard({
                 setShowMenu(false);
                 onReport(localPost.id);
               }}
-              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#E41E3F] cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#F0445D] cursor-pointer"
             >
               <Flag className="w-5 h-5" />
               <span>Báo cáo vi phạm</span>
@@ -585,7 +585,7 @@ export function PostCard({
             <button
               type="button"
               onClick={handleDelete}
-              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#E41E3F] cursor-pointer"
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#F0445D] cursor-pointer"
             >
               <Trash2 className="w-5 h-5" />
               <span>Xóa bài viết</span>
@@ -615,7 +615,7 @@ export function PostCard({
               type="button"
               onClick={() => setReactorsFilter('all')}
               className={`shrink-0 px-3 min-h-[36px] rounded-full text-[13px] font-bold cursor-pointer ${
-                reactorsFilter === 'all' ? 'bg-[#FF2E5B] text-white' : 'vtop-surface-2'
+                reactorsFilter === 'all' ? 'bg-[#176451] text-white' : 'vtop-surface-2'
               }`}
             >
               Tất cả ({reactors.length})
@@ -628,7 +628,7 @@ export function PostCard({
                   type="button"
                   onClick={() => setReactorsFilter(t)}
                   className={`shrink-0 px-3 min-h-[36px] rounded-full text-[13px] font-bold cursor-pointer inline-flex items-center gap-1 ${
-                    reactorsFilter === t ? 'bg-[#FF2E5B] text-white' : 'vtop-surface-2'
+                    reactorsFilter === t ? 'bg-[#176451] text-white' : 'vtop-surface-2'
                   }`}
                 >
                   <span>{REACTION_META[t].emoji}</span>

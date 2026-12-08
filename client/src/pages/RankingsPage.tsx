@@ -33,7 +33,7 @@ export function RankingsPage() {
     <AppShell>
       <div className="vtop-surface px-4 pt-3 pb-2 flex items-center justify-between">
         <h1 className="text-[22px] font-bold flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-[#F7B125]" /> Bảng xếp hạng
+          <Trophy className="w-6 h-6 text-[#C88B2B]" /> Bảng xếp hạng
         </h1>
         <div className="flex gap-1">
           {(['day', 'week', 'month'] as const).map((p) => (
@@ -42,7 +42,7 @@ export function RankingsPage() {
               type="button"
               onClick={() => setPeriod(p)}
               className={`px-2.5 min-h-[34px] rounded-lg text-[13px] font-semibold cursor-pointer ${
-                period === p ? 'bg-[#1877F2] text-white' : 'vtop-surface-2'
+                period === p ? 'bg-[#176451] text-white' : 'vtop-surface-2'
               }`}
             >
               {p === 'day' ? 'Ngày' : p === 'week' ? 'Tuần' : 'Tháng'}
@@ -81,7 +81,7 @@ export function RankingsPage() {
                     <span
                       className={`w-7 h-7 rounded-full text-[13px] font-bold flex items-center justify-center shrink-0 ${
                         idx === 0
-                          ? 'bg-[#F7B125] text-black'
+                          ? 'bg-[#C88B2B] text-black'
                           : idx === 1
                             ? 'bg-[#BCC0C4] text-black'
                             : idx === 2
@@ -97,7 +97,7 @@ export function RankingsPage() {
                       <div className="text-[12px] vtop-muted">@{item.user.username}</div>
                     </div>
                   </div>
-                  <div className="text-[14px] font-bold text-[#1877F2] shrink-0">
+                  <div className="text-[14px] font-bold text-[#176451] shrink-0">
                     {tab === 'pk'
                       ? `${item.wins} thắng`
                       : tab === 'creators'
@@ -112,7 +112,7 @@ export function RankingsPage() {
           {data?.trendingHashtags?.length > 0 && (
             <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-2">
               <h2 className="text-[16px] font-bold flex items-center gap-1.5">
-                <Hash className="w-4 h-4 text-[#1877F2]" /> Hashtag xu hướng
+                <Hash className="w-4 h-4 text-[#176451]" /> Hashtag xu hướng
               </h2>
               <div className="flex flex-wrap gap-2">
                 {data.trendingHashtags.map((h: any) => (

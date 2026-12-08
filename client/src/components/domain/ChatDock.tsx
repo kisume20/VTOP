@@ -64,10 +64,10 @@ const STICKER_PACKS: Array<{ id: string; label: string; items: Array<{ emoji: st
     id: 'vtop',
     label: 'VTOP Hype',
     items: [
-      { emoji: '🔥', caption: 'CHÁY QUÁ!', bg: 'from-[#FF2E5B]/30 to-[#FFB800]/30' },
-      { emoji: '👑', caption: 'TOP 1 MVP', bg: 'from-[#FFB800]/30 to-[#F97316]/30' },
-      { emoji: '⚔️', caption: 'LÊN KÈO PK!', bg: 'from-[#FF2E5B]/30 to-[#9333EA]/30' },
-      { emoji: '🚀', caption: 'TO THE MOON', bg: 'from-[#0084FF]/30 to-[#06B6D4]/30' },
+      { emoji: '🔥', caption: 'CHÁY QUÁ!', bg: 'from-[#176451]/30 to-[#C88B2B]/30' },
+      { emoji: '👑', caption: 'TOP 1 MVP', bg: 'from-[#C88B2B]/30 to-[#F97316]/30' },
+      { emoji: '⚔️', caption: 'LÊN KÈO PK!', bg: 'from-[#176451]/30 to-[#176451]/30' },
+      { emoji: '🚀', caption: 'TO THE MOON', bg: 'from-[#176451]/30 to-[#06B6D4]/30' },
       { emoji: '🌹', caption: 'TẶNG HOA NÈ', bg: 'from-[#F43F5E]/30 to-[#EC4899]/30' },
       { emoji: '🎉', caption: 'CHÚC MỪNG!', bg: 'from-[#10B981]/30 to-[#F59E0B]/30' },
     ],
@@ -76,9 +76,9 @@ const STICKER_PACKS: Array<{ id: string; label: string; items: Array<{ emoji: st
 
 const GIF_ITEMS = [
   { id: 'gg', tag: 'haha cười', title: 'CƯỜI XỈU 😂', gradient: 'from-[#FF512F] to-[#F09819]', emoji: '🤣' },
-  { id: 'love', tag: 'love yêu tim', title: 'GỬI NGÀN TIM ❤️', gradient: 'from-[#FF2E5B] to-[#EC4899]', emoji: '💖' },
-  { id: 'ok', tag: 'ok duyệt', title: 'DUYỆT LUÔN! 👌', gradient: 'from-[#0084FF] to-[#00C6FF]', emoji: '👌' },
-  { id: 'wow', tag: 'wow bất ngờ', title: 'ĐỈNH CỦA CHÓP ⚡', gradient: 'from-[#9333EA] to-[#0084FF]', emoji: '🤯' },
+  { id: 'love', tag: 'love yêu tim', title: 'GỬI NGÀN TIM ❤️', gradient: 'from-[#176451] to-[#EC4899]', emoji: '💖' },
+  { id: 'ok', tag: 'ok duyệt', title: 'DUYỆT LUÔN! 👌', gradient: 'from-[#176451] to-[#00C6FF]', emoji: '👌' },
+  { id: 'wow', tag: 'wow bất ngờ', title: 'ĐỈNH CỦA CHÓP ⚡', gradient: 'from-[#176451] to-[#176451]', emoji: '🤯' },
   { id: 'party', tag: 'party quẩy chúc mừng', title: 'QUẨY LÊN NÀO 🎉', gradient: 'from-[#10B981] to-[#3B82F6]', emoji: '🥳' },
   { id: 'wait', tag: 'wait chờ đợi', title: 'ĐANG TỚI LIỀN 🏃', gradient: 'from-[#F59E0B] to-[#EF4444]', emoji: '💨' },
 ];
@@ -562,7 +562,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                       type="button"
                       onClick={() => setCustomization(win.conversationId, { quickEmoji: em })}
                       className={`w-8 h-8 rounded-lg text-[18px] flex items-center justify-center cursor-pointer ${
-                        custom.quickEmoji === em ? 'bg-[#0084FF]/25 ring-1 ring-[#0084FF]' : 'hover:bg-white/10'
+                        custom.quickEmoji === em ? 'bg-[#176451]/25 ring-1 ring-[#176451]' : 'hover:bg-white/10'
                       }`}
                     >
                       {em}
@@ -760,7 +760,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                             recallMessage(m.id);
                           }}
                           title="Thu hồi"
-                          className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center vtop-muted hover:text-[#FF2E5B] cursor-pointer"
+                          className="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center vtop-muted hover:text-[#176451] cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                         </button>
@@ -795,7 +795,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                       {bigEmoji ? (
                         <div className="text-[48px] leading-none py-1 select-none drop-shadow-md">{m.content}</div>
                       ) : isSticker ? (
-                        <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#FF2E5B]/20 to-[#0084FF]/20 border border-white/10 text-center">
+                        <div className="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-[#176451]/20 to-[#176451]/20 border border-white/10 text-center">
                           <div className="text-[46px] leading-none">{m.content.split(' ')[0]}</div>
                           {m.content.includes(' ') && (
                             <div className="text-[11px] font-extrabold mt-1 tracking-wide uppercase">
@@ -804,7 +804,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                           )}
                         </div>
                       ) : isGifCard ? (
-                        <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#9333EA] to-[#0084FF] text-white font-extrabold text-[13px] shadow-md flex items-center gap-2">
+                        <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#176451] to-[#176451] text-white font-extrabold text-[13px] shadow-md flex items-center gap-2">
                           <span className="px-1.5 py-0.5 rounded bg-black/30 text-[10px]">GIF</span>
                           <span>{m.content}</span>
                         </div>
@@ -969,7 +969,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                       type="button"
                       onClick={() => setStickerPackId(p.id)}
                       className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
-                        stickerPackId === p.id ? 'bg-[#0084FF]/20 text-[#3897FF]' : 'vtop-surface-2 vtop-muted'
+                        stickerPackId === p.id ? 'bg-[#176451]/20 text-[#176451]' : 'vtop-surface-2 vtop-muted'
                       }`}
                     >
                       {p.label}
@@ -1033,15 +1033,15 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
           style={{ paddingBottom: 'max(8px, var(--safe-bottom))' }}
         >
           {recording ? (
-            <div className="flex-1 flex items-center justify-between px-3 h-9 rounded-full bg-[#FF2E5B]/15 text-[#FF2E5B]">
+            <div className="flex-1 flex items-center justify-between px-3 h-9 rounded-full bg-[#176451]/15 text-[#176451]">
               <span className="flex items-center gap-2 text-[13px] font-bold">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF2E5B] animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#176451] animate-pulse" />
                 Đang ghi âm {Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')}
               </span>
               <button
                 type="button"
                 onClick={toggleVoiceRecording}
-                className="px-2.5 py-1 rounded-full bg-[#FF2E5B] text-white text-[12px] font-bold flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-[#176451] text-white text-[12px] font-bold flex items-center gap-1 cursor-pointer"
               >
                 <Square className="w-3 h-3 fill-current" /> Gửi thoại
               </button>
@@ -1179,7 +1179,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
               }}
               className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
             >
-              {callMic ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6 text-[#FF2E5B]" />}
+              {callMic ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6 text-[#176451]" />}
             </button>
             {outgoingCall.callType === 'video' && (
               <button
@@ -1191,13 +1191,13 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
                 }}
                 className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
               >
-                {callCam ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6 text-[#FF2E5B]" />}
+                {callCam ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6 text-[#176451]" />}
               </button>
             )}
             <button
               type="button"
               onClick={() => endOutgoingCall(true)}
-              className="w-16 h-16 rounded-full bg-[#FF2E5B] flex items-center justify-center cursor-pointer shadow-lg"
+              className="w-16 h-16 rounded-full bg-[#176451] flex items-center justify-center cursor-pointer shadow-lg"
             >
               <PhoneOff className="w-7 h-7" />
             </button>
@@ -1277,7 +1277,7 @@ function NewMessagePopup() {
           {selected.map((u) => (
             <span
               key={u.id}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0084FF]/18 text-[#3897FF] text-[12px] font-bold"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#176451]/18 text-[#176451] text-[12px] font-bold"
             >
               {u.displayName}
               <button type="button" onClick={() => toggleSelect(u)} className="cursor-pointer">
@@ -1319,7 +1319,7 @@ function NewMessagePopup() {
                 }
               }}
               className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2.5 text-left cursor-pointer transition-colors ${
-                picked ? 'bg-[#0084FF]/15' : 'hover:bg-black/5 dark:hover:bg-white/8'
+                picked ? 'bg-[#176451]/15' : 'hover:bg-black/5 dark:hover:bg-white/8'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1335,7 +1335,7 @@ function NewMessagePopup() {
                   toggleSelect(u);
                 }}
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                  picked ? 'bg-[#0084FF] border-[#0084FF] text-white' : 'border-white/30'
+                  picked ? 'bg-[#176451] border-[#176451] text-white' : 'border-white/30'
                 }`}
               >
                 {picked ? '✓' : ''}
@@ -1350,7 +1350,7 @@ function NewMessagePopup() {
           <button
             type="button"
             onClick={startChat}
-            className="w-full h-9 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#0084FF] text-white text-[13.5px] font-bold cursor-pointer hover:brightness-110 transition"
+            className="w-full h-9 rounded-xl bg-gradient-to-r from-[#176451] to-[#176451] text-white text-[13.5px] font-bold cursor-pointer hover:brightness-110 transition"
           >
             {selected.length > 1 ? `Tạo nhóm (${selected.length + 1} người)` : `Nhắn tin với ${selected[0].displayName}`}
           </button>

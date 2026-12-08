@@ -91,7 +91,7 @@ export function SettingsPage() {
         {/* Security & 2FA */}
         <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
           <h2 className="text-[17px] font-bold flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#1877F2]" /> Bảo mật &amp; Xác thực 2 bước (2FA)
+            <ShieldCheck className="w-5 h-5 text-[#176451]" /> Bảo mật &amp; Xác thực 2 bước (2FA)
           </h2>
           {user.twoFactorEnabled ? (
             <Button
@@ -168,7 +168,7 @@ export function SettingsPage() {
         {/* Active Sessions */}
         <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-2.5">
           <h2 className="text-[17px] font-bold flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-[#1877F2]" /> Thiết bị đã đăng nhập ({sessions.length})
+            <Smartphone className="w-5 h-5 text-[#176451]" /> Thiết bị đã đăng nhập ({sessions.length})
           </h2>
           {sessions.map((s) => (
             <div key={s.id} className="flex items-center justify-between py-2 border-b last:border-b-0 vtop-border">
@@ -252,7 +252,7 @@ export function SettingsPage() {
           <Button
             fullWidth
             variant="ghost"
-            className="text-[#E41E3F]"
+            className="text-[#F0445D]"
             onClick={async () => {
               const pw = window.prompt('Nhập mật khẩu của bạn để xác nhận xóa tài khoản vĩnh viễn:');
               if (!pw) return;

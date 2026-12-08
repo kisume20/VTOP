@@ -67,11 +67,11 @@ export function LivePage() {
     <AppShell>
       <div className="vtop-surface px-4 pt-3 pb-2 flex items-center justify-between">
         <h1 className="text-[22px] font-bold flex items-center gap-2">
-          <Radio className="w-6 h-6 text-[#E41E3F]" /> VTOP LIVE
+          <Radio className="w-6 h-6 text-[#F0445D]" /> VTOP LIVE
         </h1>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => navigate('/rankings')}>
-            <Trophy className="w-4 h-4 text-[#F7B125]" /> BXH
+            <Trophy className="w-4 h-4 text-[#C88B2B]" /> BXH
           </Button>
           {user && (
             <Button size="sm" variant="danger" onClick={() => setShowGoLive(true)} data-testid="go-live-btn">
@@ -98,7 +98,7 @@ export function LivePage() {
               type="button"
               onClick={() => setCategory(cat)}
               className={`shrink-0 px-3.5 min-h-[38px] rounded-full text-[14px] font-semibold cursor-pointer ${
-                category === cat ? 'bg-[#1877F2] text-white' : 'vtop-surface-2'
+                category === cat ? 'bg-[#176451] text-white' : 'vtop-surface-2'
               }`}
             >
               {cat}
@@ -137,9 +137,9 @@ export function LivePage() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
                 <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-[#E41E3F] text-white text-[11px] font-bold">LIVE</span>
+                  <span className="px-2 py-0.5 rounded bg-[#F0445D] text-white text-[11px] font-bold">LIVE</span>
                   {room.activePkId && (
-                    <span className="px-2 py-0.5 rounded bg-[#1877F2] text-white text-[11px] font-bold">PK</span>
+                    <span className="px-2 py-0.5 rounded bg-[#176451] text-white text-[11px] font-bold">PK</span>
                   )}
                 </div>
                 <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-white text-[12px] inline-flex items-center gap-1">
@@ -161,7 +161,7 @@ export function LivePage() {
             pkHistory.map((pk) => (
               <div key={pk.id} className="vtop-surface rounded-xl border vtop-border p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-[13px] vtop-muted">
-                  <span className="font-bold text-[#1877F2]">PK {pk.mode}</span>
+                  <span className="font-bold text-[#176451]">PK {pk.mode}</span>
                   <span className="font-semibold">{pk.state}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -169,15 +169,15 @@ export function LivePage() {
                     <Avatar src={pk.teamA.host.avatarUrl} name={pk.teamA.host.displayName} size="sm" />
                     <div className="min-w-0">
                       <div className="text-[14px] font-bold truncate">{pk.teamA.host.displayName}</div>
-                      <div className="text-[13px] text-[#1877F2] font-bold">{pk.teamA.score} điểm</div>
+                      <div className="text-[13px] text-[#176451] font-bold">{pk.teamA.score} điểm</div>
                     </div>
                   </div>
-                  <Swords className="w-5 h-5 text-[#F7B125] shrink-0" />
+                  <Swords className="w-5 h-5 text-[#C88B2B] shrink-0" />
                   <div className="flex items-center gap-2 min-w-0 flex-row-reverse text-right">
                     <Avatar src={pk.teamB.host.avatarUrl} name={pk.teamB.host.displayName} size="sm" />
                     <div className="min-w-0">
                       <div className="text-[14px] font-bold truncate">{pk.teamB.host.displayName}</div>
-                      <div className="text-[13px] text-[#E41E3F] font-bold">{pk.teamB.score} điểm</div>
+                      <div className="text-[13px] text-[#F0445D] font-bold">{pk.teamB.score} điểm</div>
                     </div>
                   </div>
                 </div>

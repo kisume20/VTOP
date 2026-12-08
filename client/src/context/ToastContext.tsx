@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={`px-4 py-3 rounded-xl text-[15px] font-medium shadow-md pointer-events-auto animate-sheet-up ${
               t.variant === 'error'
-                ? 'bg-[#E41E3F] text-white'
+                ? 'bg-[#F0445D] text-white'
                 : t.variant === 'success'
                   ? 'bg-[#31A24C] text-white'
                   : 'bg-[#1C1E21] text-white'

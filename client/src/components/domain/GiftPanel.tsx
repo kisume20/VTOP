@@ -76,7 +76,7 @@ export function GiftPanel({
       <div className="space-y-4">
         <div className="flex items-center justify-between px-3 py-2 rounded-xl vtop-surface-2">
           <div className="flex items-center gap-2 font-bold text-[15px]">
-            <Coins className="w-5 h-5 text-[#F7B125]" />
+            <Coins className="w-5 h-5 text-[#C88B2B]" />
             <span>{formatCoins(user?.coinBalance || 0)} VTOP Coin</span>
           </div>
           <Button size="sm" variant="secondary" onClick={() => { onClose(); navigate('/wallet'); }}>
@@ -93,12 +93,12 @@ export function GiftPanel({
                 type="button"
                 onClick={() => setSelected(g)}
                 className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-colors cursor-pointer ${
-                  active ? 'border-[#1877F2] bg-[#1877F2]/10' : 'vtop-border vtop-surface-2'
+                  active ? 'border-[#176451] bg-[#176451]/10' : 'vtop-border vtop-surface-2'
                 }`}
               >
                 <span className="text-[28px] leading-none mb-1">{g.icon}</span>
                 <span className="text-[12px] font-semibold truncate w-full text-center">{g.name}</span>
-                <span className="text-[12px] text-[#F7B125] font-bold">{formatCoins(g.coinPrice)}</span>
+                <span className="text-[12px] text-[#C88B2B] font-bold">{formatCoins(g.coinPrice)}</span>
               </button>
             );
           })}
@@ -112,7 +112,7 @@ export function GiftPanel({
                 type="button"
                 onClick={() => setQuantity(q)}
                 className={`min-w-[40px] min-h-[40px] px-2 rounded-lg text-[14px] font-bold cursor-pointer ${
-                  quantity === q ? 'bg-[#1877F2] text-white' : 'vtop-surface-2'
+                  quantity === q ? 'bg-[#176451] text-white' : 'vtop-surface-2'
                 }`}
               >
                 x{q}

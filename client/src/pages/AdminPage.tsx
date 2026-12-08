@@ -55,7 +55,7 @@ export function AdminPage() {
       <AppShell>
         <div className="p-4">
           <EmptyState
-            icon={<Shield className="w-10 h-10 text-[#E41E3F]" />}
+            icon={<Shield className="w-10 h-10 text-[#F0445D]" />}
             title="Không có quyền truy cập"
             description="Trang quản trị chỉ dành cho Moderator và Admin VTOP."
             action={<Button onClick={() => navigate('/')}>Về trang chủ</Button>}
@@ -69,9 +69,9 @@ export function AdminPage() {
     <AppShell>
       <div className="vtop-surface px-4 pt-3 pb-2 flex items-center justify-between">
         <h1 className="text-[20px] font-bold flex items-center gap-2">
-          <Shield className="w-6 h-6 text-[#1877F2]" /> VTOP Admin Panel
+          <Shield className="w-6 h-6 text-[#176451]" /> VTOP Admin Panel
         </h1>
-        <span className="text-[12px] px-2.5 py-1 rounded-full bg-[#1877F2]/15 text-[#1877F2] font-bold uppercase">
+        <span className="text-[12px] px-2.5 py-1 rounded-full bg-[#176451]/15 text-[#176451] font-bold uppercase">
           {user?.role}
         </span>
       </div>
@@ -163,7 +163,7 @@ export function AdminPage() {
               reports.map((r) => (
                 <div key={r.id} className="vtop-surface rounded-xl border vtop-border p-3.5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[14px] font-bold flex items-center gap-1 text-[#E41E3F]">
+                    <span className="text-[14px] font-bold flex items-center gap-1 text-[#F0445D]">
                       <AlertTriangle className="w-4 h-4" /> {r.target_type.toUpperCase()} — {r.reason}
                     </span>
                     <span className="text-[12px] px-2 py-0.5 rounded vtop-surface-2 font-semibold">{r.status}</span>
@@ -227,7 +227,7 @@ export function AdminPage() {
           {tab === 'audit' &&
             logs.map((l) => (
               <div key={l.id} className="vtop-surface rounded-xl border vtop-border p-3 text-[13px]">
-                <div className="font-bold text-[#1877F2]">{l.action}</div>
+                <div className="font-bold text-[#176451]">{l.action}</div>
                 <div className="vtop-muted">
                   Actor: {l.actor_username || l.actor_id || 'system'} · Target: {l.target_type || '-'} · {l.created_at}
                 </div>

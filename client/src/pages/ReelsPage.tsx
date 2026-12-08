@@ -269,7 +269,7 @@ export function ReelsPage() {
               onClick={() => navigate(`/live/${room.id}`)}
               className="relative flex flex-col items-center gap-1 shrink-0 cursor-pointer"
             >
-              <div className="p-[2px] rounded-full bg-gradient-to-tr from-[#F0445D] to-[#FFB800]">
+              <div className="p-[2px] rounded-full bg-gradient-to-tr from-[#F0445D] to-[#C88B2B]">
                 <Avatar src={room.host.avatarUrl} name={room.host.displayName} size="md" />
               </div>
               <span className="absolute top-9 px-1.5 py-[1px] rounded bg-[#F0445D] text-white text-[8.5px] font-black tracking-wider">

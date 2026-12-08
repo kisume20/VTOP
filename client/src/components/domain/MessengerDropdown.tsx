@@ -211,7 +211,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
                 onClick={markAllRead}
                 className="w-full px-3 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-2.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               >
-                <CheckCheck className="w-4 h-4 text-[#0084FF]" />
+                <CheckCheck className="w-4 h-4 text-[#176451]" />
                 Đánh dấu tất cả là đã đọc
               </button>
               <button
@@ -222,7 +222,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
                 }}
                 className="w-full px-3 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-2.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               >
-                <Users className="w-4 h-4 text-[#FF2E5B]" />
+                <Users className="w-4 h-4 text-[#176451]" />
                 Tin nhắn đang chờ ({requestConvs.length})
               </button>
               <button
@@ -251,7 +251,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm kiếm trên Messenger"
-            className="w-full h-[38px] pl-10 pr-3 rounded-full vtop-surface-2 text-[14px] outline-none focus:ring-1 focus:ring-[#0084FF]/60"
+            className="w-full h-[38px] pl-10 pr-3 rounded-full vtop-surface-2 text-[14px] outline-none focus:ring-1 focus:ring-[#176451]/60"
           />
         </div>
       </div>
@@ -274,7 +274,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
               onClick={() => setTab(item.id)}
               className={`px-3.5 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer shrink-0 ${
                 active
-                  ? 'bg-[#0084FF]/18 text-[#3897FF]'
+                  ? 'bg-[#176451]/18 text-[#176451]'
                   : 'hover:bg-black/5 dark:hover:bg-white/8 text-[var(--vtop-text)]'
               }`}
             >
@@ -369,7 +369,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
                       )}
                     </div>
                   </div>
-                  {unread && <span className="w-3 h-3 rounded-full bg-[#0084FF] shrink-0" />}
+                  {unread && <span className="w-3 h-3 rounded-full bg-[#176451] shrink-0" />}
                 </button>
 
                 {/* Hover ... Action Menu */}
@@ -393,7 +393,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
                         onClick={() => toggleConversationPref(c, { markedUnread: !unread })}
                         className="w-full px-2.5 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                       >
-                        <Check className="w-4 h-4 text-[#0084FF]" />
+                        <Check className="w-4 h-4 text-[#176451]" />
                         {unread ? 'Đánh dấu là đã đọc' : 'Đánh dấu là chưa đọc'}
                       </button>
                       <button
@@ -442,7 +442,7 @@ export function MessengerDropdown({ open, onClose }: { open: boolean; onClose: (
             onClose();
             navigate('/messages');
           }}
-          className="text-[14px] font-bold text-[#3897FF] hover:underline cursor-pointer"
+          className="text-[14px] font-bold text-[#176451] hover:underline cursor-pointer"
         >
           Xem tất cả trong Messenger
         </button>

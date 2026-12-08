@@ -66,7 +66,7 @@ export function DiscoverySidebar() {
             <button
               type="button"
               onClick={() => navigate('/messages')}
-              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
+              className="text-[12px] text-[#176451] font-semibold cursor-pointer"
             >
               Messenger
             </button>
@@ -95,12 +95,12 @@ export function DiscoverySidebar() {
         <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-[14px] font-bold flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-[#2F89FF]" /> Gợi ý kết bạn
+              <Users className="w-4 h-4 text-[#176451]" /> Gợi ý kết bạn
             </h3>
             <button
               type="button"
               onClick={() => navigate('/friends')}
-              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
+              className="text-[12px] text-[#176451] font-semibold cursor-pointer"
             >
               Xem thêm
             </button>
@@ -142,12 +142,12 @@ export function DiscoverySidebar() {
         <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-[14px] font-bold flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-[#F7B731]" /> Nhà sáng tạo nổi bật
+              <Trophy className="w-4 h-4 text-[#C88B2B]" /> Nhà sáng tạo nổi bật
             </h3>
             <button
               type="button"
               onClick={() => navigate('/rankings')}
-              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
+              className="text-[12px] text-[#176451] font-semibold cursor-pointer"
             >
               BXH
             </button>
@@ -163,7 +163,7 @@ export function DiscoverySidebar() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                      idx === 0 ? 'bg-[#F7B731] text-black' : 'vtop-surface-2 vtop-muted'
+                      idx === 0 ? 'bg-[#C88B2B] text-black' : 'vtop-surface-2 vtop-muted'
                     }`}
                   >
                     {idx + 1}
@@ -185,7 +185,7 @@ export function DiscoverySidebar() {
       {rankings?.trendingHashtags?.length > 0 && (
         <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-2.5">
           <h3 className="text-[14px] font-bold flex items-center gap-1.5">
-            <Hash className="w-4 h-4 text-[#2F89FF]" /> Xu hướng trên VTOP
+            <Hash className="w-4 h-4 text-[#176451]" /> Xu hướng trên VTOP
           </h3>
           <div className="flex flex-wrap gap-2">
             {rankings.trendingHashtags.slice(0, 8).map((h: any) => (
@@ -193,7 +193,7 @@ export function DiscoverySidebar() {
                 key={h.tag}
                 type="button"
                 onClick={() => navigate(`/search?q=${encodeURIComponent(h.tag)}`)}
-                className="px-3 py-1.5 rounded-full vtop-surface-2 hover:bg-[#2F89FF]/15 hover:text-[#2F89FF] text-[13px] font-semibold cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-full vtop-surface-2 hover:bg-[#176451]/15 hover:text-[#176451] text-[13px] font-semibold cursor-pointer transition-colors"
               >
                 #{h.tag}
               </button>

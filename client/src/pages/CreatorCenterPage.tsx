@@ -51,7 +51,7 @@ export function CreatorCenterPage() {
         <div className="vtop-surface rounded-2xl border vtop-border p-4 flex items-center justify-between">
           <div>
             <h1 className="text-[20px] font-bold flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#1877F2]" /> Trung tâm sáng tạo
+              <Sparkles className="w-5 h-5 text-[#176451]" /> Trung tâm sáng tạo
             </h1>
             <p className="text-[13px] vtop-muted">Cấp độ nhà sáng tạo: Lv.{data?.overview?.creatorLevel || 1}</p>
           </div>
@@ -74,7 +74,7 @@ export function CreatorCenterPage() {
               ].map((m) => (
                 <div key={m.label} className="vtop-surface rounded-xl border vtop-border p-3.5">
                   <div className="flex items-center gap-1.5 text-[13px] vtop-muted mb-1">
-                    <m.icon className="w-4 h-4 text-[#1877F2]" /> {m.label}
+                    <m.icon className="w-4 h-4 text-[#176451]" /> {m.label}
                   </div>
                   <div className="text-[20px] font-bold">{m.val}</div>
                 </div>
@@ -84,7 +84,7 @@ export function CreatorCenterPage() {
             {/* Live Schedule */}
             <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
               <h2 className="text-[17px] font-bold flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-[#1877F2]" /> Lịch livestream sắp tới
+                <Calendar className="w-5 h-5 text-[#176451]" /> Lịch livestream sắp tới
               </h2>
               <div className="space-y-2">
                 <Input placeholder="Chủ đề buổi LIVE..." value={schedTitle} onChange={(e) => setSchedTitle(e.target.value)} />
@@ -124,11 +124,11 @@ export function CreatorCenterPage() {
                 data.topSupporters.map((s: any, i: number) => (
                   <div key={s.user.id} className="flex items-center justify-between py-1.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 text-center font-bold text-[#1877F2]">#{i + 1}</span>
+                      <span className="w-6 text-center font-bold text-[#176451]">#{i + 1}</span>
                       <Avatar src={s.user.avatarUrl} name={s.user.displayName} size="sm" />
                       <span className="text-[15px] font-semibold">{s.user.displayName}</span>
                     </div>
-                    <span className="text-[14px] font-bold text-[#F7B125]">{formatCoins(s.totalCoins)} Coin</span>
+                    <span className="text-[14px] font-bold text-[#C88B2B]">{formatCoins(s.totalCoins)} Coin</span>
                   </div>
                 ))
               )}

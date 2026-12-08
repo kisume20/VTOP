@@ -150,7 +150,7 @@ export function MessengerPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[16px] font-bold truncate flex items-center gap-1">
-                      {c.isPinned && <Pin className="w-3.5 h-3.5 text-[#1877F2]" />}
+                      {c.isPinned && <Pin className="w-3.5 h-3.5 text-[#176451]" />}
                       {c.type === 'group' && <Users className="w-3.5 h-3.5 vtop-muted" />}
                       {title}
                     </span>
@@ -167,7 +167,7 @@ export function MessengerPage() {
                       {c.lastMessage ? c.lastMessage.content || `[${c.lastMessage.type}]` : 'Bắt đầu cuộc trò chuyện'}
                     </span>
                     {c.unreadCount > 0 && (
-                      <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#1877F2] text-white text-[12px] font-bold flex items-center justify-center">
+                      <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#176451] text-white text-[12px] font-bold flex items-center justify-center">
                         {c.unreadCount}
                       </span>
                     )}
@@ -194,14 +194,14 @@ export function MessengerPage() {
                     setSelectedIds((prev) => (checked ? prev.filter((id) => id !== f.id) : [...prev, f.id]))
                   }
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border cursor-pointer ${
-                    checked ? 'border-[#1877F2] bg-[#1877F2]/10' : 'vtop-border'
+                    checked ? 'border-[#176451] bg-[#176451]/10' : 'vtop-border'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Avatar src={f.avatarUrl} name={f.displayName} size="sm" />
                     <span className="text-[15px] font-medium">{f.displayName}</span>
                   </div>
-                  <span className="text-[14px] font-bold text-[#1877F2]">{checked ? '✓' : '+'}</span>
+                  <span className="text-[14px] font-bold text-[#176451]">{checked ? '✓' : '+'}</span>
                 </button>
               );
             })}

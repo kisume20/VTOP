@@ -71,7 +71,7 @@ export function IconButton({
     >
       {children}
       {typeof badge === 'number' && badge > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[#E41E3F] text-white text-[12px] font-bold flex items-center justify-center leading-none">
+        <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[#F0445D] text-white text-[12px] font-bold flex items-center justify-center leading-none">
           {badge > 99 ? '99+' : badge}
         </span>
       )}
@@ -125,7 +125,7 @@ export function Avatar({
         />
       )}
       {verified && size !== 'xs' && (
-        <BadgeCheck className="absolute -bottom-0.5 -right-0.5 w-4 h-4 text-[#1877F2] fill-[var(--vtop-surface)]" />
+        <BadgeCheck className="absolute -bottom-0.5 -right-0.5 w-4 h-4 text-[#176451] fill-[var(--vtop-surface)]" />
       )}
     </div>
   );
@@ -152,10 +152,10 @@ export function Input({
     <label className="block w-full">
       {label && <span className="block text-[14px] font-semibold mb-1.5">{label}</span>}
       <input
-        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-lg vtop-surface-2 border border-transparent focus:border-[#1877F2] outline-none text-[16px] ${className}`}
+        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-lg vtop-surface-2 border border-transparent focus:border-[#176451] outline-none text-[16px] ${className}`}
         {...rest}
       />
-      {error && <span className="block text-[13px] text-[#E41E3F] mt-1">{error}</span>}
+      {error && <span className="block text-[13px] text-[#F0445D] mt-1">{error}</span>}
     </label>
   );
 }
@@ -169,7 +169,7 @@ export function TextArea({
     <label className="block w-full">
       {label && <span className="block text-[14px] font-semibold mb-1.5">{label}</span>}
       <textarea
-        className={`w-full px-3.5 py-2.5 rounded-lg vtop-surface-2 border border-transparent focus:border-[#1877F2] outline-none text-[16px] leading-relaxed resize-none ${className}`}
+        className={`w-full px-3.5 py-2.5 rounded-lg vtop-surface-2 border border-transparent focus:border-[#176451] outline-none text-[16px] leading-relaxed resize-none ${className}`}
         {...rest}
       />
     </label>
@@ -203,7 +203,7 @@ export function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full min-h-[44px] pl-11 pr-10 rounded-full vtop-surface-2 text-[16px] outline-none focus:ring-2 focus:ring-[#1877F2]"
+        className="w-full min-h-[44px] pl-11 pr-10 rounded-full vtop-surface-2 text-[16px] outline-none focus:ring-2 focus:ring-[#176451]"
       />
       {value && (
         <button
@@ -248,7 +248,7 @@ export function Switch({
       </div>
       <span
         className={`w-12 h-7 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-          checked ? 'bg-[#1877F2] justify-end' : 'bg-[#BCC0C4] dark:bg-[#4E4F50] justify-start'
+          checked ? 'bg-[#176451] justify-end' : 'bg-[#BCC0C4] dark:bg-[#4E4F50] justify-start'
         }`}
       >
         <span className="w-6 h-6 rounded-full bg-white shadow-sm" />
@@ -277,12 +277,12 @@ export function Tabs({
             type="button"
             onClick={() => onChange(t.id)}
             className={`shrink-0 flex-1 min-h-[44px] px-3 text-[15px] font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-              active ? 'border-[#FF2E5B] text-[#FF2E5B]' : 'border-transparent vtop-muted'
+              active ? 'border-[#176451] text-[#176451]' : 'border-transparent vtop-muted'
             }`}
           >
             {t.label}
             {typeof t.count === 'number' && t.count > 0 && (
-              <span className="ml-1.5 text-[12px] px-1.5 py-0.5 rounded-full bg-[#1877F2]/15 text-[#1877F2]">
+              <span className="ml-1.5 text-[12px] px-1.5 py-0.5 rounded-full bg-[#176451]/15 text-[#176451]">
                 {t.count}
               </span>
             )}
@@ -399,7 +399,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
 export function LoadingIndicator({ label = 'Đang tải...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-10 vtop-muted">
-      <Loader2 className="w-7 h-7 animate-spin text-[#1877F2]" />
+      <Loader2 className="w-7 h-7 animate-spin text-[#176451]" />
       <span className="text-[14px]">{label}</span>
     </div>
   );
@@ -429,7 +429,7 @@ export function EmptyState({
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center text-center px-6 py-10 vtop-surface rounded-xl">
-      <p className="text-[15px] text-[#E41E3F] font-medium mb-3">{message}</p>
+      <p className="text-[15px] text-[#F0445D] font-medium mb-3">{message}</p>
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
           Thử lại

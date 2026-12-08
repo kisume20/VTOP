@@ -565,10 +565,10 @@ export function LiveRoomPage() {
               <div className="text-[14px] font-bold">{room.host.displayName}</div>
               <div className="text-[11px] text-white/75 flex items-center gap-1.5 font-mono-num">
                 <span className="inline-flex items-center gap-1">
-                  <Eye className="w-3 h-3 text-[#FFB800]" /> {room.viewerCount}
+                  <Eye className="w-3 h-3 text-[#C88B2B]" /> {room.viewerCount}
                 </span>
                 {room.coHosts.length > 0 && (
-                  <span className="text-[#00D68F]">· {stageParticipants.length} trên sóng</span>
+                  <span className="text-[#68BD80]">· {stageParticipants.length} trên sóng</span>
                 )}
               </div>
             </div>
@@ -606,14 +606,14 @@ export function LiveRoomPage() {
 
         {/* Camera HTTP Notice if needed */}
         {cameraError && isBroadcaster && (
-          <div className="z-20 mx-3 mb-2 px-3 py-1.5 rounded-lg bg-[#FFB800]/20 border border-[#FFB800]/40 text-[#FFB800] text-[12px] font-semibold">
+          <div className="z-20 mx-3 mb-2 px-3 py-1.5 rounded-lg bg-[#C88B2B]/20 border border-[#C88B2B]/40 text-[#C88B2B] text-[12px] font-semibold">
             ⚠️ {cameraError}
           </div>
         )}
 
         {/* Incoming PK Invite Banner */}
         {incomingPkInvite && (
-          <div className="z-30 mx-3 mb-2 p-3 rounded-xl bg-gradient-to-r from-[#FF2E5B] to-[#FF5744] text-white flex items-center justify-between gap-2 shadow-lg">
+          <div className="z-30 mx-3 mb-2 p-3 rounded-xl bg-gradient-to-r from-[#F0445D] to-[#1D7861] text-white flex items-center justify-between gap-2 shadow-lg">
             <div className="text-[14px] font-bold">
               ⚔️ {incomingPkInvite.teamA.host.displayName} mời bạn đấu PK ({incomingPkInvite.mode}, {incomingPkInvite.durationSec}s)
             </div>
@@ -630,7 +630,7 @@ export function LiveRoomPage() {
 
         {/* Incoming Host Invite to Join Stage */}
         {incomingCoHostInvite && (
-          <div className="z-30 mx-3 mb-2 p-3 rounded-xl bg-[#181B24] border border-[#00D68F]/60 text-white flex items-center justify-between gap-2 shadow-xl">
+          <div className="z-30 mx-3 mb-2 p-3 rounded-xl bg-[#181B24] border border-[#68BD80]/60 text-white flex items-center justify-between gap-2 shadow-xl">
             <div className="text-[14px] font-bold">
               🎤 {incomingCoHostInvite.host.displayName} mời bạn lên sóng LIVE cùng!
             </div>
@@ -668,7 +668,7 @@ export function LiveRoomPage() {
                   if (user?.id !== p.user.id) setGiftTarget({ id: p.user.id, name: p.user.displayName });
                 }}
                 className={`relative flex flex-col items-center justify-center bg-[#181B24] overflow-hidden cursor-pointer ${
-                  isSelectedGiftTarget && stageParticipants.length > 1 ? 'ring-2 ring-inset ring-[#FFB800]' : ''
+                  isSelectedGiftTarget && stageParticipants.length > 1 ? 'ring-2 ring-inset ring-[#C88B2B]' : ''
                 }`}
               >
                 {p.isSelf ? (
@@ -690,10 +690,10 @@ export function LiveRoomPage() {
                   <span
                     className={`px-1.5 py-0.5 rounded text-[10px] ${
                       p.badge === 'HOST'
-                        ? 'bg-[#FF2E5B] text-white'
+                        ? 'bg-[#F0445D] text-white'
                         : p.badge === 'ĐỐI THỦ PK'
                           ? 'bg-[#38BDF8] text-black'
-                          : 'bg-[#00D68F] text-black'
+                          : 'bg-[#68BD80] text-black'
                     }`}
                   >
                     {p.badge}
@@ -710,7 +710,7 @@ export function LiveRoomPage() {
                       removeGuest(p.user.id);
                     }}
                     aria-label="Mời xuống ghế"
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 text-[#FF2E5B] flex items-center justify-center cursor-pointer"
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 text-[#F0445D] flex items-center justify-center cursor-pointer"
                   >
                     <UserMinus className="w-4 h-4" />
                   </button>
@@ -724,7 +724,7 @@ export function LiveRoomPage() {
             {giftBanners.map((b) => (
               <div
                 key={b.id}
-                className="px-3.5 py-2 rounded-full bg-black/80 border border-[#FFB800]/60 flex items-center gap-2 text-white shadow-lg"
+                className="px-3.5 py-2 rounded-full bg-black/80 border border-[#C88B2B]/60 flex items-center gap-2 text-white shadow-lg"
               >
                 <span className="text-[24px]">{b.giftIcon}</span>
                 <div className="text-[13px] leading-tight">
@@ -738,7 +738,7 @@ export function LiveRoomPage() {
           {comboCount > 0 && quickGift && (
             <div
               ref={comboBadgeRef}
-              className="absolute right-4 top-6 z-30 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#FF2E5B] to-[#FFB800] text-white font-black text-[18px] shadow-2xl pointer-events-none font-mono-num"
+              className="absolute right-4 top-6 z-30 px-4 py-2 rounded-2xl bg-gradient-to-r from-[#F0445D] to-[#C88B2B] text-white font-black text-[18px] shadow-2xl pointer-events-none font-mono-num"
             >
               {quickGift.icon} COMBO ×{comboCount}
             </div>
@@ -747,10 +747,10 @@ export function LiveRoomPage() {
           {/* PK Victory / Draw Overlay */}
           {showVictoryOverlay && pk && pk.state === 'COMPLETED' && (
             <div className="absolute inset-0 z-30 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="w-full max-w-[380px] rounded-2xl bg-[#181B24] border border-[#FFB800]/50 p-5 text-center space-y-4 shadow-2xl">
-                <Trophy className="w-12 h-12 text-[#FFB800] mx-auto" />
+              <div className="w-full max-w-[380px] rounded-2xl bg-[#181B24] border border-[#C88B2B]/50 p-5 text-center space-y-4 shadow-2xl">
+                <Trophy className="w-12 h-12 text-[#C88B2B] mx-auto" />
                 <div>
-                  <div className="text-[12px] uppercase tracking-widest text-[#FFB800] font-extrabold">Kết quả trận PK</div>
+                  <div className="text-[12px] uppercase tracking-widest text-[#C88B2B] font-extrabold">Kết quả trận PK</div>
                   <h3 className="text-[22px] font-black mt-1">
                     {pk.winnerTeam === 'DRAW'
                       ? 'Trận đấu Hòa!'
@@ -795,8 +795,8 @@ export function LiveRoomPage() {
 
         {/* VIP Entrance Banner */}
         {entranceBanner && (
-          <div className="px-3 py-1.5 bg-gradient-to-r from-[#FF2E5B]/25 via-[#FFB800]/15 to-transparent border-t border-white/10 text-[13px] font-bold flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#FFB800] shrink-0" />
+          <div className="px-3 py-1.5 bg-gradient-to-r from-[#F0445D]/25 via-[#C88B2B]/15 to-transparent border-t border-white/10 text-[13px] font-bold flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-[#C88B2B] shrink-0" />
             <span className="truncate">{entranceBanner}</span>
           </div>
         )}
@@ -805,7 +805,7 @@ export function LiveRoomPage() {
         <div className="max-h-[168px] overflow-y-auto px-3 py-2 space-y-1.5 bg-black/65">
           {comments.map((c) => (
             <div key={c.id} className="text-[14px] leading-snug">
-              <span className="font-bold text-[#FFB800] mr-1.5">{c.user.displayName}:</span>
+              <span className="font-bold text-[#C88B2B] mr-1.5">{c.user.displayName}:</span>
               <span className="text-white/95">{c.content}</span>
             </div>
           ))}
@@ -826,7 +826,7 @@ export function LiveRoomPage() {
             <button
               type="submit"
               aria-label="Gửi bình luận LIVE"
-              className="touch-target rounded-full bg-[#FF2E5B] text-white cursor-pointer"
+              className="touch-target rounded-full bg-[#F0445D] text-white cursor-pointer"
             >
               <Send className="w-5 h-5" />
             </button>
@@ -843,7 +843,7 @@ export function LiveRoomPage() {
                 aria-label="Bật/tắt micro"
                 className="touch-target rounded-full bg-white/15 text-white cursor-pointer"
               >
-                {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5 text-[#FF2E5B]" />}
+                {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5 text-[#F0445D]" />}
               </button>
               <button
                 type="button"
@@ -854,7 +854,7 @@ export function LiveRoomPage() {
                 aria-label="Bật/tắt camera"
                 className="touch-target rounded-full bg-white/15 text-white cursor-pointer"
               >
-                {camOn ? <Camera className="w-5 h-5" /> : <CameraOff className="w-5 h-5 text-[#FF2E5B]" />}
+                {camOn ? <Camera className="w-5 h-5" /> : <CameraOff className="w-5 h-5 text-[#F0445D]" />}
               </button>
             </>
           )}
@@ -869,7 +869,7 @@ export function LiveRoomPage() {
               >
                 <Users className="w-5 h-5" />
                 {coHostRequests.length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#00D68F] text-black text-[11px] font-black flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#68BD80] text-black text-[11px] font-black flex items-center justify-center">
                     {coHostRequests.length}
                   </span>
                 )}
@@ -878,7 +878,7 @@ export function LiveRoomPage() {
                 type="button"
                 onClick={openPkSheet}
                 aria-label="Mở đấu PK"
-                className="touch-target rounded-full bg-gradient-to-r from-[#FF2E5B] to-[#FFB800] text-white cursor-pointer"
+                className="touch-target rounded-full bg-gradient-to-r from-[#F0445D] to-[#C88B2B] text-white cursor-pointer"
               >
                 <Swords className="w-5 h-5" />
               </button>
@@ -891,7 +891,7 @@ export function LiveRoomPage() {
                   onClick={requestJoinStage}
                   aria-label="Xin lên sóng LIVE"
                   title="Xin lên sóng LIVE cùng Host"
-                  className="touch-target rounded-full bg-[#00D68F]/20 border border-[#00D68F]/50 text-[#00D68F] cursor-pointer pressable"
+                  className="touch-target rounded-full bg-[#68BD80]/20 border border-[#68BD80]/50 text-[#68BD80] cursor-pointer pressable"
                 >
                   <UserPlus className="w-5 h-5" />
                 </button>
@@ -901,7 +901,7 @@ export function LiveRoomPage() {
                   type="button"
                   onClick={sendQuickGiftCombo}
                   aria-label={`Tặng nhanh ${quickGift.name}`}
-                  className="touch-target rounded-full bg-white/15 hover:bg-[#FF2E5B]/30 text-[22px] cursor-pointer pressable"
+                  className="touch-target rounded-full bg-white/15 hover:bg-[#F0445D]/30 text-[22px] cursor-pointer pressable"
                 >
                   {quickGift.icon}
                 </button>
@@ -911,7 +911,7 @@ export function LiveRoomPage() {
                 onClick={() => setGiftOpen(true)}
                 aria-label="Tặng quà"
                 data-testid="open-gift-panel"
-                className="touch-target rounded-full bg-[#FFB800] text-black cursor-pointer pressable"
+                className="touch-target rounded-full bg-[#C88B2B] text-black cursor-pointer pressable"
               >
                 <Gift className="w-5 h-5" />
               </button>
@@ -919,7 +919,7 @@ export function LiveRoomPage() {
                 type="button"
                 onClick={sendHeart}
                 aria-label="Thả tim"
-                className="touch-target rounded-full bg-[#FF2E5B] text-white cursor-pointer pressable"
+                className="touch-target rounded-full bg-[#F0445D] text-white cursor-pointer pressable"
               >
                 <Heart className="w-5 h-5 fill-white" />
               </button>
@@ -933,7 +933,7 @@ export function LiveRoomPage() {
         <div className="space-y-4">
           {coHostRequests.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[14px] font-bold text-[#00D68F]">Yêu cầu xin lên sóng ({coHostRequests.length})</div>
+              <div className="text-[14px] font-bold text-[#68BD80]">Yêu cầu xin lên sóng ({coHostRequests.length})</div>
               {coHostRequests.map((u) => (
                 <div key={u.id} className="flex items-center justify-between p-2.5 rounded-xl vtop-surface-2">
                   <div className="flex items-center gap-2.5">
@@ -1017,7 +1017,7 @@ export function LiveRoomPage() {
                   type="button"
                   onClick={() => setPkMode(m)}
                   className={`min-h-[44px] rounded-xl font-bold text-[14px] border cursor-pointer ${
-                    pkMode === m ? 'border-[#FF2E5B] bg-[#FF2E5B]/15 text-[#FF2E5B]' : 'vtop-border vtop-surface-2'
+                    pkMode === m ? 'border-[#F0445D] bg-[#F0445D]/15 text-[#F0445D]' : 'vtop-border vtop-surface-2'
                   }`}
                 >
                   {label}
@@ -1039,7 +1039,7 @@ export function LiveRoomPage() {
                   type="button"
                   onClick={() => setPkDuration(Number(sec))}
                   className={`min-h-[42px] rounded-xl font-bold text-[14px] border cursor-pointer ${
-                    pkDuration === sec ? 'border-[#FFB800] bg-[#FFB800]/15 text-[#FFB800]' : 'vtop-border vtop-surface-2'
+                    pkDuration === sec ? 'border-[#C88B2B] bg-[#C88B2B]/15 text-[#C88B2B]' : 'vtop-border vtop-surface-2'
                   }`}
                 >
                   {label}
@@ -1051,7 +1051,7 @@ export function LiveRoomPage() {
           {/* Option A: In-Room PK with Co-Hosts on stage */}
           {room.coHosts.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[14px] font-bold text-[#00D68F]">PK ngay với khách mời trong phòng</div>
+              <div className="text-[14px] font-bold text-[#68BD80]">PK ngay với khách mời trong phòng</div>
               {room.coHosts.map((ch) => (
                 <div key={ch.id} className="flex items-center justify-between p-2.5 rounded-xl vtop-surface-2">
                   <div className="flex items-center gap-2.5">

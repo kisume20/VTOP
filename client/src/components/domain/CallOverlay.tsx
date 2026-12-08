@@ -126,7 +126,7 @@ export function CallOverlay() {
               type="button"
               onClick={rejectOrEnd}
               aria-label="Từ chối"
-              className="w-16 h-16 rounded-full bg-[#E41E3F] flex items-center justify-center cursor-pointer"
+              className="w-16 h-16 rounded-full bg-[#F0445D] flex items-center justify-center cursor-pointer"
             >
               <PhoneOff className="w-7 h-7" />
             </button>
@@ -169,7 +169,7 @@ export function CallOverlay() {
               type="button"
               onClick={rejectOrEnd}
               aria-label="Kết thúc cuộc gọi"
-              className="w-16 h-16 rounded-full bg-[#E41E3F] flex items-center justify-center cursor-pointer"
+              className="w-16 h-16 rounded-full bg-[#F0445D] flex items-center justify-center cursor-pointer"
             >
               <PhoneOff className="w-7 h-7" />
             </button>

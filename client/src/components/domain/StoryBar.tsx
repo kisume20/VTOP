@@ -84,23 +84,20 @@ export function StoryBar() {
 
   return (
     <>
-      <div className="vtop-elevated sm:mt-4 sm:rounded-2xl px-3.5 py-3.5 mb-2">
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar">
+      <div className="vtop-elevated rounded-[24px] px-4 py-3.5 mx-3 sm:mx-0">
+        <div className="flex gap-4 overflow-x-auto no-scrollbar">
           {user && (
             <button
               type="button"
               onClick={() => setShowCreate(true)}
-              className="group relative w-[112px] h-[174px] shrink-0 rounded-2xl border vtop-border vtop-surface-2 overflow-hidden flex flex-col cursor-pointer pressable"
+              className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer pressable w-[74px]"
             >
-              <div className="h-[66%] w-full bg-gradient-to-br from-[#2F89FF]/25 to-[#F4435E]/20 flex items-center justify-center overflow-hidden">
-                <Avatar src={user.avatarUrl} name={user.displayName} size="lg" />
+              <div className="w-[68px] h-[68px] rounded-full p-[3px] bg-[#DCE2DC] dark:bg-white/15">
+                <div className="w-full h-full rounded-full vtop-surface border-2 border-[var(--vtop-surface)] flex items-center justify-center text-[#176451] dark:text-[#8FE3C4]">
+                  <Plus className="w-6 h-6" strokeWidth={2.5} />
+                </div>
               </div>
-              <div className="flex-1 w-full vtop-surface flex flex-col items-center justify-end pb-2.5 relative">
-                <span className="absolute -top-4 w-8 h-8 rounded-full bg-[#2F89FF] text-white ring-4 ring-[var(--vtop-surface)] flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Plus className="w-5 h-5" />
-                </span>
-                <span className="text-[12px] font-bold">Tạo tin</span>
-              </div>
+              <span className="text-[12px] font-semibold vtop-muted truncate w-full text-center">Tin của bạn</span>
             </button>
           )}
 
@@ -109,33 +106,27 @@ export function StoryBar() {
               key={s.id}
               type="button"
               onClick={() => openStory(idx)}
-              className="group relative w-[112px] h-[174px] shrink-0 rounded-2xl overflow-hidden bg-black cursor-pointer pressable text-left border vtop-border"
+              className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer pressable w-[74px]"
             >
-              {s.mediaType === 'video' ? (
-                <video src={s.mediaUrl} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" muted />
-              ) : (
-                <img
-                  src={s.mediaUrl}
-                  alt={s.author.displayName}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
-              <div className="absolute top-2.5 left-2.5">
-                <div
-                  className={`p-[2px] rounded-full ${
-                    s.viewedByMe
-                      ? 'bg-white/35'
-                      : 'bg-gradient-to-tr from-[#2F89FF] via-[#60A5FA] to-[#F4435E]'
-                  }`}
-                >
-                  <Avatar src={s.author.avatarUrl} name={s.author.displayName} size="sm" />
+              <div
+                className="w-[68px] h-[68px] rounded-full p-[3px]"
+                style={{
+                  background: s.viewedByMe
+                    ? '#D2D6D1'
+                    : 'linear-gradient(135deg, #D5DF81, #E88E78)',
+                }}
+              >
+                <div className="w-full h-full rounded-full overflow-hidden border-2 border-white dark:border-[#171E1B] bg-[#EAF3E9]">
+                  {s.mediaType === 'video' ? (
+                    <video src={s.mediaUrl} className="w-full h-full object-cover" muted />
+                  ) : (
+                    <img src={s.mediaUrl} alt={s.author.displayName} className="w-full h-full object-cover" loading="lazy" />
+                  )}
                 </div>
               </div>
-              <div className="absolute bottom-2.5 left-2.5 right-2.5 text-[12px] font-bold text-white truncate">
-                {s.author.displayName}
-              </div>
+              <span className="text-[12px] font-semibold truncate w-full text-center">
+                {s.author.displayName.split(' ')[0]}
+              </span>
             </button>
           ))}
         </div>
@@ -240,7 +231,7 @@ export function StoryBar() {
                     placeholder="Gửi tin nhắn trả lời..."
                     className="flex-1 min-h-[44px] px-4 rounded-full bg-white/15 text-white placeholder:text-white/60 outline-none text-[15px]"
                   />
-                  <button type="submit" className="touch-target rounded-full bg-[#1877F2] text-white cursor-pointer">
+                  <button type="submit" className="touch-target rounded-full bg-[#176451] text-white cursor-pointer">
                     <Send className="w-5 h-5" />
                   </button>
                 </form>
@@ -254,7 +245,7 @@ export function StoryBar() {
       <BottomSheet open={showCreate} onClose={() => setShowCreate(false)} title="Tạo Story 24 giờ">
         <div className="space-y-3">
           <label className="block w-full p-4 rounded-xl border-2 border-dashed vtop-border text-center cursor-pointer">
-            <span className="text-[15px] font-semibold text-[#1877F2]">
+            <span className="text-[15px] font-semibold text-[#176451]">
               {uploading ? 'Đang tải tệp...' : mediaUrl ? 'Đổi ảnh / video khác' : 'Chọn ảnh hoặc video từ thiết bị'}
             </span>
             <input type="file" accept="image/*,video/*" className="hidden" onChange={handleUpload} />

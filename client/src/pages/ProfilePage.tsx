@@ -142,7 +142,7 @@ export function ProfilePage() {
               style={{
                 backgroundImage: profile.coverUrl
                   ? undefined
-                  : 'linear-gradient(125deg, #0F172A 0%, #1E3A5F 50%, #2F89FF 100%)',
+                  : 'linear-gradient(125deg, #0F172A 0%, #1E3A5F 50%, #176451 100%)',
               }}
             >
               {profile.coverUrl && <img src={profile.coverUrl} alt="Ảnh bìa" className="w-full h-full object-cover" />}
@@ -214,7 +214,7 @@ export function ProfilePage() {
                         <Edit3 className="w-4 h-4" /> Chỉnh sửa trang cá nhân
                       </Button>
                       <Button variant="secondary" onClick={() => navigate('/wallet')}>
-                        <Coins className="w-4 h-4 text-[#F7B125]" /> {formatCoins(user?.coinBalance || 0)}
+                        <Coins className="w-4 h-4 text-[#C88B2B]" /> {formatCoins(user?.coinBalance || 0)}
                       </Button>
                     </>
                   ) : (
@@ -249,7 +249,7 @@ export function ProfilePage() {
                           navigate('/');
                         }}
                       >
-                        <Ban className="w-4 h-4 text-[#E41E3F]" />
+                        <Ban className="w-4 h-4 text-[#F0445D]" />
                       </Button>
                     </>
                   )}
@@ -263,14 +263,14 @@ export function ProfilePage() {
                       onClick={() => navigate('/creator')}
                       className="flex items-center gap-2.5 p-3 rounded-xl vtop-surface-2 font-semibold text-[14px] cursor-pointer"
                     >
-                      <Sparkles className="w-5 h-5 text-[#1877F2]" /> Trung tâm sáng tạo
+                      <Sparkles className="w-5 h-5 text-[#176451]" /> Trung tâm sáng tạo
                     </button>
                     <button
                       type="button"
                       onClick={() => navigate('/wallet')}
                       className="flex items-center gap-2.5 p-3 rounded-xl vtop-surface-2 font-semibold text-[14px] cursor-pointer"
                     >
-                      <Coins className="w-5 h-5 text-[#F7B125]" /> Ví VTOP Coin
+                      <Coins className="w-5 h-5 text-[#C88B2B]" /> Ví VTOP Coin
                     </button>
                     <button
                       type="button"
@@ -290,7 +290,7 @@ export function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => navigate('/admin')}
-                        className="col-span-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-[#1877F2]/12 text-[#1877F2] font-bold text-[15px] cursor-pointer"
+                        className="col-span-2 flex items-center justify-center gap-2 p-3 rounded-xl bg-[#176451]/12 text-[#176451] font-bold text-[15px] cursor-pointer"
                       >
                         <Shield className="w-5 h-5" /> Trang quản trị VTOP Admin
                       </button>

@@ -49,7 +49,7 @@ export function NotificationsPage() {
     <AppShell>
       <div className="vtop-surface border-b vtop-border px-4 py-3 flex items-center justify-between">
         <h1 className="text-[22px] font-bold flex items-center gap-2">
-          <Bell className="w-6 h-6 text-[#1877F2]" /> Thông báo
+          <Bell className="w-6 h-6 text-[#176451]" /> Thông báo
         </h1>
         {items.some((i) => !i.isRead) && (
           <Button
@@ -85,16 +85,16 @@ export function NotificationsPage() {
                 if (n.linkUrl) navigate(n.linkUrl);
               }}
               className={`w-full px-4 py-3 flex items-start gap-3 text-left cursor-pointer ${
-                !n.isRead ? 'bg-[#1877F2]/8' : ''
+                !n.isRead ? 'bg-[#176451]/8' : ''
               }`}
             >
               <Avatar src={n.actor?.avatarUrl} name={n.actor?.displayName || 'VTOP'} size="md" />
               <div className="flex-1 min-w-0">
                 <div className="text-[15px] font-bold">{n.title}</div>
                 <div className="text-[14px] vtop-muted">{n.body}</div>
-                <div className="text-[12px] text-[#1877F2] mt-1 font-medium">{formatRelativeTime(n.createdAt)}</div>
+                <div className="text-[12px] text-[#176451] mt-1 font-medium">{formatRelativeTime(n.createdAt)}</div>
               </div>
-              {!n.isRead && <span className="w-2.5 h-2.5 rounded-full bg-[#1877F2] mt-2 shrink-0" />}
+              {!n.isRead && <span className="w-2.5 h-2.5 rounded-full bg-[#176451] mt-2 shrink-0" />}
             </button>
           ))}
         </div>

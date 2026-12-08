@@ -250,7 +250,7 @@ export function FriendsPage() {
                     <MessageCircle className="w-4 h-4" />
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => removeFriend(u.id)} aria-label="Hủy kết bạn">
-                    <UserX className="w-4 h-4 text-[#E41E3F]" />
+                    <UserX className="w-4 h-4 text-[#F0445D]" />
                   </Button>
                 </div>
               ))

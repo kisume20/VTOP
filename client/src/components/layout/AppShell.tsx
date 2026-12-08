@@ -290,7 +290,7 @@ export function AppShell({
                   onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
                   onChange={(e) => setQuickQuery(e.target.value)}
                   placeholder="Tìm kiếm người dùng, bài viết, LIVE..."
-                  className="w-full h-[40px] pl-10 pr-16 rounded-full vtop-surface-2 border border-transparent focus:border-[#2F89FF]/60 outline-none text-[14px] transition-colors"
+                  className="w-full h-[40px] pl-10 pr-16 rounded-full vtop-surface-2 border border-transparent focus:border-[#176451]/60 outline-none text-[14px] transition-colors"
                 />
                 <span className="absolute right-3 text-[11px] font-semibold vtop-muted px-1.5 py-0.5 rounded border vtop-border pointer-events-none">
                   Ctrl K
@@ -323,7 +323,7 @@ export function AppShell({
                       onMouseDown={() => navigate(`/post/${p.id}`)}
                       className="w-full p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
                     >
-                      <div className="text-[12px] font-bold text-[#2F89FF]">{p.author.displayName}</div>
+                      <div className="text-[12px] font-bold text-[#176451]">{p.author.displayName}</div>
                       <div className="text-[13px] line-clamp-1">{p.content}</div>
                     </button>
                   ))}
@@ -432,10 +432,10 @@ export function AppShell({
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-bold truncate">{user.displayName}</div>
                   <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5">
-                    <span className="px-1.5 py-0.5 rounded bg-[#2F89FF]/15 text-[#2F89FF] font-bold">
+                    <span className="px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">
                       Lv.{user.userLevel || 1}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-[#F7B731] font-bold">
+                    <span className="inline-flex items-center gap-0.5 text-[#C88B2B] font-bold">
                       <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
                     </span>
                   </div>
@@ -473,7 +473,7 @@ export function AppShell({
                       <span className="truncate">{item.label}</span>
                     </span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#F4435E] text-white text-[11px] font-bold flex items-center justify-center">
+                      <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#176451] text-white text-[11px] font-bold flex items-center justify-center">
                         {item.badge > 99 ? '99+' : item.badge}
                       </span>
                     )}
@@ -482,7 +482,7 @@ export function AppShell({
               })}
             </nav>
 
-            <Button fullWidth variant="danger" onClick={() => navigate('/live')}>
+            <Button fullWidth variant="primary" onClick={() => navigate('/live')}>
               <Radio className="w-4 h-4" /> Phát LIVE ngay
             </Button>
           </aside>
@@ -504,7 +504,7 @@ export function AppShell({
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Lên đầu trang"
           style={{ opacity: 0, pointerEvents: 'none' }}
-          className="fixed right-4 md:right-7 bottom-[84px] md:bottom-6 z-40 w-11 h-11 rounded-full vtop-elevated shadow-lg flex items-center justify-center text-[#2F89FF] hover:scale-105 transition-transform cursor-pointer"
+          className="fixed right-4 md:right-7 bottom-[84px] md:bottom-6 z-40 w-11 h-11 rounded-full vtop-elevated shadow-lg flex items-center justify-center text-[#176451] hover:scale-105 transition-transform cursor-pointer"
         >
           <ArrowUp className="w-5 h-5" />
         </button>

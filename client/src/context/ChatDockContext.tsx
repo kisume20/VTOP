@@ -11,46 +11,25 @@ export interface ChatThemePreset {
 
 export const CHAT_THEMES: ChatThemePreset[] = [
   {
-    id: 'messenger',
-    name: 'Messenger Classic',
-    bubbleClass: 'bg-gradient-to-b from-[#A033FF] via-[#5B5BFF] to-[#0084FF] text-white',
-    accentHex: '#9333EA',
-    swatch: 'linear-gradient(135deg, #A033FF 0%, #0084FF 100%)',
+    id: 'vtop-emerald',
+    name: 'VTOP Emerald',
+    bubbleClass: 'bg-[#176451] text-white',
+    accentHex: '#176451',
+    swatch: 'linear-gradient(135deg, #176451 0%, #245D4E 100%)',
   },
   {
-    id: 'vtop-red',
-    name: 'VTOP LIVE Red',
-    bubbleClass: 'bg-gradient-to-r from-[#FF2E5B] to-[#FF5744] text-white',
-    accentHex: '#FF2E5B',
-    swatch: 'linear-gradient(135deg, #FF2E5B 0%, #FFB800 100%)',
+    id: 'vtop-mint',
+    name: 'Sage Mint',
+    bubbleClass: 'bg-[#245D4E] text-white',
+    accentHex: '#245D4E',
+    swatch: 'linear-gradient(135deg, #245D4E 0%, #68BD80 100%)',
   },
   {
-    id: 'ocean',
-    name: 'Ocean Blue',
-    bubbleClass: 'bg-gradient-to-r from-[#0084FF] to-[#00C6FF] text-white',
-    accentHex: '#0084FF',
-    swatch: 'linear-gradient(135deg, #0084FF 0%, #00C6FF 100%)',
-  },
-  {
-    id: 'sunset',
-    name: 'Sunset Gold',
-    bubbleClass: 'bg-gradient-to-r from-[#FF512F] to-[#F09819] text-white',
-    accentHex: '#FF6B35',
-    swatch: 'linear-gradient(135deg, #FF512F 0%, #F09819 100%)',
-  },
-  {
-    id: 'emerald',
-    name: 'Emerald Mint',
-    bubbleClass: 'bg-gradient-to-r from-[#00B09B] to-[#10B981] text-white',
-    accentHex: '#10B981',
-    swatch: 'linear-gradient(135deg, #00B09B 0%, #10B981 100%)',
-  },
-  {
-    id: 'candy',
-    name: 'Berry Pink',
-    bubbleClass: 'bg-gradient-to-r from-[#EC4899] to-[#8B5CF6] text-white',
-    accentHex: '#EC4899',
-    swatch: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+    id: 'vtop-gold',
+    name: 'Crown Gold',
+    bubbleClass: 'bg-[#C88B2B] text-white',
+    accentHex: '#C88B2B',
+    swatch: 'linear-gradient(135deg, #C88B2B 0%, #F5D77E 100%)',
   },
 ];
 
@@ -60,11 +39,11 @@ export interface ChatCustomization {
 }
 
 const DEFAULT_CUSTOMIZATION: ChatCustomization = {
-  themeId: 'messenger',
+  themeId: 'vtop-emerald',
   quickEmoji: '👍',
 };
 
-const STORAGE_KEY = 'vtop_chat_customizations_v1';
+const STORAGE_KEY = 'vtop_chat_customizations_v2';
 
 function loadCustomizations(): Record<string, ChatCustomization> {
   try {

@@ -126,7 +126,7 @@ export function PostComposer({
                 onClick={() => setBgPreset(p.id)}
                 aria-label={`Nền ${p.label}`}
                 className={`w-8 h-8 rounded-lg border-2 shrink-0 cursor-pointer ${
-                  bgPreset === p.id ? 'border-[#1877F2] scale-105' : 'vtop-border'
+                  bgPreset === p.id ? 'border-[#176451] scale-105' : 'vtop-border'
                 }`}
                 style={{ backgroundColor: p.bg || 'var(--vtop-surface-2)' }}
               />
@@ -220,7 +220,7 @@ export function PostComposer({
             onClick={() => setShowPoll((v) => !v)}
             className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg vtop-surface-2 text-[14px] font-semibold cursor-pointer"
           >
-            <BarChart2 className="w-5 h-5 text-[#F7B125]" />
+            <BarChart2 className="w-5 h-5 text-[#C88B2B]" />
             <span>Bình chọn</span>
           </button>
         </div>

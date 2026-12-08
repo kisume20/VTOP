@@ -96,10 +96,10 @@ export function AuthPage() {
     <div className="vtop-shell justify-center items-center px-5 py-10">
       <div className="w-full max-w-[460px]">
       <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-2xl bg-[#1877F2] text-white text-[34px] font-bold flex items-center justify-center mx-auto mb-3">
+        <div className="w-16 h-16 rounded-2xl bg-[#176451] text-white text-[34px] font-bold flex items-center justify-center mx-auto mb-3">
           V
         </div>
-        <h1 className="text-[28px] font-bold text-[#1877F2]">VTOP</h1>
+        <h1 className="text-[28px] font-bold text-[#176451]">VTOP</h1>
         <p className="text-[15px] vtop-muted mt-1">Kết nối bạn bè, Reels, Livestream &amp; Đấu PK</p>
       </div>
 
@@ -135,10 +135,10 @@ export function AuthPage() {
               Đăng nhập
             </Button>
             <div className="flex items-center justify-between pt-2 text-[14px]">
-              <button type="button" onClick={() => setMode('forgot')} className="text-[#1877F2] font-semibold cursor-pointer py-2">
+              <button type="button" onClick={() => setMode('forgot')} className="text-[#176451] font-semibold cursor-pointer py-2">
                 Quên mật khẩu?
               </button>
-              <button type="button" onClick={() => setMode('register')} className="text-[#1877F2] font-semibold cursor-pointer py-2">
+              <button type="button" onClick={() => setMode('register')} className="text-[#176451] font-semibold cursor-pointer py-2">
                 Tạo tài khoản mới
               </button>
             </div>
@@ -185,7 +185,7 @@ export function AuthPage() {
             <button
               type="button"
               onClick={() => setMode('login')}
-              className="w-full text-center text-[14px] text-[#1877F2] font-semibold py-2 cursor-pointer"
+              className="w-full text-center text-[14px] text-[#176451] font-semibold py-2 cursor-pointer"
             >
               Đã có tài khoản? Đăng nhập
             </button>
@@ -221,7 +221,7 @@ export function AuthPage() {
             <button
               type="button"
               onClick={() => setMode('login')}
-              className="w-full text-center text-[14px] text-[#1877F2] font-semibold py-2 cursor-pointer"
+              className="w-full text-center text-[14px] text-[#176451] font-semibold py-2 cursor-pointer"
             >
               Quay lại đăng nhập
             </button>

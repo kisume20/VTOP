@@ -94,7 +94,7 @@ export function CommentSection({
                       </button>
                     )}
                     {user?.id === c.author.id && (
-                      <button type="button" onClick={() => handleDelete(c.id)} className="text-[#E41E3F] cursor-pointer">
+                      <button type="button" onClick={() => handleDelete(c.id)} className="text-[#F0445D] cursor-pointer">
                         <Trash2 className="w-3.5 h-3.5 inline" />
                       </button>
                     )}
@@ -129,7 +129,7 @@ export function CommentSection({
           {replyTo && (
             <div className="flex items-center justify-between text-[13px] vtop-muted mb-1.5 px-1">
               <span>Đang trả lời {replyTo.name}</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-[#1877F2] font-semibold cursor-pointer">
+              <button type="button" onClick={() => setReplyTo(null)} className="text-[#176451] font-semibold cursor-pointer">
                 Hủy
               </button>
             </div>
@@ -139,13 +139,13 @@ export function CommentSection({
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Viết bình luận..."
-              className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-[15px] outline-none focus:ring-2 focus:ring-[#1877F2]"
+              className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-[15px] outline-none focus:ring-2 focus:ring-[#176451]"
             />
             <button
               type="submit"
               disabled={submitting || !text.trim()}
               aria-label="Gửi bình luận"
-              className="touch-target rounded-full bg-[#1877F2] text-white disabled:opacity-40 cursor-pointer"
+              className="touch-target rounded-full bg-[#176451] text-white disabled:opacity-40 cursor-pointer"
             >
               <Send className="w-5 h-5" />
             </button>

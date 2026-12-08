@@ -106,15 +106,15 @@ export function WalletPage() {
           }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px] uppercase tracking-[0.14em] font-extrabold text-[#FFB800]">
+            <span className="text-[12px] uppercase tracking-[0.14em] font-extrabold text-[#C88B2B]">
               VTOP COIN · VIP VAULT
             </span>
-            <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-0.5 rounded-full bg-[#00D68F]/15 text-[#00D68F] font-semibold">
+            <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-0.5 rounded-full bg-[#68BD80]/15 text-[#68BD80] font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" /> Sổ cái bất biến ({provider})
             </span>
           </div>
           <div className="flex items-center gap-3 text-[40px] font-extrabold tracking-tight font-mono-num">
-            <Coins className="w-9 h-9 text-[#FFB800]" />
+            <Coins className="w-9 h-9 text-[#C88B2B]" />
             <span ref={balanceRef} data-testid="wallet-balance">{formatCoins(balance)}</span>
           </div>
           <div className="text-[13px] vtop-muted">
@@ -140,18 +140,18 @@ export function WalletPage() {
                   >
                     <div>
                       {pkg.badge && (
-                        <span className="inline-block px-2 py-0.5 mb-1 rounded bg-[#1877F2]/15 text-[#1877F2] text-[11px] font-bold">
+                        <span className="inline-block px-2 py-0.5 mb-1 rounded bg-[#176451]/15 text-[#176451] text-[11px] font-bold">
                           {pkg.badge}
                         </span>
                       )}
                       <div className="text-[18px] font-bold flex items-center gap-1">
-                        <Coins className="w-4 h-4 text-[#F7B125]" /> {formatCoins(pkg.coins)}
+                        <Coins className="w-4 h-4 text-[#C88B2B]" /> {formatCoins(pkg.coins)}
                       </div>
                       {pkg.bonusCoins > 0 && (
                         <div className="text-[12px] text-[#31A24C] font-semibold">+{formatCoins(pkg.bonusCoins)} thưởng</div>
                       )}
                     </div>
-                    <div className="text-[15px] font-bold text-[#1877F2]">{formatVnd(pkg.priceVnd)}</div>
+                    <div className="text-[15px] font-bold text-[#176451]">{formatVnd(pkg.priceVnd)}</div>
                   </button>
                 ))}
               </div>
@@ -195,7 +195,7 @@ export function WalletPage() {
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                              positive ? 'bg-[#31A24C]/15 text-[#31A24C]' : 'bg-[#E41E3F]/15 text-[#E41E3F]'
+                              positive ? 'bg-[#31A24C]/15 text-[#31A24C]' : 'bg-[#F0445D]/15 text-[#F0445D]'
                             }`}
                           >
                             {positive ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
@@ -205,7 +205,7 @@ export function WalletPage() {
                             <div className="text-[12px] vtop-muted">{formatRelativeTime(l.createdAt)} · Số dư: {formatCoins(l.balanceAfter)}</div>
                           </div>
                         </div>
-                        <div className={`text-[15px] font-bold shrink-0 ${positive ? 'text-[#31A24C]' : 'text-[#E41E3F]'}`}>
+                        <div className={`text-[15px] font-bold shrink-0 ${positive ? 'text-[#31A24C]' : 'text-[#F0445D]'}`}>
                           {positive ? '+' : ''}
                           {formatCoins(l.amountCoins)}
                         </div>

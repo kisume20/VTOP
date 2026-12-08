@@ -92,7 +92,7 @@ export function CommunityPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-[16px] font-bold flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-[#1877F2]" /> {g.name}
+                        <Users className="w-4 h-4 text-[#176451]" /> {g.name}
                       </div>
                       <div className="text-[13px] vtop-muted">{g.privacy === 'private' ? 'Nhóm riêng tư' : 'Nhóm công khai'} · {g.membersCount} thành viên</div>
                     </div>
@@ -146,7 +146,7 @@ export function CommunityPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-[16px] font-bold flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-[#E41E3F]" /> {ev.title}
+                      <Calendar className="w-4 h-4 text-[#F0445D]" /> {ev.title}
                     </div>
                     <div className="text-[13px] vtop-muted">{ev.startsAt} · {ev.goingCount} người tham gia</div>
                   </div>

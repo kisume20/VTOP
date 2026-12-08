@@ -232,10 +232,10 @@ export function ChatPage() {
         {other && (
           <div className="flex items-center gap-1">
             <IconButton label="Gọi thoại" onClick={() => startCall('audio')}>
-              <Phone className="w-5 h-5 text-[#1877F2]" />
+              <Phone className="w-5 h-5 text-[#176451]" />
             </IconButton>
             <IconButton label="Gọi video" onClick={() => startCall('video')}>
-              <Video className="w-5 h-5 text-[#1877F2]" />
+              <Video className="w-5 h-5 text-[#176451]" />
             </IconButton>
           </div>
         )}
@@ -257,7 +257,7 @@ export function ChatPage() {
                       m.isRecalled
                         ? 'vtop-surface-2 italic vtop-muted'
                         : mine
-                          ? 'bg-[#1877F2] text-white'
+                          ? 'bg-[#176451] text-white'
                           : 'vtop-surface border vtop-border'
                     }`}
                   >
@@ -284,7 +284,7 @@ export function ChatPage() {
                 </div>
                 <div className="flex items-center gap-2 mt-0.5 px-2 text-[11px] vtop-muted">
                   <span>{formatRelativeTime(m.createdAt)}</span>
-                  {m.isPinned && <Pin className="w-3 h-3 text-[#1877F2]" />}
+                  {m.isPinned && <Pin className="w-3 h-3 text-[#176451]" />}
                   {!m.isRecalled && (
                     <>
                       <button type="button" onClick={() => setReplyTo(m)} className="cursor-pointer" aria-label="Trả lời">
@@ -326,13 +326,13 @@ export function ChatPage() {
         {replyTo && (
           <div className="flex items-center justify-between px-3 py-1 rounded-lg vtop-surface-2 text-[13px]">
             <span className="truncate">Đang trả lời: {replyTo.content}</span>
-            <button type="button" onClick={() => setReplyTo(null)} className="text-[#1877F2] font-bold cursor-pointer">
+            <button type="button" onClick={() => setReplyTo(null)} className="text-[#176451] font-bold cursor-pointer">
               Hủy
             </button>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <label className="touch-target rounded-full vtop-surface-2 text-[#1877F2] cursor-pointer">
+          <label className="touch-target rounded-full vtop-surface-2 text-[#176451] cursor-pointer">
             <ImagePlus className="w-5 h-5" />
             <input type="file" accept="image/*,video/*,.pdf" className="hidden" onChange={handleUpload} />
           </label>
@@ -343,13 +343,13 @@ export function ChatPage() {
               socket?.emit('chat:typing', { conversationId: convId, isTyping: e.target.value.length > 0 });
             }}
             placeholder="Nhắn tin..."
-            className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-[16px] outline-none focus:ring-2 focus:ring-[#1877F2]"
+            className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-[16px] outline-none focus:ring-2 focus:ring-[#176451]"
           />
           <button
             type="submit"
             disabled={!text.trim()}
             aria-label="Gửi tin nhắn"
-            className="touch-target rounded-full bg-[#1877F2] text-white disabled:opacity-40 cursor-pointer"
+            className="touch-target rounded-full bg-[#176451] text-white disabled:opacity-40 cursor-pointer"
           >
             <Send className="w-5 h-5" />
           </button>
@@ -386,7 +386,7 @@ export function ChatPage() {
               aria-label="Bật/tắt micro"
               className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
             >
-              {callMic ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6 text-[#FF2E5B]" />}
+              {callMic ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6 text-[#176451]" />}
             </button>
             {outgoingCall.callType === 'video' && (
               <button
@@ -398,14 +398,14 @@ export function ChatPage() {
                 aria-label="Bật/tắt camera"
                 className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center cursor-pointer"
               >
-                {callCam ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6 text-[#FF2E5B]" />}
+                {callCam ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6 text-[#176451]" />}
               </button>
             )}
             <button
               type="button"
               onClick={endOutgoingCall}
               aria-label="Kết thúc cuộc gọi"
-              className="w-16 h-16 rounded-full bg-[#FF2E5B] flex items-center justify-center cursor-pointer"
+              className="w-16 h-16 rounded-full bg-[#176451] flex items-center justify-center cursor-pointer"
             >
               <PhoneOff className="w-7 h-7" />
             </button>
