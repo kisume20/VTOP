@@ -35,6 +35,7 @@ import { useChatDock } from '../../context/ChatDockContext';
 import { CommentSection } from './CommentSection';
 import { CrownBadge } from './CrownBadge';
 import { UserHoverCard } from './UserHoverCard';
+import { MediaLightbox } from './MediaLightbox';
 import { useConfirm } from '../../context/ConfirmContext';
 import { animateDoubleTapHeart, animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
 
@@ -340,7 +341,7 @@ export function PostCard({
               localPost.media.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
             }`}
           >
-            {localPost.media.slice(0, 4).map((m) =>
+            {localPost.media.slice(0, 4).map((m, mediaIdx) =>
               m.type === 'video' ? (
                 <video
                   key={m.id}
@@ -363,7 +364,8 @@ export function PostCard({
                     src={m.url}
                     alt="Ảnh bài viết"
                     loading="lazy"
-                    onClick={() => setLightboxUrl(m.url)}
+                    decoding="async"
+                    onClick={() => setLightboxUrl(String(mediaIdx))}
                     className="w-full max-h-[440px] object-cover transition-transform duration-300 group-hover:scale-[1.015]"
                   />
                 </div>
@@ -702,6 +704,15 @@ export function PostCard({
           )}
         </div>
       </BottomSheet>
+      {/* Facebook-Style Fullscreen Media Lightbox with ←/→ Keyboard Nav & Download */}
+      <MediaLightbox
+        items={localPost.media}
+        index={lightboxUrl !== null ? Number(lightboxUrl) : null}
+        caption={localPost.content}
+        authorName={localPost.author.displayName}
+        onChangeIndex={(next) => setLightboxUrl(String(next))}
+        onClose={() => setLightboxUrl(null)}
+      />
     </article>
   );
 }

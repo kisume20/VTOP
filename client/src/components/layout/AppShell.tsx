@@ -27,6 +27,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { Avatar, Button, IconButton } from '../ui';
 import { MessengerDropdown } from '../domain/MessengerDropdown';
+import { NotificationsDropdown } from '../domain/NotificationsDropdown';
+import { CommandPalette } from '../domain/CommandPalette';
 import { CrownBadge } from '../domain/CrownBadge';
 import { apiRequest } from '../../lib/api';
 import { formatCoins } from '../../lib/format';
@@ -117,6 +119,8 @@ export function AppShell({
   const { unreadMessages, unreadNotifications } = useSocket();
   const { theme, toggleTheme } = useTheme();
   const [msgMenuOpen, setMsgMenuOpen] = useState(false);
+  const [notifMenuOpen, setNotifMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [presenceMenuOpen, setPresenceMenuOpen] = useState(false);
   const [presenceMode, setPresenceMode] = useState<'online' | 'idle' | 'dnd' | 'invisible'>(() => {
     try {
@@ -180,15 +184,16 @@ export function AppShell({
     ),
   );
 
-  // Ctrl+K shortcut for instant Header Live Search
+  // Ctrl+K shortcut opens Discord-style Quick Switcher Command Palette
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
-        setSearchOpen(true);
+        setSearchOpen(false);
+        setPaletteOpen((v) => !v);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
+        setPaletteOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -449,14 +454,24 @@ export function AppShell({
                 {/* Facebook-Style Messenger Dropdown Popover */}
                 <MessengerDropdown open={msgMenuOpen} onClose={() => setMsgMenuOpen(false)} />
               </div>
-              <IconButton
-                label="Thông báo"
-                badge={unreadNotifications}
-                onClick={() => navigate('/notifications')}
-                active={pathname === '/notifications'}
-              >
-                <Bell className="w-5 h-5" />
-              </IconButton>
+              <div className="relative">
+                <IconButton
+                  label="Thông báo"
+                  badge={unreadNotifications}
+                  onClick={() => {
+                    if (!user) {
+                      openAuthModal('login');
+                      return;
+                    }
+                    setMsgMenuOpen(false);
+                    setNotifMenuOpen((v) => !v);
+                  }}
+                  active={notifMenuOpen || pathname === '/notifications'}
+                >
+                  <Bell className="w-5 h-5" />
+                </IconButton>
+                <NotificationsDropdown open={notifMenuOpen} onClose={() => setNotifMenuOpen(false)} />
+              </div>
             </div>
           </div>
           <div
@@ -652,6 +667,8 @@ export function AppShell({
           </div>
         </nav>
       )}
+      {/* Discord-Style Ctrl+K Command Palette Quick Switcher */}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
