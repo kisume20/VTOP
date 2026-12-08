@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  /* Soft anti-glare Light Mode (no harsh pure #FFF glare) */
-  --vtop-bg: #E6EAF0;
-  --vtop-outer-bg: #E6EAF0;
+  /* Soft anti-glare Light Mode */
+  --vtop-bg: #E4E9F2;
+  --vtop-outer-bg: #E4E9F2;
   --vtop-surface: #F7F9FC;
-  --vtop-surface-2: #EBF0F6;
-  --vtop-border: #D0D7E2;
-  --vtop-text: #111827;
+  --vtop-surface-2: #E9EEF5;
+  --vtop-border: #CFD8E5;
+  --vtop-text: #0F172A;
   --vtop-text-muted: #526074;
   --vtop-primary: #1877F2;
   --vtop-primary-hover: #1464CC;
@@ -16,20 +16,20 @@
   --vtop-warning: #E5A014;
   --vtop-pk-a: #1877F2;
   --vtop-pk-b: #E41E3F;
-  --vtop-content-max: 1120px;
+  --vtop-content-max: 1380px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  /* Refined low-glare Obsidian-Slate Dark Mode (default) */
-  --vtop-bg: #0F1419;
-  --vtop-outer-bg: #0F1419;
-  --vtop-surface: #182029;
-  --vtop-surface-2: #222D3A;
-  --vtop-border: #2C3A4A;
-  --vtop-text: #EDF2F7;
-  --vtop-text-muted: #93A5B8;
+  /* Flagship Obsidian-Slate Dark Mode */
+  --vtop-bg: #0B1016;
+  --vtop-outer-bg: #0B1016;
+  --vtop-surface: #141C25;
+  --vtop-surface-2: #1D2734;
+  --vtop-border: #263344;
+  --vtop-text: #F1F5F9;
+  --vtop-text-muted: #94A3B8;
   --vtop-primary: #2F89FF;
   --vtop-primary-hover: #4A9BFF;
   --vtop-danger: #F4435E;
@@ -57,11 +57,17 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Full-width spacious fluid shell (no cramped narrow box on desktop) */
+/* Subtle atmospheric ambient depth in dark mode (refined, never gaudy) */
+.dark body {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 15% 0%, rgba(47, 137, 255, 0.08), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 88% 4%, rgba(244, 67, 94, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
 .vtop-shell {
   width: 100%;
   min-height: 100dvh;
-  background-color: var(--vtop-bg);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -91,22 +97,40 @@ body {
   color: var(--vtop-text-muted);
 }
 
-.vtop-card {
+/* Flagship elevated card with crisp 1px inner top highlight */
+.vtop-elevated {
   background-color: var(--vtop-surface);
   border: 1px solid var(--vtop-border);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: box-shadow 200ms ease, transform 200ms ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 180ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
-@media (hover: hover) {
-  .vtop-card-hover:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
-    transform: translateY(-1px);
-  }
+.vtop-elevated:hover {
+  border-color: rgba(47, 137, 255, 0.35);
 }
 
-/* Minimum 44x44px touch targets */
+/* Mouse-following Spotlight Hover effect */
+.vtop-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+.vtop-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(47, 137, 255, 0.14),
+    transparent 70%
+  );
+}
+.vtop-spotlight:hover::after {
+  opacity: 1;
+}
+
 .touch-target {
   min-width: 44px;
   min-height: 44px;
@@ -115,7 +139,6 @@ body {
   justify-content: center;
 }
 
-/* Natural micro-interactions */
 .pressable {
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 160ms ease;
 }
@@ -140,6 +163,36 @@ body {
 .animate-float-heart {
   animation: floatUpHeart 1.6s ease-out forwards;
   will-change: transform, opacity;
+}
+
+@keyframes storyProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-story-progress {
+  animation: storyProgress 5s linear forwards;
+  transform-origin: left;
+}
+
+/* Clean custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
 }
 
 .no-scrollbar::-webkit-scrollbar {

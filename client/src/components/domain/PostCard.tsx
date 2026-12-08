@@ -29,7 +29,7 @@ import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { CommentSection } from './CommentSection';
-import { animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
+import { animateDoubleTapHeart, animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
 
 function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag: (tag: string) => void; onMention: (uname: string) => void }) {
   const parts = text.split(/(#[\p{L}\p{N}_]+|@[a-zA-Z0-9_.-]{2,32})/gu);
@@ -209,7 +209,7 @@ export function PostCard({
   const isOwner = user?.id === localPost.author.id;
 
   return (
-    <article className="vtop-surface border-y sm:border sm:rounded-2xl vtop-border sm:shadow-xs overflow-hidden" data-testid="post-card">
+    <article className="vtop-elevated sm:rounded-2xl overflow-hidden" data-testid="post-card">
       {/* Author Header */}
       <div className="flex items-start justify-between px-3.5 pt-3 pb-2">
         <button
@@ -224,10 +224,18 @@ export function PostCard({
             verified={localPost.author.verified}
           />
           <div>
-            <div className="text-[16px] font-bold leading-snug">
-              {localPost.author.displayName}
-              {localPost.feeling && <span className="font-normal vtop-muted"> đang cảm thấy {localPost.feeling}</span>}
-              {localPost.location && <span className="font-normal vtop-muted"> tại {localPost.location}</span>}
+            <div className="text-[16px] font-bold leading-snug flex items-center flex-wrap gap-1.5">
+              <span>{localPost.author.displayName}</span>
+              {localPost.author.role === 'creator' && (
+                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#2F89FF]/15 text-[#2F89FF] font-bold">Creator</span>
+              )}
+              {(localPost.author.userLevel || 1) >= 2 && (
+                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#F7B731]/15 text-[#F7B731] font-bold">
+                  Lv.{localPost.author.userLevel}
+                </span>
+              )}
+              {localPost.feeling && <span className="font-normal vtop-muted">đang cảm thấy {localPost.feeling}</span>}
+              {localPost.location && <span className="font-normal vtop-muted">tại {localPost.location}</span>}
             </div>
             <div className="flex items-center gap-1.5 text-[13px] vtop-muted">
               {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#1877F2]" />}
@@ -303,19 +311,22 @@ export function PostCard({
                   className="w-full max-h-[440px] bg-black rounded-xl"
                 />
               ) : (
-                <button
+                <div
                   key={m.id}
-                  type="button"
-                  onClick={() => setLightboxUrl(m.url)}
-                  className="block w-full overflow-hidden cursor-zoom-in group"
+                  onDoubleClick={(e) => {
+                    animateDoubleTapHeart(e.currentTarget);
+                    if (localPost.myReaction !== 'love') handleReact('love');
+                  }}
+                  className="relative block w-full overflow-hidden cursor-zoom-in group select-none"
                 >
                   <img
                     src={m.url}
                     alt="Ảnh bài viết"
                     loading="lazy"
+                    onClick={() => setLightboxUrl(m.url)}
                     className="w-full max-h-[440px] object-cover transition-transform duration-300 group-hover:scale-[1.015]"
                   />
-                </button>
+                </div>
               ),
             )}
           </div>

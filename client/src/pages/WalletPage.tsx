@@ -8,7 +8,7 @@ import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatCoins, formatRelativeTime, formatVnd } from '../lib/format';
-import { animateNumberRoll, useStaggerReveal } from '../lib/gsapMotion';
+import { animateNumberRoll, handleSpotlightMove, useStaggerReveal } from '../lib/gsapMotion';
 
 export function WalletPage() {
   const navigate = useNavigate();
@@ -95,17 +95,27 @@ export function WalletPage() {
   return (
     <AppShell>
       <div className="p-3 space-y-3">
-        {/* Balance Card */}
-        <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-2">
+        {/* Luxury VTOP Coin VIP Card */}
+        <div
+          onMouseMove={handleSpotlightMove}
+          className="vtop-elevated vtop-spotlight rounded-2xl p-5 space-y-3 relative overflow-hidden"
+          style={{
+            backgroundImage:
+              'linear-gradient(135deg, rgba(247,183,49,0.16) 0%, rgba(20,28,37,0.92) 48%, rgba(47,137,255,0.14) 100%)',
+          }}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-[14px] vtop-muted font-semibold">Số dư VTOP Coin</span>
-            <span className="inline-flex items-center gap-1 text-[12px] text-[#31A24C] font-semibold">
-              <ShieldCheck className="w-4 h-4" /> Sổ cái bất biến ({provider})
+            <span className="text-[13px] uppercase tracking-wider font-bold text-[#F7B731]">VTOP Coin VIP Wallet</span>
+            <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-0.5 rounded-full bg-[#36B357]/15 text-[#36B357] font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" /> Sổ cái bất biến ({provider})
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[32px] font-bold">
-            <Coins className="w-8 h-8 text-[#F7B125]" />
+          <div className="flex items-center gap-2.5 text-[36px] font-extrabold tracking-tight">
+            <Coins className="w-9 h-9 text-[#F7B731]" />
             <span ref={balanceRef} data-testid="wallet-balance">{formatCoins(balance)}</span>
+          </div>
+          <div className="text-[13px] vtop-muted">
+            Giới hạn chi tiêu ngày: <strong className="text-[var(--vtop-text)]">{formatCoins(spendLimit)} Coin</strong>
           </div>
         </div>
 

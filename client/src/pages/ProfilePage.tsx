@@ -134,8 +134,15 @@ export function ProfilePage() {
       ) : (
         <>
           {/* Cover & Avatar */}
-          <div className="vtop-surface border-b vtop-border pb-4">
-            <div className="relative h-44 bg-[#1877F2]/15 overflow-hidden">
+          <div className="vtop-elevated sm:mt-4 sm:rounded-2xl overflow-hidden pb-4">
+            <div
+              className="relative h-48 sm:h-56 overflow-hidden"
+              style={{
+                backgroundImage: profile.coverUrl
+                  ? undefined
+                  : 'linear-gradient(125deg, #0F172A 0%, #1E3A5F 50%, #2F89FF 100%)',
+              }}
+            >
               {profile.coverUrl && <img src={profile.coverUrl} alt="Ảnh bìa" className="w-full h-full object-cover" />}
               {isMe && (
                 <label className="absolute bottom-2.5 right-2.5 px-3 min-h-[38px] rounded-lg bg-black/65 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">

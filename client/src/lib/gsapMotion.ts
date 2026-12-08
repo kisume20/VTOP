@@ -6,9 +6,6 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-/**
- * Refined page/section entrance animation (subtle vertical glide + opacity).
- */
 export function usePageEnter(ref: RefObject<HTMLElement | null>, deps: unknown[] = []) {
   useEffect(() => {
     if (!ref.current || prefersReducedMotion()) return;
@@ -16,16 +13,13 @@ export function usePageEnter(ref: RefObject<HTMLElement | null>, deps: unknown[]
       gsap.fromTo(
         ref.current,
         { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' },
+        { opacity: 1, y: 0, duration: 0.34, ease: 'power3.out', clearProps: 'transform' },
       );
     }, ref);
     return () => ctx.revert();
   }, deps);
 }
 
-/**
- * Staggered reveal for lists of cards, shortcuts, stories, or dashboard metrics.
- */
 export function useStaggerReveal(
   containerRef: RefObject<HTMLElement | null>,
   selector: string,
@@ -38,12 +32,12 @@ export function useStaggerReveal(
       if (!targets || targets.length === 0) return;
       gsap.fromTo(
         targets,
-        { opacity: 0, y: 16, scale: 0.985 },
+        { opacity: 0, y: 14, scale: 0.985 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.42,
+          duration: 0.4,
           stagger: 0.045,
           ease: 'power3.out',
           clearProps: 'transform',
@@ -54,9 +48,6 @@ export function useStaggerReveal(
   }, deps);
 }
 
-/**
- * Tactile spring pop for reactions, likes, hearts, and active nav icons.
- */
 export function animatePop(el: Element | null, scale = 1.24) {
   if (!el || prefersReducedMotion()) return;
   gsap.fromTo(
@@ -66,9 +57,6 @@ export function animatePop(el: Element | null, scale = 1.24) {
   );
 }
 
-/**
- * Refined radial micro-burst particles when liking / reacting to a post.
- */
 export function animateReactionBurst(anchor: HTMLElement | null, emoji = '❤️') {
   if (!anchor || prefersReducedMotion()) return;
   const rect = anchor.getBoundingClientRect();
@@ -105,8 +93,31 @@ export function animateReactionBurst(anchor: HTMLElement | null, emoji = '❤️
 }
 
 /**
- * Smooth number counter roll (e.g., VTOP Coin balance updates).
+ * Instagram/TikTok-style big heart spring burst on double-click of an image.
  */
+export function animateDoubleTapHeart(container: HTMLElement | null) {
+  if (!container || prefersReducedMotion()) return;
+  const heart = document.createElement('div');
+  heart.textContent = '❤️';
+  heart.style.cssText = `
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: 76px;
+    pointer-events: none;
+    z-index: 30;
+    transform: translate(-50%, -50%) scale(0);
+    filter: drop-shadow(0 8px 24px rgba(244, 67, 94, 0.6));
+    will-change: transform, opacity;
+  `;
+  container.appendChild(heart);
+
+  const tl = gsap.timeline({ onComplete: () => heart.remove() });
+  tl.to(heart, { scale: 1.25, opacity: 1, duration: 0.28, ease: 'back.out(2.2)' })
+    .to(heart, { scale: 1.0, duration: 0.12, ease: 'power2.out' })
+    .to(heart, { scale: 1.5, opacity: 0, y: -24, duration: 0.36, ease: 'power2.in', delay: 0.12 });
+}
+
 export function animateNumberRoll(
   el: HTMLElement | null,
   from: number,
@@ -129,9 +140,6 @@ export function animateNumberRoll(
   });
 }
 
-/**
- * Staggered pop-in for reaction emoji picker.
- */
 export function animateReactionPopover(container: HTMLElement | null) {
   if (!container || prefersReducedMotion()) return;
   const items = container.querySelectorAll('button');
@@ -155,6 +163,21 @@ export function animateReactionPopover(container: HTMLElement | null) {
       },
     );
   }
+}
+
+export function animateDropdownIn(el: HTMLElement | null) {
+  if (!el || prefersReducedMotion()) return;
+  gsap.fromTo(
+    el,
+    { opacity: 0, y: -8, scale: 0.98 },
+    { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: 'power3.out', clearProps: 'transform' },
+  );
+}
+
+export function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
 }
 
 export { gsap };

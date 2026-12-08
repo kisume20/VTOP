@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Coins, Compass, ImagePlus, Radio, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { BarChart2, Coins, Compass, ImagePlus, Radio, RefreshCw, Sparkles, Trophy } from 'lucide-react';
 import type { PostItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, Button, EmptyState, ErrorState, Skeleton, Tabs } from '../components/ui';
@@ -67,45 +67,65 @@ export function HomePage() {
 
   return (
     <AppShell>
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5 lg:items-start">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start">
         {/* Main Feed Column */}
         <div className="min-w-0">
           {/* LIVE & PK Spotlight */}
           <LiveSpotlight />
 
-          {/* Composer Bar */}
-          <div className="vtop-surface sm:mt-3 sm:rounded-2xl border-y sm:border vtop-border px-4 py-3.5 flex items-center gap-3">
-        {user ? (
-          <>
-            <button type="button" onClick={() => navigate('/profile')} className="cursor-pointer">
-              <Avatar src={user.avatarUrl} name={user.displayName} isOnline />
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposerOpen(true)}
-              data-testid="open-post-composer"
-              className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-left text-[16px] vtop-muted cursor-pointer"
-            >
-              Bạn đang nghĩ gì?
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposerOpen(true)}
-              aria-label="Đăng ảnh hoặc video"
-              className="touch-target rounded-full text-[#31A24C] cursor-pointer"
-            >
-              <ImagePlus className="w-6 h-6" />
-            </button>
-          </>
-        ) : (
-          <div className="w-full flex items-center justify-between gap-2">
-            <span className="text-[15px] font-medium">Đăng nhập để đăng bài, nhắn tin và gửi quà LIVE</span>
-            <Button size="sm" onClick={() => navigate('/auth')}>
-              Đăng nhập
-            </Button>
+          {/* Facebook-Pro Quick Composer Card */}
+          <div className="vtop-elevated sm:mt-4 sm:rounded-2xl px-4 py-3.5 space-y-3">
+            {user ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => navigate('/profile')} className="cursor-pointer">
+                    <Avatar src={user.avatarUrl} name={user.displayName} isOnline />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerOpen(true)}
+                    data-testid="open-post-composer"
+                    className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 hover:opacity-90 text-left text-[15px] vtop-muted cursor-pointer transition-opacity"
+                  >
+                    {user.displayName} ơi, bạn đang nghĩ gì thế?
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 pt-2 border-t vtop-border">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/live')}
+                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
+                  >
+                    <Radio className="w-5 h-5 text-[#F4435E]" />
+                    <span>Phát LIVE</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerOpen(true)}
+                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
+                  >
+                    <ImagePlus className="w-5 h-5 text-[#36B357]" />
+                    <span>Ảnh / Video</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerOpen(true)}
+                    className="flex items-center justify-center gap-2 min-h-[40px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[14px] font-semibold cursor-pointer pressable"
+                  >
+                    <BarChart2 className="w-5 h-5 text-[#F7B731]" />
+                    <span>Bình chọn</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="w-full flex items-center justify-between gap-3">
+                <span className="text-[15px] font-medium">Đăng nhập để đăng bài, nhắn tin và gửi quà LIVE</span>
+                <Button size="sm" onClick={() => navigate('/auth')}>
+                  Đăng nhập
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
       {/* Quick Ecosystem Shortcuts (visible on mobile/tablet; desktop uses Discovery Sidebar) */}
       <div

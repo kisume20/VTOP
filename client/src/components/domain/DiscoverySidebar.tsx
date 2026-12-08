@@ -1,87 +1,157 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Coins, Compass, Hash, Sparkles, Trophy } from 'lucide-react';
-import { Avatar } from '../ui';
+import { Hash, MessageCircle, Trophy, UserPlus, Users } from 'lucide-react';
+import type { UserProfile } from '@vtop/shared';
+import { Avatar, Button } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { formatCoins } from '../../lib/format';
+import { useToast } from '../../context/ToastContext';
 import { useStaggerReveal } from '../../lib/gsapMotion';
 
 export function DiscoverySidebar() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [rankings, setRankings] = useState<any>(null);
+  const [suggestions, setSuggestions] = useState<UserProfile[]>([]);
+  const [friends, setFriends] = useState<UserProfile[]>([]);
+  const [requestedIds, setRequestedIds] = useState<Set<string>>(new Set());
   const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     apiRequest('/rankings?period=week')
       .then(setRankings)
       .catch(() => {});
-  }, []);
+    if (user) {
+      apiRequest<{ users: UserProfile[] }>('/users/friends/suggestions')
+        .then((r) => setSuggestions(r.users.slice(0, 3)))
+        .catch(() => {});
+      apiRequest<{ friends: UserProfile[] }>('/users/friends/list')
+        .then((r) => setFriends(r.friends.slice(0, 5)))
+        .catch(() => {});
+    }
+  }, [user?.id]);
 
-  useStaggerReveal(asideRef, '.vtop-side-card', [Boolean(rankings)]);
+  useStaggerReveal(asideRef, '.vtop-side-card', [Boolean(rankings), suggestions.length]);
+
+  const quickAddFriend = async (targetId: string) => {
+    try {
+      await apiRequest(`/users/${targetId}/friend-request`, { method: 'POST' });
+      setRequestedIds((prev) => new Set(prev).add(targetId));
+      showToast('Đã gửi lời mời kết bạn!', 'success');
+    } catch (err: any) {
+      showToast(err.message || 'Không thể gửi lời mời', 'error');
+    }
+  };
+
+  const quickMessage = async (targetId: string) => {
+    try {
+      const res = await apiRequest<{ conversationId: string }>('/messenger/conversations', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'direct', participantIds: [targetId] }),
+      });
+      navigate(`/messages/${res.conversationId}`);
+    } catch {
+      navigate('/messages');
+    }
+  };
 
   return (
     <aside ref={asideRef} className="hidden lg:flex flex-col gap-4 sticky top-[76px] mt-4">
-      {/* Quick Wallet & Creator Hub */}
-      <div className="vtop-side-card vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] font-bold">Hệ sinh thái VTOP</span>
-          {user && (
+      {/* Active Contacts (1-click Messenger) */}
+      {user && friends.length > 0 && (
+        <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[14px] font-bold flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#36B357]" /> Liên hệ nhanh
+            </h3>
             <button
               type="button"
-              onClick={() => navigate('/wallet')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7B731]/15 text-[#F7B731] text-[13px] font-bold cursor-pointer"
+              onClick={() => navigate('/messages')}
+              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
             >
-              <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
+              Messenger
             </button>
-          )}
+          </div>
+          <div className="space-y-2">
+            {friends.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => quickMessage(f.id)}
+                className="w-full flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Avatar src={f.avatarUrl} name={f.displayName} size="sm" isOnline={f.isOnline} />
+                  <span className="text-[14px] font-semibold truncate">{f.displayName}</span>
+                </div>
+                <MessageCircle className="w-4 h-4 vtop-muted shrink-0" />
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/wallet')}
-            className="flex items-center gap-2 p-2.5 rounded-xl vtop-surface-2 hover:bg-[#F7B731]/12 text-[13px] font-semibold cursor-pointer pressable"
-          >
-            <Coins className="w-4 h-4 text-[#F7B731]" /> Ví Coin
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/creator')}
-            className="flex items-center gap-2 p-2.5 rounded-xl vtop-surface-2 hover:bg-[#2F89FF]/12 text-[13px] font-semibold cursor-pointer pressable"
-          >
-            <Sparkles className="w-4 h-4 text-[#2F89FF]" /> Sáng tạo
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/rankings')}
-            className="flex items-center gap-2 p-2.5 rounded-xl vtop-surface-2 hover:bg-[#2F89FF]/12 text-[13px] font-semibold cursor-pointer pressable"
-          >
-            <Trophy className="w-4 h-4 text-[#2F89FF]" /> Xếp hạng
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/community')}
-            className="flex items-center gap-2 p-2.5 rounded-xl vtop-surface-2 hover:bg-[#36B357]/12 text-[13px] font-semibold cursor-pointer pressable"
-          >
-            <Compass className="w-4 h-4 text-[#36B357]" /> Cộng đồng
-          </button>
+      )}
+
+      {/* 1-Click Friend Suggestions */}
+      {user && suggestions.length > 0 && (
+        <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[14px] font-bold flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[#2F89FF]" /> Gợi ý kết bạn
+            </h3>
+            <button
+              type="button"
+              onClick={() => navigate('/friends')}
+              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
+            >
+              Xem thêm
+            </button>
+          </div>
+          <div className="space-y-3">
+            {suggestions.map((u) => {
+              const sent = requestedIds.has(u.id);
+              return (
+                <div key={u.id} className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/profile/${u.username}`)}
+                    className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+                  >
+                    <Avatar src={u.avatarUrl} name={u.displayName} size="sm" verified={u.verified} />
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-bold truncate">{u.displayName}</div>
+                      <div className="text-[12px] vtop-muted truncate">@{u.username}</div>
+                    </div>
+                  </button>
+                  <Button
+                    size="sm"
+                    variant={sent ? 'secondary' : 'primary'}
+                    disabled={sent}
+                    onClick={() => quickAddFriend(u.id)}
+                    className="shrink-0 !min-h-[34px] !px-2.5 !text-[12px]"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" /> {sent ? 'Đã gửi' : 'Kết bạn'}
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Top Creators */}
       {rankings?.topCreators?.length > 0 && (
-        <div className="vtop-side-card vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
+        <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[15px] font-bold flex items-center gap-1.5">
+            <h3 className="text-[14px] font-bold flex items-center gap-1.5">
               <Trophy className="w-4 h-4 text-[#F7B731]" /> Nhà sáng tạo nổi bật
             </h3>
             <button
               type="button"
               onClick={() => navigate('/rankings')}
-              className="text-[13px] text-[#2F89FF] font-semibold cursor-pointer"
+              className="text-[12px] text-[#2F89FF] font-semibold cursor-pointer"
             >
-              Xem tất cả
+              BXH
             </button>
           </div>
           <div className="space-y-2.5">
@@ -93,7 +163,13 @@ export function DiscoverySidebar() {
                 className="w-full flex items-center justify-between gap-2.5 text-left hover:opacity-90 cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-5 text-[13px] font-bold vtop-muted">#{idx + 1}</span>
+                  <span
+                    className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                      idx === 0 ? 'bg-[#F7B731] text-black' : 'vtop-surface-2 vtop-muted'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
                   <Avatar src={item.user.avatarUrl} name={item.user.displayName} size="sm" verified={item.user.verified} />
                   <div className="min-w-0">
                     <div className="text-[14px] font-bold truncate">{item.user.displayName}</div>
@@ -109,8 +185,8 @@ export function DiscoverySidebar() {
 
       {/* Trending Hashtags */}
       {rankings?.trendingHashtags?.length > 0 && (
-        <div className="vtop-side-card vtop-surface rounded-2xl border vtop-border p-4 space-y-2.5">
-          <h3 className="text-[15px] font-bold flex items-center gap-1.5">
+        <div className="vtop-side-card vtop-elevated rounded-2xl p-4 space-y-2.5">
+          <h3 className="text-[14px] font-bold flex items-center gap-1.5">
             <Hash className="w-4 h-4 text-[#2F89FF]" /> Xu hướng trên VTOP
           </h3>
           <div className="flex flex-wrap gap-2">

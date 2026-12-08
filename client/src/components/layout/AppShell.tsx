@@ -4,19 +4,28 @@ import {
   ArrowUp,
   Bell,
   Clapperboard,
+  Coins,
+  Compass,
   Home,
   MessageCircle,
   Moon,
   Radio,
   Search,
+  Settings,
+  Shield,
+  Sparkles,
   Sun,
+  Trophy,
   User,
   Users,
 } from 'lucide-react';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
-import { IconButton } from '../ui';
-import { animatePop, gsap, prefersReducedMotion, usePageEnter } from '../../lib/gsapMotion';
+import { useAuth } from '../../context/AuthContext';
+import { Avatar, Button, IconButton } from '../ui';
+import { apiRequest } from '../../lib/api';
+import { formatCoins } from '../../lib/format';
+import { animateDropdownIn, animatePop, gsap, prefersReducedMotion, usePageEnter } from '../../lib/gsapMotion';
 
 const NAV_TABS = [
   { id: 'home', path: '/', label: 'Trang chủ', icon: Home },
@@ -30,22 +39,30 @@ export function AppShell({
   children,
   hideHeader = false,
   hideBottomNav = false,
+  hideLeftRail = false,
 }: {
   children: React.ReactNode;
   hideHeader?: boolean;
   hideBottomNav?: boolean;
+  hideLeftRail?: boolean;
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { user } = useAuth();
   const { unreadMessages, unreadNotifications } = useSocket();
   const { theme, toggleTheme } = useTheme();
+
   const mainRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const navBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const backTopRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [quickQuery, setQuickQuery] = useState('');
+  const [liveResults, setLiveResults] = useState<any>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
 
   usePageEnter(mainRef, [pathname]);
@@ -57,7 +74,44 @@ export function AppShell({
     ),
   );
 
-  // 1. GSAP Sliding Active Indicator on Bottom Navigation / Floating Dock
+  // Ctrl+K shortcut for instant Header Live Search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Debounced live search dropdown
+  useEffect(() => {
+    const q = quickQuery.trim();
+    if (!q) {
+      setLiveResults(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      apiRequest(`/search?q=${encodeURIComponent(q)}`, { skipDedup: true })
+        .then((res) => {
+          setLiveResults(res);
+          setSearchOpen(true);
+        })
+        .catch(() => {});
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [quickQuery]);
+
+  useEffect(() => {
+    if (searchOpen && liveResults) animateDropdownIn(dropdownRef.current);
+  }, [searchOpen, Boolean(liveResults)]);
+
+  // GSAP Sliding Active Indicator on Mobile/Tablet Floating Dock
   useEffect(() => {
     const btn = navBtnRefs.current[activeIndex];
     const ind = indicatorRef.current;
@@ -72,7 +126,7 @@ export function AppShell({
     }
   }, [activeIndex, pathname]);
 
-  // 2. Scroll Progress Bar + Back-to-Top trigger
+  // Scroll Progress Bar + Back-to-Top trigger
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -106,6 +160,25 @@ export function AppShell({
     });
   }, [showBackTop]);
 
+  const railLinks = [
+    { path: '/', label: 'Trang chủ', icon: Home },
+    { path: '/friends', label: 'Bạn bè', icon: Users },
+    { path: '/reels', label: 'Reels', icon: Clapperboard },
+    { path: '/live', label: 'LIVE & PK', icon: Radio, accent: 'text-[#F4435E]' },
+    { path: '/messages', label: 'Tin nhắn', icon: MessageCircle, badge: unreadMessages },
+    { path: '/notifications', label: 'Thông báo', icon: Bell, badge: unreadNotifications },
+    { path: '/community', label: 'Cộng đồng', icon: Compass },
+    { path: '/rankings', label: 'Bảng xếp hạng', icon: Trophy },
+    { path: '/wallet', label: 'Ví VTOP Coin', icon: Coins, accent: 'text-[#F7B731]' },
+    { path: '/creator', label: 'Nhà sáng tạo', icon: Sparkles },
+    { path: '/settings', label: 'Cài đặt', icon: Settings },
+    ...(['moderator', 'admin', 'super_admin'].includes(user?.role || '')
+      ? [{ path: '/admin', label: 'VTOP Admin', icon: Shield, accent: 'text-[#2F89FF]' }]
+      : []),
+  ];
+
+  const showRail = !hideHeader && !hideBottomNav && !hideLeftRail;
+
   return (
     <div className="vtop-shell" data-testid="vtop-mobile-shell">
       {!hideHeader && (
@@ -129,24 +202,71 @@ export function AppShell({
               <span className="text-[22px] font-bold tracking-tight text-[#2F89FF]">VTOP</span>
             </button>
 
-            {/* Quick Search Bar on Tablet/Desktop */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (quickQuery.trim()) navigate(`/search?q=${encodeURIComponent(quickQuery.trim())}`);
-                else navigate('/search');
-              }}
-              className="hidden md:flex items-center flex-1 max-w-[420px] relative"
-            >
-              <Search className="w-4 h-4 vtop-muted absolute left-3.5 pointer-events-none" />
-              <input
-                type="search"
-                value={quickQuery}
-                onChange={(e) => setQuickQuery(e.target.value)}
-                placeholder="Tìm kiếm người dùng, bài viết, LIVE..."
-                className="w-full h-[40px] pl-10 pr-4 rounded-full vtop-surface-2 border border-transparent focus:border-[#2F89FF]/60 outline-none text-[14px] transition-colors"
-              />
-            </form>
+            {/* Live Search Command Palette Input on Tablet/Desktop */}
+            <div className="hidden md:block flex-1 max-w-[460px] relative">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                  if (quickQuery.trim()) navigate(`/search?q=${encodeURIComponent(quickQuery.trim())}`);
+                  else navigate('/search');
+                }}
+                className="flex items-center relative"
+              >
+                <Search className="w-4 h-4 vtop-muted absolute left-3.5 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={quickQuery}
+                  onFocus={() => {
+                    if (liveResults) setSearchOpen(true);
+                  }}
+                  onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  placeholder="Tìm kiếm người dùng, bài viết, LIVE..."
+                  className="w-full h-[40px] pl-10 pr-16 rounded-full vtop-surface-2 border border-transparent focus:border-[#2F89FF]/60 outline-none text-[14px] transition-colors"
+                />
+                <span className="absolute right-3 text-[11px] font-semibold vtop-muted px-1.5 py-0.5 rounded border vtop-border pointer-events-none">
+                  Ctrl K
+                </span>
+              </form>
+
+              {searchOpen && liveResults && (
+                <div
+                  ref={dropdownRef}
+                  className="absolute left-0 right-0 top-[46px] z-50 vtop-elevated rounded-2xl p-2.5 shadow-2xl space-y-2 max-h-[380px] overflow-y-auto"
+                >
+                  {liveResults.users?.slice(0, 3).map((u: any) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onMouseDown={() => navigate(`/profile/${u.username}`)}
+                      className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                    >
+                      <Avatar src={u.avatarUrl} name={u.displayName} size="sm" verified={u.verified} />
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-bold truncate">{u.displayName}</div>
+                        <div className="text-[12px] vtop-muted truncate">@{u.username}</div>
+                      </div>
+                    </button>
+                  ))}
+                  {liveResults.posts?.slice(0, 2).map((p: any) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onMouseDown={() => navigate(`/post/${p.id}`)}
+                      className="w-full p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                    >
+                      <div className="text-[12px] font-bold text-[#2F89FF]">{p.author.displayName}</div>
+                      <div className="text-[13px] line-clamp-1">{p.content}</div>
+                    </button>
+                  ))}
+                  {liveResults.users?.length === 0 && liveResults.posts?.length === 0 && (
+                    <div className="text-[13px] vtop-muted text-center py-3">Không có kết quả khớp với "{quickQuery}"</div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <IconButton
@@ -181,7 +301,6 @@ export function AppShell({
               </IconButton>
             </div>
           </div>
-          {/* Ultra-thin 2px reading scroll progress bar */}
           <div
             ref={progressRef}
             className="h-[2px] w-full bg-gradient-to-r from-[#2F89FF] to-[#F4435E] origin-left"
@@ -190,11 +309,86 @@ export function AppShell({
         </header>
       )}
 
-      <main ref={mainRef} className={`flex-1 flex flex-col w-full ${hideBottomNav ? '' : 'pb-[88px]'}`}>
-        <div className="vtop-container flex-1 flex flex-col w-full sm:px-6">{children}</div>
-      </main>
+      {/* Main Layout: 3-Col Flagship on XL Desktop (Left Rail + Content), Clean Mobile/Tablet below XL */}
+      <div className={`vtop-container flex-1 flex w-full sm:px-6 ${showRail ? 'xl:gap-6 xl:items-start' : ''}`}>
+        {showRail && (
+          <aside className="hidden xl:flex flex-col gap-3 w-[244px] shrink-0 sticky top-[76px] mt-4 pb-6">
+            {/* Mini Profile Card */}
+            {user ? (
+              <button
+                type="button"
+                onClick={() => navigate('/profile')}
+                className="vtop-elevated rounded-2xl p-3.5 flex items-center gap-3 text-left cursor-pointer pressable"
+              >
+                <Avatar src={user.avatarUrl} name={user.displayName} isOnline verified={user.verified} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[15px] font-bold truncate">{user.displayName}</div>
+                  <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5">
+                    <span className="px-1.5 py-0.5 rounded bg-[#2F89FF]/15 text-[#2F89FF] font-bold">
+                      Lv.{user.userLevel || 1}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-[#F7B731] font-bold">
+                      <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ) : (
+              <div className="vtop-elevated rounded-2xl p-4 space-y-2.5">
+                <div className="text-[15px] font-bold">Tham gia VTOP</div>
+                <p className="text-[13px] vtop-muted">Kết nối bạn bè, phát LIVE, đấu PK và nhận quà tặng.</p>
+                <Button fullWidth size="sm" onClick={() => navigate('/auth')}>
+                  Đăng nhập / Đăng ký
+                </Button>
+              </div>
+            )}
 
-      {/* Smooth Back-to-Top Floating Action Button */}
+            {/* Navigation Rail Links */}
+            <nav aria-label="Menu điều hướng desktop" className="vtop-elevated rounded-2xl p-2 space-y-0.5">
+              {railLinks.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.path === '/' ? pathname === '/' : pathname === item.path || pathname.startsWith(`${item.path}/`);
+                return (
+                  <button
+                    key={item.path}
+                    type="button"
+                    onClick={() => navigate(item.path)}
+                    className={`w-full flex items-center justify-between gap-2.5 px-3 min-h-[42px] rounded-xl text-[14px] font-semibold cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#2F89FF]/15 text-[#2F89FF]'
+                        : 'hover:bg-black/5 dark:hover:bg-white/5 text-[var(--vtop-text)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-[#2F89FF]' : item.accent || 'vtop-muted'}`} />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {typeof item.badge === 'number' && item.badge > 0 && (
+                      <span className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#F4435E] text-white text-[11px] font-bold flex items-center justify-center">
+                        {item.badge > 99 ? '99+' : item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <Button fullWidth variant="danger" onClick={() => navigate('/live')}>
+              <Radio className="w-4 h-4" /> Phát LIVE ngay
+            </Button>
+          </aside>
+        )}
+
+        <main
+          ref={mainRef}
+          className={`flex-1 min-w-0 flex flex-col w-full ${hideBottomNav ? '' : 'pb-[88px] xl:pb-10'}`}
+        >
+          {children}
+        </main>
+      </div>
+
+      {/* Smooth Back-to-Top Floating Button */}
       {!hideBottomNav && (
         <button
           ref={backTopRef}
@@ -202,21 +396,20 @@ export function AppShell({
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Lên đầu trang"
           style={{ opacity: 0, pointerEvents: 'none' }}
-          className="fixed right-4 md:right-7 bottom-[84px] md:bottom-6 z-40 w-11 h-11 rounded-full vtop-surface border vtop-border shadow-lg flex items-center justify-center text-[#2F89FF] hover:scale-105 transition-transform cursor-pointer"
+          className="fixed right-4 md:right-7 bottom-[84px] md:bottom-6 z-40 w-11 h-11 rounded-full vtop-elevated shadow-lg flex items-center justify-center text-[#2F89FF] hover:scale-105 transition-transform cursor-pointer"
         >
           <ArrowUp className="w-5 h-5" />
         </button>
       )}
 
-      {/* Edge-to-edge on mobile, sleek Floating Dock on tablet/desktop */}
+      {/* Mobile Bottom Nav / Tablet Floating Dock (hidden on XL where Left Rail is active) */}
       {!hideBottomNav && (
         <nav
           aria-label="Điều hướng chính"
-          className="fixed bottom-0 md:bottom-4 left-0 md:left-1/2 md:-translate-x-1/2 right-0 md:right-auto md:w-[500px] z-40 vtop-surface/92 backdrop-blur-md border-t md:border vtop-border md:rounded-2xl md:shadow-2xl"
+          className="xl:hidden fixed bottom-0 md:bottom-4 left-0 md:left-1/2 md:-translate-x-1/2 right-0 md:right-auto md:w-[500px] z-40 vtop-surface/92 backdrop-blur-md border-t md:border vtop-border md:rounded-2xl md:shadow-2xl"
           style={{ paddingBottom: 'var(--safe-bottom)' }}
         >
           <div className="relative flex items-center justify-around h-[62px] px-2">
-            {/* GSAP Sliding Indicator */}
             <span
               ref={indicatorRef}
               className="absolute top-0 left-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#2F89FF] to-[#5EA8FF] pointer-events-none"
