@@ -56,6 +56,25 @@ export function getPkStateSnapshot(pkId: string): PkBattleState | null {
     return rows.map((r) => ({ user: mapUserSummary(r), score: Number(r.total_score) }));
   };
 
+  const getWinStreak = (hostId: string): number => {
+    const recent = db
+      .prepare(
+        `SELECT host_a_id, host_b_id, winner_team
+         FROM pk_battles
+         WHERE state = 'COMPLETED' AND (host_a_id = ? OR host_b_id = ?)
+         ORDER BY updated_at DESC
+         LIMIT 20`,
+      )
+      .all(hostId, hostId) as Array<{ host_a_id: string; host_b_id: string; winner_team: string | null }>;
+    let streak = 0;
+    for (const b of recent) {
+      const won = (b.host_a_id === hostId && b.winner_team === 'A') || (b.host_b_id === hostId && b.winner_team === 'B');
+      if (won) streak += 1;
+      else break;
+    }
+    return streak;
+  };
+
   return {
     id: row.id,
     mode: row.mode,
@@ -68,12 +87,14 @@ export function getPkStateSnapshot(pkId: string): PkBattleState | null {
       roomId: row.room_a_id,
       host: mapUserSummary(hostA),
       score: row.score_a,
+      winStreak: getWinStreak(row.host_a_id),
       topSupporters: getTopSupporters('A'),
     },
     teamB: {
       roomId: row.room_b_id,
       host: mapUserSummary(hostB),
       score: row.score_b,
+      winStreak: getWinStreak(row.host_b_id),
       topSupporters: getTopSupporters('B'),
     },
     winnerTeam: row.winner_team,

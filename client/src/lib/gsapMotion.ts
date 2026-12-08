@@ -226,4 +226,51 @@ export function handleMagneticLeave(e: React.MouseEvent<HTMLElement>) {
   gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
 }
 
+/**
+ * Punchy scale pop for live Gift Combo counters (x2, x5, x10...).
+ */
+export function animateComboPulse(el: HTMLElement | null) {
+  if (!el || prefersReducedMotion()) return;
+  gsap.fromTo(
+    el,
+    { scale: 1.45, rotate: -4 },
+    { scale: 1, rotate: 0, duration: 0.3, ease: 'back.out(2.2)', clearProps: 'transform' },
+  );
+}
+
+/**
+ * Festive GSAP particle fireworks burst for PK Victory Overlay.
+ */
+export function animatePkVictoryFireworks(container: HTMLElement | null) {
+  if (!container || prefersReducedMotion()) return;
+  const symbols = ['✨', '🏆', '🎉', '⭐', '🔥'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.textContent = symbols[i % symbols.length];
+    p.style.cssText = `
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      font-size: ${18 + (i % 3) * 6}px;
+      pointer-events: none;
+      z-index: 40;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    `;
+    container.appendChild(p);
+    const angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.25 - 0.125);
+    const dist = 70 + Math.random() * 120;
+    gsap.to(p, {
+      x: Math.cos(angle) * dist,
+      y: Math.sin(angle) * dist - 20,
+      scale: 0.5,
+      opacity: 0,
+      rotation: Math.random() * 180 - 90,
+      duration: 1.1 + Math.random() * 0.4,
+      ease: 'power2.out',
+      onComplete: () => p.remove(),
+    });
+  }
+}
+
 export { gsap };

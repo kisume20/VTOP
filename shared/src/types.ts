@@ -207,12 +207,14 @@ export interface PkBattleState {
     roomId: string;
     host: UserSummary;
     score: number;
+    winStreak?: number;
     topSupporters: Array<{ user: UserSummary; score: number }>;
   };
   teamB: {
     roomId: string;
     host: UserSummary;
     score: number;
+    winStreak?: number;
     topSupporters: Array<{ user: UserSummary; score: number }>;
   };
   winnerTeam: 'A' | 'B' | 'DRAW' | null;

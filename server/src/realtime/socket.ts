@@ -134,6 +134,24 @@ export function initSocketServer(httpServer: HttpServer): Server {
         'UPDATE live_rooms SET viewer_count = ?, peak_viewer_count = MAX(peak_viewer_count, ?) WHERE id = ?',
       ).run(count, count, roomId);
       emitToLiveRoom(roomId, 'live:viewer_count', { roomId, viewerCount: count });
+
+      // Broadcast VIP / Viewer Entrance Banner
+      const viewer = db
+        .prepare('SELECT id, username, display_name, avatar_url, verified, user_level FROM users WHERE id = ?')
+        .get(userId) as any;
+      if (viewer) {
+        emitToLiveRoom(roomId, 'live:user_joined', {
+          roomId,
+          user: {
+            id: viewer.id,
+            username: viewer.username,
+            displayName: viewer.display_name,
+            avatarUrl: viewer.avatar_url || null,
+            verified: Boolean(viewer.verified),
+            userLevel: Number(viewer.user_level || 1),
+          },
+        });
+      }
     });
 
     socket.on('live:leave', (roomId: string) => {
@@ -151,8 +169,20 @@ export function initSocketServer(httpServer: HttpServer): Server {
     socket.on('live:heart', (payload: { roomId: string; count?: number }) => {
       if (!payload?.roomId) return;
       const inc = Math.min(Math.max(Number(payload.count || 1), 1), 10);
+      const before = db.prepare('SELECT total_hearts FROM live_rooms WHERE id = ?').get(payload.roomId) as
+        | { total_hearts: number }
+        | undefined;
       db.prepare('UPDATE live_rooms SET total_hearts = total_hearts + ? WHERE id = ?').run(inc, payload.roomId);
-      emitToLiveRoom(payload.roomId, 'live:heart', { roomId: payload.roomId, userId, count: inc });
+      const totalHearts = Number(before?.total_hearts || 0) + inc;
+      const milestones = [50, 100, 250, 500, 1000, 5000];
+      const hitMilestone = milestones.find((m) => Number(before?.total_hearts || 0) < m && totalHearts >= m) || null;
+      emitToLiveRoom(payload.roomId, 'live:heart', {
+        roomId: payload.roomId,
+        userId,
+        count: inc,
+        totalHearts,
+        milestone: hitMilestone,
+      });
     });
 
     socket.on('disconnect', () => {
