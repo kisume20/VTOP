@@ -77,8 +77,9 @@ test.describe('VTOP Strict Mobile UI Multi-Viewport Crawler & E2E Flows', () => 
 
     await page.setViewportSize({ width: 390, height: 844 });
 
-    // Login as seeded super_admin
+    // Login as seeded super_admin via TikTok-style method picker -> login form
     await page.goto('/auth');
+    await page.getByRole('button', { name: 'Số điện thoại / Email / VTOP ID' }).click();
     await page.getByPlaceholder('Ví dụ: minhanh_live').fill('vtop_admin');
     await page.getByPlaceholder('Nhập mật khẩu').fill('Admin@Vtop2026!');
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
