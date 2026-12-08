@@ -1,0 +1,21 @@
+services:
+  vtop:
+    build: .
+    container_name: vtop-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VTOP_HOST_PORT:-4100}:4000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      SQLITE_PATH: /app/server/data/vtop.sqlite
+      UPLOAD_DIR: /app/server/uploads
+    volumes:
+      - vtop_data:/app/server/data
+      - vtop_uploads:/app/server/uploads
+
+volumes:
+  vtop_data:
+  vtop_uploads:
