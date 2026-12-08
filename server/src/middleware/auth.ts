@@ -75,6 +75,13 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
   try {
     const payload = verifyAccessToken(token);
     const db = getDb();
+    const session = db
+      .prepare('SELECT id, is_revoked, expires_at FROM user_sessions WHERE id = ? AND user_id = ?')
+      .get(payload.sid, payload.sub) as { id: string; is_revoked: number; expires_at: string } | undefined;
+    if (!session || session.is_revoked || new Date(session.expires_at).getTime() < Date.now()) {
+      next();
+      return;
+    }
     const user = db
       .prepare("SELECT id, role, status FROM users WHERE id = ? AND status = 'active'")
       .get(payload.sub) as { id: string; role: UserRole; status: string } | undefined;
@@ -87,7 +94,7 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
   next();
 }
 
-const ROLE_WEIGHT: Record<UserRole, number> = {
+export const ROLE_WEIGHT: Record<UserRole, number> = {
   user: 1,
   creator: 2,
   moderator: 3,

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { getDb } from '../../db/index.js';
-import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { requireAuth, requireRole, ROLE_WEIGHT } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { createNotification, writeAuditLog } from '../../utils/audit.js';
 import { emitToLiveRoom, emitToUser } from '../../realtime/hub.js';
@@ -66,11 +66,31 @@ adminRouter.patch('/users/:userId', requireRole('admin'), (req, res, next) => {
       .parse(req.body);
 
     const db = getDb();
-    const target = db.prepare('SELECT id FROM users WHERE id = ?').get(String(req.params.userId));
+    const targetId = String(req.params.userId);
+    const target = db.prepare('SELECT id, role FROM users WHERE id = ?').get(targetId) as
+      | { id: string; role: keyof typeof ROLE_WEIGHT }
+      | undefined;
     if (!target) throw new AppError(404, 'Không tìm thấy người dùng');
 
+    const actorWeight = ROLE_WEIGHT[req.user!.role];
+    const targetWeight = ROLE_WEIGHT[target.role] ?? 1;
+
+    // Prevent privilege escalation or tampering with equal/higher-privileged accounts
+    if (targetId !== req.user!.id && targetWeight >= actorWeight && req.user!.role !== 'super_admin') {
+      throw new AppError(403, 'Bạn không thể chỉnh sửa tài khoản có quyền ngang hoặc cao hơn mình');
+    }
+    if (input.status !== undefined && input.status !== 'active' && targetId === req.user!.id) {
+      throw new AppError(400, 'Không thể tự khóa tài khoản của chính mình');
+    }
     if (input.role !== undefined) {
-      db.prepare('UPDATE users SET role = ? WHERE id = ?').run(input.role, String(req.params.userId));
+      const requestedWeight = ROLE_WEIGHT[input.role];
+      if (requestedWeight > actorWeight) {
+        throw new AppError(403, 'Không thể cấp quyền cao hơn quyền hiện tại của bạn');
+      }
+      if ((input.role === 'admin' || input.role === 'super_admin') && req.user!.role !== 'super_admin') {
+        throw new AppError(403, 'Chỉ Super Admin mới có quyền cấp vai trò Admin hoặc Super Admin');
+      }
+      db.prepare('UPDATE users SET role = ? WHERE id = ?').run(input.role, targetId);
     }
     if (input.verified !== undefined) {
       db.prepare('UPDATE users SET verified = ? WHERE id = ?').run(input.verified ? 1 : 0, String(req.params.userId));

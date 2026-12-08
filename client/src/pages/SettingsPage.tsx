@@ -20,6 +20,7 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [totpSecret, setTotpSecret] = useState<string | null>(null);
   const [totpCode, setTotpCode] = useState('');
+  const [disable2faPassword, setDisable2faPassword] = useState('');
 
   const load = async () => {
     if (!user) return;
@@ -94,16 +95,32 @@ export function SettingsPage() {
             <ShieldCheck className="w-5 h-5 text-[#176451]" /> Bảo mật &amp; Xác thực 2 bước (2FA)
           </h2>
           {user.twoFactorEnabled ? (
-            <Button
-              variant="secondary"
-              onClick={async () => {
-                await apiRequest('/auth/2fa/disable', { method: 'POST' });
-                await refreshMe();
-                showToast('Đã tắt xác thực 2 bước');
-              }}
-            >
-              Tắt 2FA
-            </Button>
+            <div className="space-y-2">
+              <Input
+                type="password"
+                placeholder="Nhập mật khẩu để xác nhận tắt 2FA"
+                value={disable2faPassword}
+                onChange={(e) => setDisable2faPassword(e.target.value)}
+              />
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  try {
+                    await apiRequest('/auth/2fa/disable', {
+                      method: 'POST',
+                      body: JSON.stringify({ password: disable2faPassword }),
+                    });
+                    setDisable2faPassword('');
+                    await refreshMe();
+                    showToast('Đã tắt xác thực 2 bước', 'success');
+                  } catch (err: any) {
+                    showToast(err.message || 'Không thể tắt 2FA', 'error');
+                  }
+                }}
+              >
+                Tắt 2FA
+              </Button>
+            </div>
           ) : (
             <div className="space-y-2.5">
               {!totpSecret ? (

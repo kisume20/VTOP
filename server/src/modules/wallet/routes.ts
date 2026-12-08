@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { getDb, withTransaction } from '../../db/index.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { config } from '../../config.js';
 import { signWebhookPayload, verifyWebhookSignature } from '../../utils/crypto.js';
@@ -53,8 +54,15 @@ walletRouter.get('/', requireAuth, (req, res) => {
   });
 });
 
+const checkoutLimiter = createRateLimiter({
+  windowMs: 5 * 60_000,
+  max: 20,
+  keyPrefix: 'wallet_checkout',
+  message: 'Bạn tạo đơn nạp quá nhanh. Vui lòng thử lại sau ít phút.',
+});
+
 // Create payment checkout order (NEVER credits coins here; only verified webhook credits coins)
-walletRouter.post('/checkout', requireAuth, (req, res, next) => {
+walletRouter.post('/checkout', requireAuth, checkoutLimiter, (req, res, next) => {
   try {
     const input = z
       .object({

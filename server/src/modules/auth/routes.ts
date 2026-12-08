@@ -207,7 +207,7 @@ authRouter.post('/login', authLimiter, async (req, res, next) => {
   }
 });
 
-authRouter.post('/refresh', async (req, res, next) => {
+authRouter.post('/refresh', authLimiter, async (req, res, next) => {
   try {
     const token = String(req.body?.refreshToken || '');
     if (!token) throw new AppError(401, 'Thiếu refresh token');
@@ -264,7 +264,7 @@ authRouter.get('/me', requireAuth, (req, res) => {
 });
 
 // Verify Email OTP
-authRouter.post('/verify-email', requireAuth, (req, res, next) => {
+authRouter.post('/verify-email', requireAuth, authLimiter, (req, res, next) => {
   try {
     const code = z.string().length(6).parse(req.body?.code);
     const db = getDb();
@@ -348,7 +348,7 @@ authRouter.post('/reset-password', authLimiter, async (req, res, next) => {
   }
 });
 
-authRouter.post('/change-password', requireAuth, async (req, res, next) => {
+authRouter.post('/change-password', requireAuth, authLimiter, async (req, res, next) => {
   try {
     const input = z
       .object({
@@ -367,6 +367,11 @@ authRouter.post('/change-password', requireAuth, async (req, res, next) => {
       newHash,
       req.user!.id,
     );
+    // Revoke all other sessions on password change
+    db.prepare('UPDATE user_sessions SET is_revoked = 1 WHERE user_id = ? AND id != ?').run(
+      req.user!.id,
+      req.user!.sessionId,
+    );
     writeAuditLog({ actorId: req.user!.id, action: 'auth.password_changed', targetType: 'user', targetId: req.user!.id });
     res.json({ ok: true });
   } catch (err) {
@@ -383,7 +388,7 @@ authRouter.post('/2fa/setup', requireAuth, (req, res) => {
   res.json({ secret, ...(currentCode ? { devCurrentCode: currentCode } : {}) });
 });
 
-authRouter.post('/2fa/enable', requireAuth, (req, res, next) => {
+authRouter.post('/2fa/enable', requireAuth, authLimiter, (req, res, next) => {
   try {
     const code = z.string().length(6).parse(req.body?.code);
     const db = getDb();
@@ -401,11 +406,21 @@ authRouter.post('/2fa/enable', requireAuth, (req, res, next) => {
   }
 });
 
-authRouter.post('/2fa/disable', requireAuth, (req, res) => {
-  const db = getDb();
-  db.prepare('UPDATE users SET two_factor_enabled = 0, two_factor_secret = NULL WHERE id = ?').run(req.user!.id);
-  writeAuditLog({ actorId: req.user!.id, action: 'auth.2fa_disabled', targetType: 'user', targetId: req.user!.id });
-  res.json({ ok: true, twoFactorEnabled: false });
+authRouter.post('/2fa/disable', requireAuth, authLimiter, async (req, res, next) => {
+  try {
+    const password = z.string().min(1, 'Vui lòng nhập mật khẩu để tắt 2FA').parse(req.body?.password);
+    const db = getDb();
+    const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user!.id) as {
+      password_hash: string;
+    };
+    const ok = await verifyPassword(password, row.password_hash);
+    if (!ok) throw new AppError(400, 'Mật khẩu xác nhận không chính xác');
+    db.prepare('UPDATE users SET two_factor_enabled = 0, two_factor_secret = NULL WHERE id = ?').run(req.user!.id);
+    writeAuditLog({ actorId: req.user!.id, action: 'auth.2fa_disabled', targetType: 'user', targetId: req.user!.id });
+    res.json({ ok: true, twoFactorEnabled: false });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Sessions & Remote Logout

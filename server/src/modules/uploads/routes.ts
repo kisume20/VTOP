@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
+import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { uploadMiddleware } from '../../utils/upload.js';
 import { AppError } from '../../middleware/errorHandler.js';
 
 export const uploadsRouter = Router();
 
-uploadsRouter.post('/', requireAuth, uploadMiddleware.array('files', 10), (req, res, next) => {
+const uploadLimiter = createRateLimiter({
+  windowMs: 5 * 60_000,
+  max: 30,
+  keyPrefix: 'uploads',
+  message: 'Bạn tải tệp lên quá nhanh. Vui lòng thử lại sau vài phút.',
+});
+
+uploadsRouter.post('/', requireAuth, uploadLimiter, uploadMiddleware.array('files', 10), (req, res, next) => {
   try {
     const files = (req.files as Express.Multer.File[]) || [];
     if (files.length === 0) {

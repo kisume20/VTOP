@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import { config } from './config.js';
 import { getDb } from './db/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { createRateLimiter } from './middleware/rateLimit.js';
 import { authRouter } from './modules/auth/routes.js';
 import { usersRouter } from './modules/users/routes.js';
 import { uploadsRouter } from './modules/uploads/routes.js';
@@ -49,9 +50,29 @@ export function createApp() {
   app.use(express.json({ limit: '5mb' }));
   app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
-  // Serve uploaded media files safely
+  // Serve uploaded media files safely with nosniff & attachment for PDFs
   fs.mkdirSync(config.uploadDir, { recursive: true });
-  app.use('/uploads', express.static(config.uploadDir, { maxAge: '7d' }));
+  app.use(
+    '/uploads',
+    express.static(config.uploadDir, {
+      maxAge: '7d',
+      setHeaders: (res, filePath) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (filePath.toLowerCase().endsWith('.pdf')) {
+          res.setHeader('Content-Disposition', 'attachment');
+        }
+      },
+    }),
+  );
+
+  // Global API rate limiter (protects against scraping / DoS floods)
+  const globalApiLimiter = createRateLimiter({
+    windowMs: 60_000,
+    max: 300,
+    keyPrefix: 'api_global',
+    message: 'Hệ thống nhận quá nhiều yêu cầu từ kết nối của bạn. Vui lòng chờ giây lát.',
+  });
+  app.use('/api/v1', globalApiLimiter);
 
   // Liveness & Readiness checks
   app.get('/api/v1/health', (_req, res) => {

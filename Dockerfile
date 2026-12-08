@@ -21,7 +21,8 @@ COPY --from=builder /app/server/dist ./server/dist
 COPY --from=builder /app/server/src/db/migrations ./server/dist/db/migrations
 COPY --from=builder /app/server/package.json ./server/package.json
 COPY --from=builder /app/client/dist ./client/dist
-RUN mkdir -p /app/server/data /app/server/uploads
+RUN mkdir -p /app/server/data /app/server/uploads && chown -R node:node /app/server/data /app/server/uploads
+USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO- http://localhost:4000/api/v1/health || exit 1
 CMD ["node", "server/dist/index.js"]

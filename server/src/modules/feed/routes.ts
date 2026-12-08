@@ -207,13 +207,23 @@ feedRouter.get('/', optionalAuth, (req, res) => {
 });
 
 // Create Post
+const safeHttpUrl = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), 'Chỉ chấp nhận liên kết http:// hoặc https://');
+
+const safeMediaUrl = z
+  .string()
+  .min(1)
+  .refine((u) => /^(\/uploads\/|https?:\/\/)/i.test(u), 'URL media không hợp lệ');
+
 const createPostSchema = z.object({
   content: z.string().max(5000).default(''),
   privacy: z.enum(['public', 'friends', 'only_me']).default('public'),
   backgroundPreset: z.string().max(32).default('none'),
   feeling: z.string().max(60).nullable().optional(),
   location: z.string().max(120).nullable().optional(),
-  linkUrl: z.string().url().nullable().optional().or(z.literal('')),
+  linkUrl: safeHttpUrl.nullable().optional().or(z.literal('')),
   linkTitle: z.string().max(200).nullable().optional(),
   linkDescription: z.string().max(400).nullable().optional(),
   media: z
@@ -221,8 +231,8 @@ const createPostSchema = z.object({
       z.object({
         id: z.string().optional(),
         type: z.enum(['image', 'video', 'gif']),
-        url: z.string().min(1),
-        thumbnailUrl: z.string().nullable().optional(),
+        url: safeMediaUrl,
+        thumbnailUrl: safeMediaUrl.nullable().optional(),
       }),
     )
     .max(10)

@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { config } from '../config.js';
 import { getDb } from '../db/index.js';
 import { verifyAccessToken } from '../utils/crypto.js';
-import { onlineUserIds } from '../utils/userMapper.js';
+import { isBlockedBetween, onlineUserIds } from '../utils/userMapper.js';
 import { emitToLiveRoom, emitToUser, getRealViewerCount, liveRoomViewers, setSocketServer } from './hub.js';
 import { log } from '../utils/logger.js';
 
@@ -30,6 +30,13 @@ export function initSocketServer(httpServer: HttpServer): Server {
     try {
       const payload = verifyAccessToken(token);
       const db = getDb();
+      const session = db
+        .prepare('SELECT id, is_revoked, expires_at FROM user_sessions WHERE id = ? AND user_id = ?')
+        .get(payload.sid, payload.sub) as { id: string; is_revoked: number; expires_at: string } | undefined;
+      if (!session || session.is_revoked || new Date(session.expires_at).getTime() < Date.now()) {
+        next(new Error('Unauthorized'));
+        return;
+      }
       const user = db
         .prepare("SELECT id, role, status FROM users WHERE id = ? AND status = 'active'")
         .get(payload.sub) as { id: string; role: string; status: string } | undefined;
@@ -70,6 +77,7 @@ export function initSocketServer(httpServer: HttpServer): Server {
 
     socket.on('chat:typing', (payload: { conversationId: string; isTyping: boolean }) => {
       if (!payload?.conversationId) return;
+      if (!socket.rooms.has(`conv:${payload.conversationId}`)) return;
       socket.to(`conv:${payload.conversationId}`).emit('chat:typing', {
         conversationId: payload.conversationId,
         userId,
@@ -77,9 +85,17 @@ export function initSocketServer(httpServer: HttpServer): Server {
       });
     });
 
+    // Per-socket anti-flood throttle state
+    let lastHeartAt = 0;
+    let lastCallInviteAt = 0;
+
     // WebRTC Voice/Video Call Signaling (never raw media over WS)
     socket.on('call:invite', (payload: { targetUserId: string; callId: string; callType: 'audio' | 'video'; callerName: string; callerAvatar?: string | null }) => {
-      if (!payload?.targetUserId) return;
+      if (!payload?.targetUserId || payload.targetUserId === userId) return;
+      const now = Date.now();
+      if (now - lastCallInviteAt < 2000) return;
+      lastCallInviteAt = now;
+      if (isBlockedBetween(userId, payload.targetUserId)) return;
       emitToUser(payload.targetUserId, 'call:incoming', {
         ...payload,
         callerId: userId,
@@ -201,6 +217,9 @@ export function initSocketServer(httpServer: HttpServer): Server {
 
     socket.on('live:heart', (payload: { roomId: string; count?: number }) => {
       if (!payload?.roomId) return;
+      const now = Date.now();
+      if (now - lastHeartAt < 200) return;
+      lastHeartAt = now;
       const inc = Math.min(Math.max(Number(payload.count || 1), 1), 10);
       const before = db.prepare('SELECT total_hearts FROM live_rooms WHERE id = ?').get(payload.roomId) as
         | { total_hearts: number }
