@@ -218,7 +218,71 @@ export function initSocketServer(httpServer: HttpServer): Server {
       });
     });
 
+    // ── 24/7 Community Voice Lounges WebRTC Mesh Signaling ───────────
+    socket.on('voice:join', (payload: { loungeId: string }) => {
+      if (!payload?.loungeId) return;
+      const prevLounge = (socket.data as any).voiceLoungeId as string | undefined;
+      if (prevLounge && prevLounge !== payload.loungeId) {
+        socket.leave(`voice:${prevLounge}`);
+        socket.to(`voice:${prevLounge}`).emit('voice:peer_left', { loungeId: prevLounge, userId });
+      }
+      (socket.data as any).voiceLoungeId = payload.loungeId;
+      socket.join(`voice:${payload.loungeId}`);
+      const me = db.prepare('SELECT display_name FROM users WHERE id = ?').get(userId) as
+        | { display_name: string }
+        | undefined;
+      socket.to(`voice:${payload.loungeId}`).emit('voice:peer_joined', {
+        loungeId: payload.loungeId,
+        userId,
+        displayName: me?.display_name || 'Thành viên',
+      });
+    });
+
+    socket.on('voice:leave', (payload: { loungeId?: string }) => {
+      const loungeId = payload?.loungeId || ((socket.data as any).voiceLoungeId as string | undefined);
+      if (!loungeId) return;
+      socket.leave(`voice:${loungeId}`);
+      if ((socket.data as any).voiceLoungeId === loungeId) {
+        delete (socket.data as any).voiceLoungeId;
+      }
+      socket.to(`voice:${loungeId}`).emit('voice:peer_left', { loungeId, userId });
+    });
+
+    socket.on(
+      'voice:signal',
+      (payload: { targetUserId: string; loungeId: string; type: 'offer' | 'answer' | 'ice'; data: unknown }) => {
+        if (!payload?.targetUserId || !payload?.loungeId || !payload?.type) return;
+        emitToUser(payload.targetUserId, 'voice:signal', {
+          fromUserId: userId,
+          loungeId: payload.loungeId,
+          type: payload.type,
+          data: payload.data,
+        });
+      }
+    );
+
+    socket.on('voice:mute', (payload: { loungeId: string; isMuted: boolean }) => {
+      if (!payload?.loungeId) return;
+      db.prepare('UPDATE voice_lounge_members SET is_muted = ? WHERE lounge_id = ? AND user_id = ?').run(
+        payload.isMuted ? 1 : 0,
+        payload.loungeId,
+        userId
+      );
+      io.emit('voice:lounges_updated', { loungeId: payload.loungeId });
+    });
+
     socket.on('disconnect', () => {
+      // Remove from voice lounge if connected
+      const activeVoiceLounge = (socket.data as any).voiceLoungeId as string | undefined;
+      if (activeVoiceLounge) {
+        socket.to(`voice:${activeVoiceLounge}`).emit('voice:peer_left', { loungeId: activeVoiceLounge, userId });
+        db.prepare('DELETE FROM voice_lounge_members WHERE lounge_id = ? AND user_id = ?').run(
+          activeVoiceLounge,
+          userId
+        );
+        io.emit('voice:lounges_updated', { loungeId: activeVoiceLounge });
+      }
+
       // Remove from live rooms
       for (const [roomId, map] of liveRoomViewers.entries()) {
         if (map.delete(socket.id)) {
