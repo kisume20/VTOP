@@ -5,6 +5,9 @@ import type { PostItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, Button, EmptyState, ErrorState, Skeleton, Tabs } from '../components/ui';
 import { StoryBar } from '../components/domain/StoryBar';
+import { NotesBar } from '../components/domain/NotesBar';
+import { DailyCheckinButton, DailyCheckinModal } from '../components/domain/DailyCheckinModal';
+import { RedEnvelopeBar } from '../components/domain/RedEnvelopeBar';
 import { LiveSpotlight } from '../components/domain/LiveSpotlight';
 import { DiscoverySidebar } from '../components/domain/DiscoverySidebar';
 import { PostCard } from '../components/domain/PostCard';
@@ -31,6 +34,7 @@ export function HomePage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [dailyOpen, setDailyOpen] = useState(false);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
   const feedRef = useRef<HTMLDivElement>(null);
 
@@ -85,15 +89,21 @@ export function HomePage() {
               </h1>
               <p className="text-[14px] vtop-muted mt-0.5">Hôm nay bạn muốn chia sẻ điều gì?</p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/friends')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl vtop-pill-mint text-[13.5px] cursor-pointer hover:brightness-95 transition pressable"
-            >
-              <MapPin className="w-4 h-4" />
-              <span>Tìm bạn quanh đây</span>
-            </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {user && <DailyCheckinButton onClick={() => setDailyOpen(true)} />}
+              <button
+                type="button"
+                onClick={() => navigate('/friends')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl vtop-pill-mint text-[13px] cursor-pointer hover:brightness-95 transition pressable"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>Tìm bạn quanh đây</span>
+              </button>
+            </div>
           </div>
+
+          {/* Ghi chú 24h (Notes — Instagram/Messenger style) */}
+          <NotesBar />
 
           {/* Stories Strip */}
           <StoryBar />
@@ -156,6 +166,9 @@ export function HomePage() {
               </div>
             )}
           </div>
+
+          {/* Lì Xì Mưa Coin */}
+          <RedEnvelopeBar scopeType="feed" />
 
           {/* LIVE & PK Spotlight */}
           <div className="px-3 sm:px-0">
@@ -386,6 +399,7 @@ export function HomePage() {
         targetType="post"
         targetId={reportPostId}
       />
+      <DailyCheckinModal open={dailyOpen} onClose={() => setDailyOpen(false)} />
     </AppShell>
   );
 }

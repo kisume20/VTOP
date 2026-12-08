@@ -26,6 +26,7 @@ import { searchRouter } from './modules/search/routes.js';
 import { notificationsRouter } from './modules/notifications/routes.js';
 import { moderationRouter } from './modules/moderation/routes.js';
 import { adminRouter } from './modules/admin/routes.js';
+import { engagementRouter } from './modules/engagement/routes.js';
 
 export function createApp() {
   const app = express();
@@ -87,6 +88,7 @@ export function createApp() {
   app.use('/api/v1/notifications', notificationsRouter);
   app.use('/api/v1/moderation', moderationRouter);
   app.use('/api/v1/admin', adminRouter);
+  app.use('/api/v1/engagement', engagementRouter);
 
   // Serve production client build if present (supports both repo-root /app and server/ cwd)
   const clientDistCandidates = [

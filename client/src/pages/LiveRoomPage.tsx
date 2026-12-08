@@ -23,6 +23,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, Input, LoadingIndicator } from '../components/ui';
 import { PKProgressBar } from '../components/domain/PKProgressBar';
 import { CrownBadge } from '../components/domain/CrownBadge';
+import { RedEnvelopeBar } from '../components/domain/RedEnvelopeBar';
 import { GiftPanel } from '../components/domain/GiftPanel';
 import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -806,6 +807,13 @@ export function LiveRoomPage() {
           <div className="px-3 py-1.5 bg-gradient-to-r from-[#F0445D]/25 via-[#C88B2B]/15 to-transparent border-t border-white/10 text-[13px] font-bold flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-[#C88B2B] shrink-0" />
             <span className="truncate">{entranceBanner}</span>
+          </div>
+        )}
+
+        {/* Live Red Envelope Bar (Lì Xì Mưa Coin) */}
+        {room && (
+          <div className="px-3 py-1.5 bg-black/55 border-t border-white/10">
+            <RedEnvelopeBar scopeType="live" scopeId={room.id} compact />
           </div>
         )}
 
