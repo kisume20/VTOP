@@ -42,7 +42,7 @@ function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag:
               key={i}
               type="button"
               onClick={() => onHashtag(part.slice(1))}
-              className="text-[#2F89FF] hover:underline font-semibold cursor-pointer"
+              className="text-[#FF5778] hover:underline font-semibold cursor-pointer"
             >
               {part}
             </button>
@@ -54,7 +54,7 @@ function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag:
               key={i}
               type="button"
               onClick={() => onMention(part.slice(1))}
-              className="text-[#2F89FF] hover:underline font-semibold cursor-pointer"
+              className="text-[#FF5778] hover:underline font-semibold cursor-pointer"
             >
               {part}
             </button>

@@ -1,40 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  /* Soft anti-glare Light Mode */
-  --vtop-bg: #E4E9F2;
-  --vtop-outer-bg: #E4E9F2;
-  --vtop-surface: #F7F9FC;
-  --vtop-surface-2: #E9EEF5;
-  --vtop-border: #CFD8E5;
-  --vtop-text: #0F172A;
-  --vtop-text-muted: #526074;
-  --vtop-primary: #1877F2;
-  --vtop-primary-hover: #1464CC;
-  --vtop-danger: #E41E3F;
-  --vtop-success: #2A9444;
-  --vtop-warning: #E5A014;
-  --vtop-pk-a: #1877F2;
-  --vtop-pk-b: #E41E3F;
+  /* Soft Alabaster Light Mode + Signature VTOP Crimson */
+  --vtop-bg: #ECEEF2;
+  --vtop-outer-bg: #ECEEF2;
+  --vtop-surface: #F9FAFC;
+  --vtop-surface-2: #E4E7EE;
+  --vtop-border: #D2D7E2;
+  --vtop-text: #0B0D12;
+  --vtop-text-muted: #555D6E;
+  --vtop-primary: #E61E4D;
+  --vtop-primary-hover: #CC1641;
+  --vtop-gold: #D99600;
+  --vtop-danger: #E61E4D;
+  --vtop-success: #10B981;
+  --vtop-warning: #F59E0B;
+  --vtop-pk-a: #00C2FF;
+  --vtop-pk-b: #FF2E5B;
   --vtop-content-max: 1380px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  /* Flagship Obsidian-Slate Dark Mode */
-  --vtop-bg: #0B1016;
-  --vtop-outer-bg: #0B1016;
-  --vtop-surface: #141C25;
-  --vtop-surface-2: #1D2734;
-  --vtop-border: #263344;
-  --vtop-text: #F1F5F9;
-  --vtop-text-muted: #94A3B8;
-  --vtop-primary: #2F89FF;
-  --vtop-primary-hover: #4A9BFF;
-  --vtop-danger: #F4435E;
-  --vtop-success: #36B357;
-  --vtop-warning: #F7B731;
+  /* Signature VTOP Carbon Obsidian + Electric Crimson & Molten Gold */
+  --vtop-bg: #08090C;
+  --vtop-outer-bg: #08090C;
+  --vtop-surface: #111318;
+  --vtop-surface-2: #191C24;
+  --vtop-border: rgba(255, 255, 255, 0.085);
+  --vtop-text: #F4F6FA;
+  --vtop-text-muted: #8E96A8;
+  --vtop-primary: #FF2E5B;
+  --vtop-primary-hover: #FF4770;
+  --vtop-gold: #FFB800;
+  --vtop-danger: #FF2E5B;
+  --vtop-success: #00D68F;
+  --vtop-warning: #FFB800;
 }
 
 * {
@@ -57,11 +59,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle atmospheric ambient depth in dark mode (refined, never gaudy) */
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial atmospheric studio glow in Carbon Dark Mode */
 .dark body {
   background-image:
-    radial-gradient(ellipse 65% 40% at 15% 0%, rgba(47, 137, 255, 0.08), transparent 65%),
-    radial-gradient(ellipse 50% 35% at 88% 4%, rgba(244, 67, 94, 0.06), transparent 60%);
+    radial-gradient(ellipse 60% 35% at 18% -5%, rgba(255, 46, 91, 0.11), transparent 65%),
+    radial-gradient(ellipse 48% 30% at 86% 0%, rgba(255, 184, 0, 0.07), transparent 60%);
   background-attachment: fixed;
 }
 
@@ -97,22 +104,23 @@ body {
   color: var(--vtop-text-muted);
 }
 
-/* Flagship elevated card with crisp 1px inner top highlight */
+/* Signature elevated carbon card with razor-sharp hairline highlight */
 .vtop-elevated {
   background-color: var(--vtop-surface);
   border: 1px solid var(--vtop-border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: border-color 180ms ease, box-shadow 200ms ease, transform 200ms ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 200ms ease, box-shadow 220ms ease, transform 200ms ease;
 }
 
 .vtop-elevated:hover {
-  border-color: rgba(47, 137, 255, 0.35);
+  border-color: rgba(255, 46, 91, 0.34);
 }
 
-/* Mouse-following Spotlight Hover effect */
+/* Mouse-following Specular Spotlight */
 .vtop-spotlight {
   position: relative;
   overflow: hidden;
+  transform-style: preserve-3d;
 }
 .vtop-spotlight::after {
   content: '';
@@ -122,13 +130,52 @@ body {
   opacity: 0;
   transition: opacity 240ms ease;
   background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(47, 137, 255, 0.14),
-    transparent 70%
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 46, 91, 0.16),
+    rgba(255, 184, 0, 0.06) 40%,
+    transparent 72%
   );
 }
 .vtop-spotlight:hover::after {
   opacity: 1;
+}
+
+/* Signature VTOP Gradient Text */
+.vtop-brand-text {
+  background: linear-gradient(110deg, #FF2E5B 0%, #FF6B4A 55%, #FFB800 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Live Audio Equalizer Bars */
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+.vtop-eq-bar {
+  width: 3px;
+  border-radius: 99px;
+  background: linear-gradient(to top, #FF2E5B, #FFB800);
+  transform-origin: bottom;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+.vtop-eq-bar:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.72s; }
+.vtop-eq-bar:nth-child(3) { animation-delay: 0.35s; animation-duration: 1.05s; }
+.vtop-eq-bar:nth-child(4) { animation-delay: 0.12s; animation-duration: 0.82s; }
+
+/* Kinetic Marquee Ticker */
+@keyframes marqueeSlide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.vtop-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 26s linear infinite;
+}
+.vtop-marquee:hover {
+  animation-play-state: paused;
 }
 
 .touch-target {
@@ -143,21 +190,13 @@ body {
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 160ms ease;
 }
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 @keyframes floatUpHeart {
-  0% {
-    opacity: 1;
-    transform: translateY(0) scale(0.85);
-  }
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-160px) scale(1.28);
-  }
+  0% { opacity: 1; transform: translateY(0) scale(0.85); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-160px) scale(1.28); }
 }
 
 .animate-float-heart {
@@ -166,12 +205,8 @@ body {
 }
 
 @keyframes storyProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .animate-story-progress {
@@ -179,20 +214,19 @@ body {
   transform-origin: left;
 }
 
-/* Clean custom thin scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(255, 46, 91, 0.5);
 }
 
 .no-scrollbar::-webkit-scrollbar {

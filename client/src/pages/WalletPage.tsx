@@ -8,7 +8,7 @@ import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatCoins, formatRelativeTime, formatVnd } from '../lib/format';
-import { animateNumberRoll, handleSpotlightMove, useStaggerReveal } from '../lib/gsapMotion';
+import { animateNumberRoll, handle3DTiltLeave, handle3DTiltMove, useStaggerReveal } from '../lib/gsapMotion';
 
 export function WalletPage() {
   const navigate = useNavigate();
@@ -95,27 +95,30 @@ export function WalletPage() {
   return (
     <AppShell>
       <div className="p-3 space-y-3">
-        {/* Luxury VTOP Coin VIP Card */}
+        {/* Luxury 3D-Tilt VTOP Coin VIP Card */}
         <div
-          onMouseMove={handleSpotlightMove}
-          className="vtop-elevated vtop-spotlight rounded-2xl p-5 space-y-3 relative overflow-hidden"
+          onMouseMove={(e) => handle3DTiltMove(e, 4.5)}
+          onMouseLeave={handle3DTiltLeave}
+          className="vtop-elevated vtop-spotlight rounded-2xl p-6 space-y-3 relative overflow-hidden"
           style={{
             backgroundImage:
-              'linear-gradient(135deg, rgba(247,183,49,0.16) 0%, rgba(20,28,37,0.92) 48%, rgba(47,137,255,0.14) 100%)',
+              'linear-gradient(130deg, rgba(255,184,0,0.22) 0%, rgba(17,19,24,0.96) 50%, rgba(255,46,91,0.18) 100%)',
           }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[13px] uppercase tracking-wider font-bold text-[#F7B731]">VTOP Coin VIP Wallet</span>
-            <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-0.5 rounded-full bg-[#36B357]/15 text-[#36B357] font-semibold">
+            <span className="text-[12px] uppercase tracking-[0.14em] font-extrabold text-[#FFB800]">
+              VTOP COIN · VIP VAULT
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12px] px-2.5 py-0.5 rounded-full bg-[#00D68F]/15 text-[#00D68F] font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" /> Sổ cái bất biến ({provider})
             </span>
           </div>
-          <div className="flex items-center gap-2.5 text-[36px] font-extrabold tracking-tight">
-            <Coins className="w-9 h-9 text-[#F7B731]" />
+          <div className="flex items-center gap-3 text-[40px] font-extrabold tracking-tight font-mono-num">
+            <Coins className="w-9 h-9 text-[#FFB800]" />
             <span ref={balanceRef} data-testid="wallet-balance">{formatCoins(balance)}</span>
           </div>
           <div className="text-[13px] vtop-muted">
-            Giới hạn chi tiêu ngày: <strong className="text-[var(--vtop-text)]">{formatCoins(spendLimit)} Coin</strong>
+            Giới hạn chi tiêu ngày: <strong className="font-mono-num text-[var(--vtop-text)]">{formatCoins(spendLimit)} Coin</strong>
           </div>
         </div>
 

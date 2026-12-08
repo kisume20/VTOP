@@ -180,4 +180,50 @@ export function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
   e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
 }
 
+/**
+ * 3D Perspective Tilt + Spotlight Sheen on hero/VIP cards (GSAP smooth tween).
+ */
+export function handle3DTiltMove(e: React.MouseEvent<HTMLElement>, maxDeg = 4.5) {
+  handleSpotlightMove(e);
+  if (prefersReducedMotion()) return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width - 0.5;
+  const py = (e.clientY - rect.top) / rect.height - 0.5;
+  gsap.to(el, {
+    rotateY: px * maxDeg * 2,
+    rotateX: -py * maxDeg * 2,
+    transformPerspective: 900,
+    duration: 0.32,
+    ease: 'power2.out',
+  });
+}
+
+export function handle3DTiltLeave(e: React.MouseEvent<HTMLElement>) {
+  if (prefersReducedMotion()) return;
+  gsap.to(e.currentTarget, {
+    rotateX: 0,
+    rotateY: 0,
+    duration: 0.5,
+    ease: 'elastic.out(1, 0.5)',
+    clearProps: 'transform',
+  });
+}
+
+/**
+ * Magnetic cursor pull for flagship primary buttons.
+ */
+export function handleMagneticMove(e: React.MouseEvent<HTMLElement>, strength = 0.22) {
+  if (prefersReducedMotion()) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+  const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+  gsap.to(e.currentTarget, { x: dx, y: dy, duration: 0.25, ease: 'power2.out' });
+}
+
+export function handleMagneticLeave(e: React.MouseEvent<HTMLElement>) {
+  if (prefersReducedMotion()) return;
+  gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
+}
+
 export { gsap };
