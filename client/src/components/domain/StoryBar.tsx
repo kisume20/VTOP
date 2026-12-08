@@ -104,18 +104,31 @@ export function StoryBar() {
               key={s.id}
               type="button"
               onClick={() => openStory(idx)}
-              className="relative w-[104px] h-[164px] shrink-0 rounded-xl overflow-hidden bg-black cursor-pointer pressable text-left"
+              className="group relative w-[112px] h-[174px] shrink-0 rounded-2xl overflow-hidden bg-black cursor-pointer pressable text-left border vtop-border"
             >
               {s.mediaType === 'video' ? (
-                <video src={s.mediaUrl} className="w-full h-full object-cover" muted />
+                <video src={s.mediaUrl} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" muted />
               ) : (
-                <img src={s.mediaUrl} alt={s.author.displayName} className="w-full h-full object-cover" loading="lazy" />
+                <img
+                  src={s.mediaUrl}
+                  alt={s.author.displayName}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  loading="lazy"
+                />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-              <div className="absolute top-2 left-2">
-                <Avatar src={s.author.avatarUrl} name={s.author.displayName} size="sm" ring={!s.viewedByMe} />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
+              <div className="absolute top-2.5 left-2.5">
+                <div
+                  className={`p-[2px] rounded-full ${
+                    s.viewedByMe
+                      ? 'bg-white/35'
+                      : 'bg-gradient-to-tr from-[#2F89FF] via-[#60A5FA] to-[#F4435E]'
+                  }`}
+                >
+                  <Avatar src={s.author.avatarUrl} name={s.author.displayName} size="sm" />
+                </div>
               </div>
-              <div className="absolute bottom-2 left-2 right-2 text-[12px] font-bold text-white truncate">
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 text-[12px] font-bold text-white truncate">
                 {s.author.displayName}
               </div>
             </button>

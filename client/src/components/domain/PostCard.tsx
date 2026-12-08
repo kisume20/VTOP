@@ -14,6 +14,7 @@ import {
   ThumbsUp,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import {
   POST_BG_PRESETS,
@@ -82,12 +83,23 @@ export function PostCard({
   const [showReactions, setShowReactions] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [localPost, setLocalPost] = useState(post);
   const reactionPopoverRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (showReactions) animateReactionPopover(reactionPopoverRef.current);
   }, [showReactions]);
+
+  const openHoverReactions = () => {
+    if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = window.setTimeout(() => setShowReactions(true), 240);
+  };
+  const closeHoverReactions = () => {
+    if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = window.setTimeout(() => setShowReactions(false), 260);
+  };
 
   React.useEffect(() => {
     setLocalPost(post);
@@ -272,26 +284,41 @@ export function PostCard({
         </a>
       )}
 
-      {/* Media Gallery */}
+      {/* Media Gallery (clean rounded framing + click-to-zoom Lightbox) */}
       {localPost.media.length > 0 && (
-        <div
-          className={`grid gap-0.5 bg-black/5 ${
-            localPost.media.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
-          }`}
-        >
-          {localPost.media.slice(0, 4).map((m) =>
-            m.type === 'video' ? (
-              <video key={m.id} src={m.url} controls playsInline preload="metadata" className="w-full max-h-[420px] bg-black" />
-            ) : (
-              <img
-                key={m.id}
-                src={m.url}
-                alt="Ảnh bài viết"
-                loading="lazy"
-                className="w-full max-h-[420px] object-cover"
-              />
-            ),
-          )}
+        <div className="px-4 pb-3">
+          <div
+            className={`grid gap-1.5 rounded-xl overflow-hidden bg-black/10 ${
+              localPost.media.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+            }`}
+          >
+            {localPost.media.slice(0, 4).map((m) =>
+              m.type === 'video' ? (
+                <video
+                  key={m.id}
+                  src={m.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full max-h-[440px] bg-black rounded-xl"
+                />
+              ) : (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setLightboxUrl(m.url)}
+                  className="block w-full overflow-hidden cursor-zoom-in group"
+                >
+                  <img
+                    src={m.url}
+                    alt="Ảnh bài viết"
+                    loading="lazy"
+                    className="w-full max-h-[440px] object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                </button>
+              ),
+            )}
+          </div>
         </div>
       )}
 
@@ -367,75 +394,97 @@ export function PostCard({
         </div>
       </div>
 
-      {/* Reaction Popover (GSAP staggered bounce) */}
-      {showReactions && (
+      {/* Action Bar with Floating Hover/Long-press Reaction Popover (clean, zero extra hint lines) */}
+      <div className="relative border-t vtop-border px-2 py-1.5">
+        {showReactions && (
+          <div
+            ref={reactionPopoverRef}
+            onMouseEnter={() => {
+              if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+            }}
+            onMouseLeave={closeHoverReactions}
+            className="absolute left-3 bottom-full mb-2 z-20 px-2.5 py-1.5 rounded-full vtop-surface border vtop-border shadow-xl flex items-center gap-1"
+          >
+            {REACTION_TYPES.map((rt) => (
+              <button
+                key={rt}
+                type="button"
+                onClick={(e) => {
+                  animateReactionBurst(e.currentTarget, REACTION_META[rt].emoji);
+                  handleReact(rt);
+                }}
+                aria-label={REACTION_META[rt].label}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-[24px] hover:scale-125 transition-transform cursor-pointer"
+              >
+                {REACTION_META[rt].emoji}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-3 gap-1">
+          <button
+            type="button"
+            onMouseEnter={openHoverReactions}
+            onMouseLeave={closeHoverReactions}
+            onClick={(e) => {
+              animatePop(e.currentTarget, 1.12);
+              if (!localPost.myReaction) animateReactionBurst(e.currentTarget, '👍');
+              handleReact(localPost.myReaction || 'like');
+            }}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              setShowReactions((v) => !v);
+            }}
+            className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold cursor-pointer pressable"
+            style={myMeta ? { color: myMeta.color } : undefined}
+          >
+            {myMeta ? <span className="text-[18px]">{myMeta.emoji}</span> : <ThumbsUp className="w-[18px] h-[18px]" />}
+            <span>{myMeta ? myMeta.label : 'Thích'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowComments(true)}
+            className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+          >
+            <MessageSquare className="w-[18px] h-[18px]" />
+            <span>Bình luận</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+          >
+            <Share2 className="w-[18px] h-[18px]" />
+            <span>Chia sẻ</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Image Lightbox Modal */}
+      {lightboxUrl && (
         <div
-          ref={reactionPopoverRef}
-          className="mx-3.5 mb-2 px-2 py-1.5 rounded-full vtop-surface border vtop-border shadow-lg flex items-center justify-around"
+          className="fixed inset-0 z-[95] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightboxUrl(null)}
         >
-          {REACTION_TYPES.map((rt) => (
-            <button
-              key={rt}
-              type="button"
-              onClick={() => handleReact(rt)}
-              aria-label={REACTION_META[rt].label}
-              className="touch-target text-[24px] hover:scale-125 transition-transform cursor-pointer"
-            >
-              {REACTION_META[rt].emoji}
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => setLightboxUrl(null)}
+            aria-label="Đóng ảnh"
+            className="fixed top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={lightboxUrl}
+            alt="Xem ảnh lớn"
+            className="max-w-full max-h-[90dvh] rounded-2xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
-
-      {/* Action Bar */}
-      <div className="grid grid-cols-3 border-t vtop-border px-1.5 py-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            animatePop(e.currentTarget, 1.12);
-            if (!localPost.myReaction) animateReactionBurst(e.currentTarget, '👍');
-            handleReact(localPost.myReaction || 'like');
-          }}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            setShowReactions((v) => !v);
-          }}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold cursor-pointer pressable"
-          style={myMeta ? { color: myMeta.color } : undefined}
-        >
-          {myMeta ? <span className="text-[18px]">{myMeta.emoji}</span> : <ThumbsUp className="w-5 h-5" />}
-          <span>{myMeta ? myMeta.label : 'Thích'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowComments(true)}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
-        >
-          <MessageSquare className="w-5 h-5" />
-          <span>Bình luận</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleShare}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
-        >
-          <Share2 className="w-5 h-5" />
-          <span>Chia sẻ</span>
-        </button>
-      </div>
-
-      {/* Compact Reaction Picker Trigger */}
-      <div className="px-4 pb-2.5 flex items-center justify-end">
-        <button
-          type="button"
-          onClick={() => setShowReactions((v) => !v)}
-          className="text-[12px] vtop-muted hover:text-[#2F89FF] cursor-pointer py-0.5 transition-colors"
-        >
-          {showReactions ? 'Đóng cảm xúc' : 'Thả cảm xúc ❤️ 😆 😮'}
-        </button>
-      </div>
 
       {/* Post Menu BottomSheet */}
       <BottomSheet open={showMenu} onClose={() => setShowMenu(false)} title="Tùy chọn bài viết">

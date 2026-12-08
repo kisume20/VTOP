@@ -72,9 +72,19 @@ export function PKProgressBar({ pk }: { pk: PkBattleState }) {
         </span>
       </div>
 
-      <div className="h-3.5 w-full rounded-full overflow-hidden flex bg-white/20">
-        <div ref={barARef} className="h-full bg-[#1877F2]" style={{ width: '50%' }} />
-        <div className="h-full bg-[#E41E3F] flex-1" />
+      <div className="h-3.5 w-full rounded-full overflow-hidden flex bg-white/20 p-[1px]">
+        <div
+          ref={barARef}
+          className={`h-full rounded-l-full bg-gradient-to-r from-[#1877F2] to-[#3B9BFF] ${
+            pk.teamA.score > pk.teamB.score ? 'shadow-[0_0_14px_rgba(47,137,255,0.85)]' : ''
+          }`}
+          style={{ width: '50%' }}
+        />
+        <div
+          className={`h-full rounded-r-full bg-gradient-to-r from-[#F4435E] to-[#E41E3F] flex-1 ${
+            pk.teamB.score > pk.teamA.score ? 'shadow-[0_0_14px_rgba(244,67,94,0.85)]' : ''
+          }`}
+        />
       </div>
     </div>
   );
