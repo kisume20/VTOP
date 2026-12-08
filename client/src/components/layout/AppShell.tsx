@@ -26,6 +26,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { Avatar, Button, IconButton } from '../ui';
 import { MessengerDropdown } from '../domain/MessengerDropdown';
+import { CrownBadge } from '../domain/CrownBadge';
 import { apiRequest } from '../../lib/api';
 import { formatCoins } from '../../lib/format';
 import { animateDropdownIn, animatePop, gsap, prefersReducedMotion, usePageEnter } from '../../lib/gsapMotion';
@@ -447,10 +448,11 @@ export function AppShell({
                 <Avatar src={user.avatarUrl} name={user.displayName} isOnline verified={user.verified} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-bold truncate">{user.displayName}</div>
-                  <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5">
+                  <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5 flex-wrap">
                     <span className="px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">
                       Lv.{user.userLevel || 1}
                     </span>
+                    <CrownBadge crownLevel={user.crownLevel} enabled={user.crownEnabled} compact />
                     <span className="inline-flex items-center gap-0.5 text-[#C88B2B] font-bold">
                       <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
                     </span>

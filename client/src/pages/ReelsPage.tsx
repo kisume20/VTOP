@@ -4,6 +4,7 @@ import { Bookmark, Crown, Heart, MessageCircle, Plus, Share2, Trophy, Volume2, V
 import type { LiveRoomItem, ReelItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Modal, TextArea } from '../components/ui';
+import { CrownBadge, CrownForgeModal } from '../components/domain/CrownBadge';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -236,10 +237,10 @@ export function ReelsPage() {
             </button>
             <button
               type="button"
-              onClick={() => setCrownOpen(true)}
+              onClick={() => (user ? setCrownOpen(true) : navigate('/auth'))}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FFF7E4] border border-[#D8BD7D] text-[11.5px] font-extrabold text-[#8A641C] cursor-pointer hover:brightness-95"
             >
-              <Crown className="w-3.5 h-3.5" /> ♛ +{crown.level}
+              <Crown className="w-3.5 h-3.5" /> ♛ +{user?.crownLevel ?? crown.level}
             </button>
             {user && (
               <Button size="sm" onClick={() => setShowUpload(true)}>
@@ -364,11 +365,13 @@ export function ReelsPage() {
               <div className="absolute left-4 right-20 bottom-6 text-white drop-shadow">
                 <div className="font-bold text-[15px] flex items-center gap-1.5 flex-wrap">
                   <span>@{reel.author.username}</span>
-                  {crown.enabled && (
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF1CB] text-[#946414] text-[10px] font-black">
-                      ♛ +{crown.level}
-                    </span>
-                  )}
+                  <CrownBadge
+                    crownLevel={reel.author.crownLevel}
+                    enabled={reel.author.crownEnabled}
+                    userLevel={reel.author.userLevel}
+                    showLevel
+                    compact
+                  />
                 </div>
                 <p className="text-[14px] mt-1 line-clamp-2">{reel.description}</p>
                 {reel.musicTitle && <p className="text-[12px] text-white/80 mt-1">♪ {reel.musicTitle}</p>}
@@ -517,60 +520,8 @@ export function ReelsPage() {
         </div>
       </Modal>
 
-      {/* Crown Enhancement Forge Modal (+0 -> +15, exact rules from DAC_TA_VTOP.md) */}
-      <Modal open={crownOpen} onClose={() => setCrownOpen(false)} title="Cường hoá Vương Miện">
-        <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FFF9E8] to-[#F7E9C4] dark:from-[#2C2415] dark:to-[#1E1A10] border border-[#E5D7B7] dark:border-[#4F4023] text-center space-y-2">
-            <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[#FFE9A7] to-[#C88B2B] flex items-center justify-center text-[42px] text-[#70430D] shadow-lg">
-              ♛
-            </div>
-            <div className="text-[22px] font-display font-black text-[#93651B] dark:text-[#F5D77E]">
-              Vương Miện +{crown.level} / +15
-            </div>
-            <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#C48A2B] to-[#F5D77E] transition-all"
-                style={{ width: `${(crown.level / 15) * 100}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[12px] font-bold text-[#6E5629] dark:text-[#D9C496] pt-1">
-              <span>Tỷ lệ thành công: {successRate}%</span>
-              <span>Kim cương: {crown.demoDiamonds.toLocaleString('vi-VN')} 💎</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between p-3 rounded-xl vtop-surface-2">
-            <div>
-              <div className="text-[13.5px] font-bold">Hiển thị Vương Miện</div>
-              <div className="text-[11.5px] vtop-muted">Chỉ áp dụng ở bình luận VTOK và chat LIVE</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => saveCrown({ ...crown, enabled: !crown.enabled })}
-              className={`px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer ${
-                crown.enabled ? 'bg-[#176451] text-white' : 'bg-black/15 vtop-muted'
-              }`}
-            >
-              {crown.enabled ? 'Đang bật' : 'Đang tắt'}
-            </button>
-          </div>
-
-          {forgeMessage && (
-            <div className="p-3 rounded-xl vtop-pill-mint text-[13px] text-center">{forgeMessage}</div>
-          )}
-
-          <Button fullWidth onClick={attemptCrownEnhance} disabled={crown.level >= 15}>
-            {crown.level >= 15
-              ? 'Đã đạt tối đa +15'
-              : canFreeAttempt
-                ? `Cường hoá MIỄN PHÍ (1 lượt / 24h · ${successRate}%)`
-                : `Cường hoá ngay (1.000 💎 · ${successRate}%)`}
-          </Button>
-          <p className="text-[11.5px] vtop-muted text-center">
-            Thất bại không tụt cấp. Tỷ lệ bắt đầu 25%, giảm 1% mỗi cấp (tối thiểu 10%).
-          </p>
-        </div>
-      </Modal>
+      {/* Server-Backed Crown Enhancement Forge Modal (+0 -> +15) */}
+      <CrownForgeModal open={crownOpen} onClose={() => setCrownOpen(false)} />
     </AppShell>
   );
 }

@@ -32,6 +32,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 import { CommentSection } from './CommentSection';
+import { CrownBadge } from './CrownBadge';
 import { animateDoubleTapHeart, animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
 
 function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag: (tag: string) => void; onMention: (uname: string) => void }) {
@@ -250,6 +251,7 @@ export function PostCard({
           <div>
             <div className="text-[16px] font-bold leading-snug flex items-center flex-wrap gap-1.5">
               <span>{localPost.author.displayName}</span>
+              <CrownBadge crownLevel={localPost.author.crownLevel} enabled={localPost.author.crownEnabled} compact />
               {localPost.author.role === 'creator' && (
                 <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">Creator</span>
               )}

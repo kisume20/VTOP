@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
-import { getDb } from '../../db/index.js';
+import { getDb, withTransaction } from '../../db/index.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { normalizeVietnamese } from '../../utils/vnNormalize.js';
@@ -91,6 +91,82 @@ usersRouter.get('/blocked/list', requireAuth, (req, res) => {
     )
     .all(req.user!.id) as unknown as UserRow[];
   res.json({ users: rows.map((r) => mapUserSummary(r)) });
+});
+
+// Crown Enhancement (+0 -> +15: 1 free/24h or 1,000 coins, 25% base - 1%/level min 10%, never downgrades)
+usersRouter.post('/me/crown/enhance', requireAuth, (req, res, next) => {
+  try {
+    const me = req.user!.id;
+    const result = withTransaction((db) => {
+      const u = db
+        .prepare('SELECT id, coin_balance, crown_level, crown_enabled, crown_last_free_at FROM users WHERE id = ?')
+        .get(me) as {
+        id: string;
+        coin_balance: number;
+        crown_level: number;
+        crown_enabled: number;
+        crown_last_free_at: string | null;
+      };
+      if (!u) throw new AppError(404, 'Không tìm thấy tài khoản');
+      if (u.crown_level >= 15) throw new AppError(400, 'Vương Miện đã đạt cấp tối đa +15');
+
+      const now = Date.now();
+      const lastFreeMs = u.crown_last_free_at ? new Date(u.crown_last_free_at).getTime() : 0;
+      const isFree = !lastFreeMs || now - lastFreeMs >= 24 * 60 * 60 * 1000;
+      const cost = isFree ? 0 : 1000;
+
+      if (!isFree && u.coin_balance < cost) {
+        throw new AppError(400, 'Cần 1.000 VTOP Coin hoặc chờ lượt cường hoá miễn phí sau 24 giờ');
+      }
+
+      const successRate = Math.max(10, 25 - u.crown_level);
+      const succeeded = Math.random() * 100 < successRate;
+      const nextLevel = succeeded ? u.crown_level + 1 : u.crown_level;
+      const nextBalance = u.coin_balance - cost;
+      const nextFreeAt = isFree ? new Date(now).toISOString() : u.crown_last_free_at;
+
+      db.prepare('UPDATE users SET crown_level = ?, coin_balance = ?, crown_last_free_at = ? WHERE id = ?').run(
+        nextLevel,
+        nextBalance,
+        nextFreeAt,
+        me,
+      );
+
+      if (cost > 0) {
+        db.prepare(
+          `INSERT INTO wallet_ledger (id, user_id, entry_type, amount_coins, balance_after, reference_type, reference_id, description)
+           VALUES (?, ?, 'debit', ?, ?, 'crown_enhance', ?, ?)`,
+        ).run(uuid(), me, -cost, nextBalance, `crown-${nextLevel}`, `Cường hoá Vương Miện (+${u.crown_level} → +${nextLevel})`);
+      }
+
+      return {
+        succeeded,
+        previousLevel: u.crown_level,
+        crownLevel: nextLevel,
+        successRate,
+        usedFreeAttempt: isFree,
+        costCoins: cost,
+        coinBalance: nextBalance,
+        crownLastFreeAt: nextFreeAt,
+      };
+    });
+
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Toggle Crown display on/off (applies to VTOK & LIVE chat)
+usersRouter.patch('/me/crown/toggle', requireAuth, (req, res, next) => {
+  try {
+    const enabled = z.boolean().parse(req.body?.enabled);
+    const db = getDb();
+    db.prepare('UPDATE users SET crown_enabled = ? WHERE id = ?').run(enabled ? 1 : 0, req.user!.id);
+    res.json({ crownEnabled: enabled });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Update own profile

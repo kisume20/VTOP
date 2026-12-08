@@ -19,6 +19,7 @@ import type { PostItem, UserProfile } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Tabs, TextArea } from '../components/ui';
 import { PostCard } from '../components/domain/PostCard';
+import { CrownBadge, CrownForgeModal } from '../components/domain/CrownBadge';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -36,6 +37,7 @@ export function ProfilePage() {
   const [tab, setTab] = useState<'posts' | 'saved' | 'drafts'>('posts');
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
+  const [crownForgeOpen, setCrownForgeOpen] = useState(false);
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -88,7 +90,14 @@ export function ProfilePage() {
             action={<Button onClick={() => navigate('/auth')}>Đăng nhập ngay</Button>}
           />
         </div>
-      </AppShell>
+        <CrownForgeModal
+        open={crownForgeOpen}
+        onClose={() => {
+          setCrownForgeOpen(false);
+          load();
+        }}
+      />
+    </AppShell>
     );
   }
 
@@ -180,8 +189,16 @@ export function ProfilePage() {
               </div>
 
               <div className="mt-3">
-                <h1 className="text-[22px] font-bold">{profile.displayName}</h1>
-                <div className="text-[14px] vtop-muted">@{profile.username} · Lv.{profile.userLevel || 1}</div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-[22px] font-bold">{profile.displayName}</h1>
+                  <CrownBadge
+                    crownLevel={profile.crownLevel}
+                    enabled={profile.crownEnabled}
+                    userLevel={profile.userLevel || 1}
+                    showLevel
+                  />
+                </div>
+                <div className="text-[14px] vtop-muted">@{profile.username}</div>
                 {profile.bio && <p className="text-[15px] mt-2">{profile.bio}</p>}
                 {(profile.location || profile.work) && (
                   <div className="flex flex-wrap gap-3 mt-2 text-[14px] vtop-muted">
@@ -212,6 +229,9 @@ export function ProfilePage() {
                     <>
                       <Button className="flex-1" onClick={() => setEditOpen(true)}>
                         <Edit3 className="w-4 h-4" /> Chỉnh sửa trang cá nhân
+                      </Button>
+                      <Button variant="secondary" onClick={() => setCrownForgeOpen(true)}>
+                        ♛ Vương Miện +{user?.crownLevel || 0}
                       </Button>
                       <Button variant="secondary" onClick={() => navigate('/wallet')}>
                         <Coins className="w-4 h-4 text-[#C88B2B]" /> {formatCoins(user?.coinBalance || 0)}
@@ -346,6 +366,13 @@ export function ProfilePage() {
           </BottomSheet>
         </>
       )}
+      <CrownForgeModal
+        open={crownForgeOpen}
+        onClose={() => {
+          setCrownForgeOpen(false);
+          load();
+        }}
+      />
     </AppShell>
   );
 }

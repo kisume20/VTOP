@@ -11,6 +11,9 @@ export interface UserSummary {
   lastSeenAt?: string | null;
   creatorLevel?: number;
   userLevel?: number;
+  crownLevel?: number;
+  crownEnabled?: boolean;
+  crownLastFreeAt?: string | null;
 }
 
 export interface UserProfile extends UserSummary {

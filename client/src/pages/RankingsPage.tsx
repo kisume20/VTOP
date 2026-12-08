@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Hash, Trophy } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, EmptyState, LoadingIndicator, Tabs } from '../components/ui';
+import { CrownBadge } from '../components/domain/CrownBadge';
 import { apiRequest } from '../lib/api';
 import { formatCoins } from '../lib/format';
 
@@ -93,7 +94,15 @@ export function RankingsPage() {
                     </span>
                     <Avatar src={item.user.avatarUrl} name={item.user.displayName} size="sm" verified={item.user.verified} />
                     <div className="min-w-0">
-                      <div className="text-[15px] font-bold truncate">{item.user.displayName}</div>
+                      <div className="text-[15px] font-bold flex items-center gap-1.5 flex-wrap">
+                        <span className="truncate">{item.user.displayName}</span>
+                        <CrownBadge
+                          rank={idx + 1}
+                          crownLevel={item.user.crownLevel}
+                          enabled={item.user.crownEnabled}
+                          compact
+                        />
+                      </div>
                       <div className="text-[12px] vtop-muted">@{item.user.username}</div>
                     </div>
                   </div>

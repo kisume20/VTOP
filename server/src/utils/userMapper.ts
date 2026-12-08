@@ -25,12 +25,35 @@ export interface UserRow {
   show_supporter_rank: number;
   user_level: number;
   creator_level: number;
+  crown_level?: number;
+  crown_enabled?: number;
+  crown_last_free_at?: string | null;
   last_seen_at: string | null;
   created_at: string;
 }
 
 export function mapUserSummary(row: Partial<UserRow> & { id: string; username: string; display_name: string }): UserSummary {
   const showOnline = row.show_online_status !== 0;
+  let crownLevel = row.crown_level;
+  let crownEnabled = row.crown_enabled;
+  let crownLastFreeAt = row.crown_last_free_at;
+  if (crownLevel === undefined) {
+    try {
+      const db = getDb();
+      const extra = db
+        .prepare('SELECT crown_level, crown_enabled, crown_last_free_at, user_level FROM users WHERE id = ?')
+        .get(row.id) as { crown_level?: number; crown_enabled?: number; crown_last_free_at?: string | null; user_level?: number } | undefined;
+      if (extra) {
+        crownLevel = extra.crown_level ?? 0;
+        crownEnabled = extra.crown_enabled ?? 1;
+        crownLastFreeAt = extra.crown_last_free_at ?? null;
+        if (!row.user_level && extra.user_level) row.user_level = extra.user_level;
+      }
+    } catch {
+      crownLevel = 0;
+      crownEnabled = 1;
+    }
+  }
   return {
     id: row.id,
     username: row.username,
@@ -42,6 +65,9 @@ export function mapUserSummary(row: Partial<UserRow> & { id: string; username: s
     lastSeenAt: showOnline ? row.last_seen_at || null : null,
     creatorLevel: row.creator_level || 1,
     userLevel: row.user_level || 1,
+    crownLevel: crownLevel ?? 0,
+    crownEnabled: crownEnabled !== 0,
+    crownLastFreeAt: crownLastFreeAt || null,
   };
 }
 

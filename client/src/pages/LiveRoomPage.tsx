@@ -22,6 +22,7 @@ import type { GiftItem, LiveRoomItem, PkBattleState, PkMode, UserSummary } from 
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, Input, LoadingIndicator } from '../components/ui';
 import { PKProgressBar } from '../components/domain/PKProgressBar';
+import { CrownBadge } from '../components/domain/CrownBadge';
 import { GiftPanel } from '../components/domain/GiftPanel';
 import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -35,7 +36,14 @@ interface LiveComment {
   id: string;
   content: string;
   isPinned: boolean;
-  user: { id: string; displayName: string; avatarUrl?: string | null };
+  user: {
+    id: string;
+    displayName: string;
+    avatarUrl?: string | null;
+    userLevel?: number;
+    crownLevel?: number;
+    crownEnabled?: boolean;
+  };
 }
 
 interface GiftBanner {
@@ -801,11 +809,18 @@ export function LiveRoomPage() {
           </div>
         )}
 
-        {/* Live Comments Feed */}
+        {/* Live Comments Feed (shows Lv + Crown badge next to username, no VIP/Top spam) */}
         <div className="max-h-[168px] overflow-y-auto px-3 py-2 space-y-1.5 bg-black/65">
           {comments.map((c) => (
-            <div key={c.id} className="text-[14px] leading-snug">
-              <span className="font-bold text-[#C88B2B] mr-1.5">{c.user.displayName}:</span>
+            <div key={c.id} className="text-[14px] leading-snug flex items-center flex-wrap gap-1">
+              <CrownBadge
+                userLevel={c.user.userLevel || 1}
+                showLevel
+                crownLevel={c.user.crownLevel}
+                enabled={c.user.crownEnabled}
+                compact
+              />
+              <span className="font-bold text-[#F5D77E] mr-1">{c.user.displayName}:</span>
               <span className="text-white/95">{c.content}</span>
             </div>
           ))}
