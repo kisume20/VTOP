@@ -34,6 +34,7 @@ import { useAuthModal } from '../../context/AuthModalContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 import { PostCommentsModal } from './PostCommentsModal';
+import { SharePostModal } from './SharePostModal';
 import { CrownBadge } from './CrownBadge';
 import { UserHoverCard } from './UserHoverCard';
 import { MediaLightbox } from './MediaLightbox';
@@ -115,6 +116,7 @@ export function PostCard({
     }
   };
   const [showComments, setShowComments] = useState(false);
+  const [showShare, setShowShare] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [localPost, setLocalPost] = useState(post);
   const reactionPopoverRef = useRef<HTMLDivElement>(null);
@@ -226,21 +228,8 @@ export function PostCard({
     showToast('Đã xóa bài viết', 'success');
   };
 
-  const handleShare = async () => {
-    if (!user) {
-      openAuthModal('login');
-      return;
-    }
-    try {
-      await apiRequest('/posts', {
-        method: 'POST',
-        body: JSON.stringify({ content: '', sharedPostId: localPost.id, privacy: 'public' }),
-      });
-      setLocalPost((p) => ({ ...p, sharesCount: p.sharesCount + 1 }));
-      showToast('Đã chia sẻ bài viết lên trang cá nhân', 'success');
-    } catch {
-      showToast('Không thể chia sẻ bài viết', 'error');
-    }
+  const handleShare = () => {
+    setShowShare(true);
   };
 
   const PrivacyIcon = localPost.privacy === 'only_me' ? Lock : localPost.privacy === 'friends' ? Users : Globe;
@@ -624,6 +613,14 @@ export function PostCard({
         onShare={handleShare}
         onOpenLightbox={(url) => setLightboxUrl(url)}
         onCountChange={(count) => setLocalPost((p) => ({ ...p, commentsCount: count }))}
+      />
+
+      {/* Facebook-style Share Modal ("Chia sẻ") */}
+      <SharePostModal
+        open={showShare}
+        onClose={() => setShowShare(false)}
+        post={localPost}
+        onShared={(newCount) => setLocalPost((p) => ({ ...p, sharesCount: newCount }))}
       />
 
       {/* Reactors Viewer BottomSheet (Who reacted to this post) */}
