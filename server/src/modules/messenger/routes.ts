@@ -434,6 +434,15 @@ messengerRouter.patch('/conversations/:convId', requireAuth, (req, res, next) =>
   }
 });
 
+// Mark all conversations as read
+messengerRouter.post('/read-all', requireAuth, (req, res) => {
+  const db = getDb();
+  db.prepare(
+    "UPDATE conversation_members SET last_read_at = datetime('now'), marked_unread = 0 WHERE user_id = ? AND is_request = 0",
+  ).run(req.user!.id);
+  res.json({ ok: true });
+});
+
 // Call logs
 messengerRouter.get('/calls', requireAuth, (req, res) => {
   const db = getDb();
