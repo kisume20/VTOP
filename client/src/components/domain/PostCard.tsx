@@ -32,7 +32,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthModal } from '../../context/AuthModalContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
-import { CommentSection } from './CommentSection';
+import { PostCommentsModal } from './PostCommentsModal';
 import { CrownBadge } from './CrownBadge';
 import { UserHoverCard } from './UserHoverCard';
 import { MediaLightbox } from './MediaLightbox';
@@ -612,13 +612,16 @@ export function PostCard({
         </div>
       </BottomSheet>
 
-      {/* Comments BottomSheet */}
-      <BottomSheet open={showComments} onClose={() => setShowComments(false)} title="Bình luận">
-        <CommentSection
-          postId={localPost.id}
-          onCountChange={(count) => setLocalPost((p) => ({ ...p, commentsCount: count }))}
-        />
-      </BottomSheet>
+      {/* Facebook-style Full Post & Comments Modal ("Bài viết của ...") */}
+      <PostCommentsModal
+        open={showComments}
+        onClose={() => setShowComments(false)}
+        post={localPost}
+        onReact={handleReact}
+        onShare={handleShare}
+        onOpenLightbox={(url) => setLightboxUrl(url)}
+        onCountChange={(count) => setLocalPost((p) => ({ ...p, commentsCount: count }))}
+      />
 
       {/* Reactors Viewer BottomSheet (Who reacted to this post) */}
       <BottomSheet

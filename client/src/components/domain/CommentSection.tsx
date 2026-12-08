@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { History, Pencil, Send, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, CornerDownRight, History, Pencil, Send, Smile, Trash2 } from 'lucide-react';
 import type { CommentItem } from '@vtop/shared';
 import { Avatar, Button, EmptyState, LoadingIndicator, Modal } from '../ui';
 import { CrownBadge } from './CrownBadge';
@@ -35,6 +35,9 @@ export function CommentSection({
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sortMode, setSortMode] = useState<'relevant' | 'newest' | 'oldest'>('relevant');
+  const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
+  const [showEmojiQuick, setShowEmojiQuick] = useState(false);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -251,56 +254,155 @@ export function CommentSection({
     );
   };
 
+  const sortedComments = useMemo(() => {
+    const list = [...comments];
+    if (sortMode === 'newest') {
+      return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }
+    if (sortMode === 'oldest') {
+      return list.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    }
+    // 'relevant': comments with more replies first, then newest
+    return list.sort((a, b) => {
+      const diff = (b.replies?.length || 0) - (a.replies?.length || 0);
+      if (diff !== 0) return diff;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [comments, sortMode]);
+
+  const toggleReplies = (commentId: string) => {
+    setExpandedReplies((prev) => {
+      const next = new Set(prev);
+      if (next.has(commentId)) next.delete(commentId);
+      else next.add(commentId);
+      return next;
+    });
+  };
+
   if (loading) return <LoadingIndicator />;
 
   return (
-    <div className="space-y-4">
-      {comments.length === 0 ? (
+    <div className="space-y-3.5">
+      {/* Facebook-style Sort Dropdown */}
+      {comments.length > 0 && (
+        <div className="flex items-center justify-between px-0.5">
+          <div className="inline-flex items-center gap-1 text-[13.5px] font-bold vtop-muted">
+            <select
+              aria-label="Sắp xếp bình luận"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as any)}
+              className="bg-transparent outline-none cursor-pointer font-bold hover:text-[var(--vtop-text)]"
+            >
+              <option value="relevant">Phù hợp nhất</option>
+              <option value="newest">Mới nhất</option>
+              <option value="oldest">Cũ nhất</option>
+            </select>
+          </div>
+          <span className="text-[12px] vtop-muted">{comments.length} bình luận gốc</span>
+        </div>
+      )}
+
+      {sortedComments.length === 0 ? (
         <EmptyState title="Chưa có bình luận nào" description="Hãy là người đầu tiên bình luận về bài viết này." />
       ) : (
         <div className="space-y-3">
-          {comments.map((c) => (
-            <div key={c.id} className="space-y-2">
-              {renderCommentNode(c, false)}
+          {sortedComments.map((c) => {
+            const replies = c.replies || [];
+            const isExpanded = expandedReplies.has(c.id);
+            return (
+              <div key={c.id} className="space-y-1.5">
+                {renderCommentNode(c, false)}
 
-              {/* Nested replies */}
-              {c.replies && c.replies.length > 0 && (
-                <div className="pl-10 space-y-2">
-                  {c.replies.map((r) => (
-                    <div key={r.id}>{renderCommentNode(r, true)}</div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+                {/* Collapsible Facebook-style Nested Replies */}
+                {replies.length > 0 && (
+                  <div className="pl-11">
+                    {!isExpanded ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleReplies(c.id)}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-bold vtop-muted hover:text-[#176451] cursor-pointer py-0.5"
+                      >
+                        <CornerDownRight className="w-3.5 h-3.5" />
+                        <span>Xem {replies.length} câu trả lời</span>
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <div className="space-y-2 border-l-2 vtop-border pl-3 mt-1">
+                        {replies.map((r) => (
+                          <div key={r.id}>{renderCommentNode(r, true)}</div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => toggleReplies(c.id)}
+                          className="inline-flex items-center gap-1 text-[12.5px] font-bold vtop-muted hover:text-[#176451] cursor-pointer"
+                        >
+                          <ChevronUp className="w-3.5 h-3.5" />
+                          <span>Ẩn câu trả lời</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
       {user && (
-        <form onSubmit={handleSubmit} className="sticky bottom-0 pt-2 vtop-surface border-t vtop-border">
+        <form onSubmit={handleSubmit} className="sticky bottom-0 pt-2.5 pb-1 vtop-surface border-t vtop-border z-10">
           {replyTo && (
-            <div className="flex items-center justify-between text-[13px] vtop-muted mb-1.5 px-1">
-              <span>Đang trả lời {replyTo.name}</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-[#176451] font-semibold cursor-pointer">
+            <div className="flex items-center justify-between text-[12.5px] vtop-muted mb-1.5 px-2 py-1 rounded-xl bg-[#EAF3E9] dark:bg-[#173026]">
+              <span>
+                Đang trả lời <strong className="text-[#176451] dark:text-[#8FE3C4]">{replyTo.name}</strong>
+              </span>
+              <button type="button" onClick={() => setReplyTo(null)} className="text-[#176451] font-bold cursor-pointer">
                 Hủy
               </button>
             </div>
           )}
-          <div className="flex items-center gap-2">
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Viết bình luận..."
-              className="flex-1 min-h-[44px] px-4 rounded-full vtop-surface-2 text-[15px] outline-none focus:ring-2 focus:ring-[#176451]"
-            />
-            <button
-              type="submit"
-              disabled={submitting || !text.trim()}
-              aria-label="Gửi bình luận"
-              className="touch-target rounded-full bg-[#176451] text-white disabled:opacity-40 cursor-pointer"
-            >
-              <Send className="w-5 h-5" />
-            </button>
+          {showEmojiQuick && (
+            <div className="flex items-center gap-1.5 mb-2 px-1">
+              {['❤️', '😂', '😮', '👏', '🔥', '👍', '🎉', '😍'].map((em) => (
+                <button
+                  key={em}
+                  type="button"
+                  onClick={() => setText((prev) => `${prev}${em}`)}
+                  className="w-8 h-8 rounded-full vtop-surface-2 hover:scale-115 transition-transform text-[17px] cursor-pointer"
+                >
+                  {em}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex items-start gap-2.5">
+            <Avatar src={user.avatarUrl} name={user.displayName} size="sm" isOnline />
+            <div className="flex-1 rounded-[20px] vtop-surface-2 px-3.5 py-2 focus-within:ring-2 focus-within:ring-[#176451] transition">
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={replyTo ? `Trả lời ${replyTo.name}...` : 'Viết bình luận công khai...'}
+                className="w-full bg-transparent text-[14.5px] outline-none"
+              />
+              <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-black/5 dark:border-white/5">
+                <button
+                  type="button"
+                  onClick={() => setShowEmojiQuick((v) => !v)}
+                  title="Chèn biểu cảm"
+                  className="w-7 h-7 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center vtop-muted cursor-pointer"
+                >
+                  <Smile className="w-4 h-4" />
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting || !text.trim()}
+                  aria-label="Gửi bình luận"
+                  className="w-8 h-8 rounded-full bg-[#176451] text-white disabled:opacity-35 flex items-center justify-center cursor-pointer transition"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         </form>
       )}
