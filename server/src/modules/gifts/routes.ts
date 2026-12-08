@@ -6,7 +6,7 @@ import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { config } from '../../config.js';
 import { mapUserSummary } from '../../utils/userMapper.js';
-import { emitToLiveRoom, emitToUser } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToLiveRoom, emitToUser } from '../../realtime/hub.js';
 import { broadcastPkState } from '../../realtime/pkEngine.js';
 import { createNotification, writeAuditLog } from '../../utils/audit.js';
 import type { GiftItem } from '@vtop/shared';
@@ -250,6 +250,9 @@ giftsRouter.post('/send', requireAuth, (req, res, next) => {
         targetId: result.txId,
         metadata: { recipientId: input.recipientId, giftId: input.giftId, quantity: input.quantity, totalCoins: result.totalCoins },
       });
+
+      broadcastGlobal('rankings:updated', { reason: 'gift', recipientId: input.recipientId });
+      if (input.roomId) broadcastGlobal('live:rooms_updated', { roomId: input.roomId });
     }
 
     res.status(result.duplicated ? 200 : 201).json({

@@ -307,23 +307,27 @@ export function BottomSheet({
 }) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', onKey);
-    if (!prefersReducedMotion() && backdropRef.current && sheetRef.current) {
-      gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out' });
-      gsap.fromTo(
-        sheetRef.current,
-        { y: 40, opacity: 0.6 },
-        { y: 0, opacity: 1, duration: 0.34, ease: 'power4.out', clearProps: 'transform' },
-      );
-    }
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || prefersReducedMotion() || !backdropRef.current || !sheetRef.current) return;
+    gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power2.out' });
+    gsap.fromTo(
+      sheetRef.current,
+      { y: 32, opacity: 0.7 },
+      { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform' },
+    );
+  }, [open]);
 
   if (!open) return null;
 

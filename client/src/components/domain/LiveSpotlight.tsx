@@ -4,16 +4,26 @@ import { Eye, Flame, Radio, Swords } from 'lucide-react';
 import type { LiveRoomItem } from '@vtop/shared';
 import { Avatar, Button } from '../ui';
 import { apiRequest } from '../../lib/api';
+import { useSocket } from '../../context/SocketContext';
 
 export function LiveSpotlight() {
   const navigate = useNavigate();
+  const { socket } = useSocket();
   const [rooms, setRooms] = useState<LiveRoomItem[]>([]);
 
   useEffect(() => {
-    apiRequest<{ rooms: LiveRoomItem[] }>('/live')
-      .then((res) => setRooms(res.rooms.slice(0, 4)))
-      .catch(() => {});
-  }, []);
+    const fetchRooms = () => {
+      apiRequest<{ rooms: LiveRoomItem[] }>('/live', { skipDedup: true })
+        .then((res) => setRooms(res.rooms.slice(0, 4)))
+        .catch(() => {});
+    };
+    fetchRooms();
+    if (!socket) return;
+    socket.on('live:rooms_updated', fetchRooms);
+    return () => {
+      socket.off('live:rooms_updated', fetchRooms);
+    };
+  }, [socket]);
 
   return (
     <div className="vtop-elevated rounded-[24px] p-4 sm:p-5 space-y-4">

@@ -6,9 +6,11 @@ import { Avatar, EmptyState, LoadingIndicator, Tabs } from '../components/ui';
 import { CrownBadge } from '../components/domain/CrownBadge';
 import { apiRequest } from '../lib/api';
 import { formatCoins } from '../lib/format';
+import { useSocket } from '../context/SocketContext';
 
 export function RankingsPage() {
   const navigate = useNavigate();
+  const { socket } = useSocket();
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('week');
   const [tab, setTab] = useState<'streamers' | 'pk' | 'creators' | 'supporters'>('streamers');
   const [data, setData] = useState<any>(null);
@@ -20,6 +22,25 @@ export function RankingsPage() {
       .then(setData)
       .finally(() => setLoading(false));
   }, [period]);
+
+  // Realtime rankings updates via Socket.IO
+  useEffect(() => {
+    if (!socket) return;
+    let timer: number | null = null;
+    const onUpdate = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        apiRequest(`/rankings?period=${period}`, { skipDedup: true })
+          .then(setData)
+          .catch(() => {});
+      }, 250);
+    };
+    socket.on('rankings:updated', onUpdate);
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      socket.off('rankings:updated', onUpdate);
+    };
+  }, [socket, period]);
 
   const list =
     tab === 'streamers'
@@ -35,6 +56,9 @@ export function RankingsPage() {
       <div className="vtop-surface px-4 pt-3 pb-2 flex items-center justify-between">
         <h1 className="text-[22px] font-bold flex items-center gap-2">
           <Trophy className="w-6 h-6 text-[#C88B2B]" /> Bảng xếp hạng
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#EAF3E9] text-[#176451] font-extrabold inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#176451] animate-pulse" /> Realtime
+          </span>
         </h1>
         <div className="flex gap-1">
           {(['day', 'week', 'month'] as const).map((p) => (

@@ -5,6 +5,7 @@ import { Avatar, Button, Modal } from '../ui';
 import { CrownBadge } from './CrownBadge';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 
@@ -22,6 +23,7 @@ const NOTE_EMOJIS = ['💬', '☕', '🧋', '🎵', '🔥', '🌿', '🎮', '�
 
 export function NotesBar() {
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const { openChatWithUser } = useChatDock();
   const [notes, setNotes] = useState<UserNoteItem[]>([]);
@@ -43,7 +45,12 @@ export function NotesBar() {
 
   useEffect(() => {
     load();
-  }, []);
+    if (!socket) return;
+    socket.on('notes:updated', load);
+    return () => {
+      socket.off('notes:updated', load);
+    };
+  }, [socket]);
 
   const myNote = notes.find((n) => n.userId === user?.id) || null;
   const otherNotes = notes.filter((n) => n.userId !== user?.id);

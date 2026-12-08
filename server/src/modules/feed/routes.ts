@@ -7,7 +7,7 @@ import { AppError } from '../../middleware/errorHandler.js';
 import { extractHashtags, extractMentions, normalizeVietnamese } from '../../utils/vnNormalize.js';
 import { areFriends, getBlockedUserIds, isBlockedBetween, mapUserSummary } from '../../utils/userMapper.js';
 import { containsBannedWords, createNotification } from '../../utils/audit.js';
-import { emitToUser } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToUser } from '../../realtime/hub.js';
 import { REACTION_TYPES, type CommentItem, type PostItem, type ReactionType } from '@vtop/shared';
 
 export const feedRouter = Router();
@@ -339,7 +339,11 @@ feedRouter.post('/', requireAuth, (req, res, next) => {
     }
 
     const created = db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
-    res.status(201).json({ post: hydratePost(created, req.user!.id) });
+    const hydrated = hydratePost(created, req.user!.id);
+    if (!input.isDraft && input.privacy === 'public') {
+      broadcastGlobal('feed:post_created', { postId: hydrated.id });
+    }
+    res.status(201).json({ post: hydrated });
   } catch (err) {
     next(err);
   }
@@ -417,6 +421,7 @@ feedRouter.delete('/:postId', requireAuth, (req, res, next) => {
       throw new AppError(403, 'Bạn không có quyền xóa bài viết này');
     }
     db.prepare("UPDATE posts SET is_deleted = 1, updated_at = datetime('now') WHERE id = ?").run(String(req.params.postId));
+    broadcastGlobal('feed:post_deleted', { postId: String(req.params.postId) });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -461,7 +466,13 @@ feedRouter.post('/:postId/react', requireAuth, (req, res, next) => {
     }
 
     const updated = db.prepare('SELECT * FROM posts WHERE id = ?').get(post.id);
-    res.json({ post: hydratePost(updated, req.user!.id) });
+    const hydrated = hydratePost(updated, req.user!.id);
+    broadcastGlobal('post:reaction_updated', {
+      postId: hydrated.id,
+      totalReactions: hydrated.totalReactions,
+      reactionCounts: hydrated.reactionCounts,
+    });
+    res.json({ post: hydrated });
   } catch (err) {
     next(err);
   }
@@ -664,6 +675,7 @@ feedRouter.post('/:postId/comments', requireAuth, (req, res, next) => {
     }
 
     const row = db.prepare('SELECT * FROM comments WHERE id = ?').get(id) as any;
+    broadcastGlobal('post:comment_updated', { postId: post.id });
     res.status(201).json({
       comment: {
         id: row.id,
@@ -708,6 +720,8 @@ feedRouter.patch('/comments/:commentId', requireAuth, (req, res, next) => {
     const editCount = (
       db.prepare('SELECT COUNT(*) as c FROM comment_edits WHERE comment_id = ?').get(commentId) as { c: number }
     ).c;
+    const postRow = db.prepare('SELECT post_id FROM comments WHERE id = ?').get(commentId) as { post_id: string } | undefined;
+    if (postRow) broadcastGlobal('post:comment_updated', { postId: postRow.post_id });
     res.json({ ok: true, content, isEdited: editCount > 0, editCount });
   } catch (err) {
     next(err);
@@ -751,6 +765,8 @@ feedRouter.delete('/comments/:commentId', requireAuth, (req, res, next) => {
       throw new AppError(403, 'Bạn không có quyền xóa bình luận này');
     }
     db.prepare('UPDATE comments SET is_deleted = 1 WHERE id = ?').run(String(req.params.commentId));
+    const postRow = db.prepare('SELECT post_id FROM comments WHERE id = ?').get(String(req.params.commentId)) as { post_id: string } | undefined;
+    if (postRow) broadcastGlobal('post:comment_updated', { postId: postRow.post_id });
     res.json({ ok: true });
   } catch (err) {
     next(err);

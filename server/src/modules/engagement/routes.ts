@@ -5,7 +5,7 @@ import { getDb, withTransaction } from '../../db/index.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { mapUserSummary } from '../../utils/userMapper.js';
-import { emitToLiveRoom, getSocketServer } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToLiveRoom, getSocketServer } from '../../realtime/hub.js';
 
 export const engagementRouter = Router();
 
@@ -90,6 +90,7 @@ engagementRouter.put('/notes', requireAuth, (req, res, next) => {
          updated_at = datetime('now')`,
     ).run(req.user!.id, input.content, input.emoji, input.music || null, expiresAt);
 
+    broadcastGlobal('notes:updated', { userId: req.user!.id });
     res.json({ ok: true, content: input.content, emoji: input.emoji, music: input.music || null, expiresAt });
   } catch (err) {
     next(err);
@@ -99,6 +100,7 @@ engagementRouter.put('/notes', requireAuth, (req, res, next) => {
 engagementRouter.delete('/notes', requireAuth, (req, res) => {
   const db = getDb();
   db.prepare('DELETE FROM user_notes WHERE user_id = ?').run(req.user!.id);
+  broadcastGlobal('notes:updated', { userId: req.user!.id });
   res.json({ ok: true });
 });
 
@@ -496,6 +498,11 @@ engagementRouter.post('/envelopes/:id/claim', requireAuth, (req, res, next) => {
       };
     });
 
+    broadcastGlobal('envelope:updated', {
+      envelopeId: result.envelopeId,
+      remainingSlots: result.remainingSlots,
+      remainingCoins: result.remainingCoins,
+    });
     res.json(result);
   } catch (err) {
     next(err);

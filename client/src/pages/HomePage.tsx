@@ -15,6 +15,7 @@ import { PostComposer } from '../components/domain/PostComposer';
 import { ReportSheet } from '../components/domain/ReportSheet';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
 import { useStaggerReveal } from '../lib/gsapMotion';
 
 function getGreeting(): string {
@@ -27,6 +28,7 @@ function getGreeting(): string {
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const [feedMode, setFeedMode] = useState<'latest' | 'recommended'>('latest');
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function HomePage() {
   const [reportPostId, setReportPostId] = useState<string | null>(null);
   const feedRef = useRef<HTMLDivElement>(null);
 
-  useStaggerReveal(feedRef, '[data-testid="post-card"]', [loading, feedMode, posts.length]);
+  useStaggerReveal(feedRef, '[data-testid="post-card"]', [loading, feedMode]);
 
   const loadFeed = async (reset = true) => {
     if (reset) {
@@ -73,6 +75,38 @@ export function HomePage() {
   useEffect(() => {
     loadFeed(true);
   }, [feedMode]);
+
+  // Realtime Feed: live post creation, deletion & reaction count sync
+  useEffect(() => {
+    if (!socket) return;
+    const onDeleted = (p: { postId: string }) => {
+      setPosts((prev) => prev.filter((item) => item.id !== p.postId));
+    };
+    const onCreated = () => {
+      apiRequest<{ posts: PostItem[]; nextCursor: string | null }>(`/feed?mode=${feedMode}&limit=15`, {
+        skipDedup: true,
+      })
+        .then((res) => setPosts(res.posts))
+        .catch(() => {});
+    };
+    const onReaction = (p: { postId: string; totalReactions: number; reactionCounts: Record<string, number> }) => {
+      setPosts((prev) =>
+        prev.map((item) =>
+          item.id === p.postId
+            ? { ...item, totalReactions: p.totalReactions, reactionCounts: p.reactionCounts as any }
+            : item,
+        ),
+      );
+    };
+    socket.on('feed:post_deleted', onDeleted);
+    socket.on('feed:post_created', onCreated);
+    socket.on('post:reaction_updated', onReaction);
+    return () => {
+      socket.off('feed:post_deleted', onDeleted);
+      socket.off('feed:post_created', onCreated);
+      socket.off('post:reaction_updated', onReaction);
+    };
+  }, [socket, feedMode]);
 
   const firstName = user?.displayName?.split(' ').slice(-1)[0] || 'bạn';
 

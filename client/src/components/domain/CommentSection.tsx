@@ -6,6 +6,7 @@ import { CrownBadge } from './CrownBadge';
 import { apiRequest } from '../../lib/api';
 import { formatRelativeTime } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 
 interface CommentHistoryPayload {
@@ -24,6 +25,7 @@ export function CommentSection({
   onCountChange?: (count: number) => void;
 }) {
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,15 @@ export function CommentSection({
 
   useEffect(() => {
     load();
-  }, [postId]);
+    if (!socket) return;
+    const onCommentUpdate = (p: { postId: string }) => {
+      if (p.postId === postId) load();
+    };
+    socket.on('post:comment_updated', onCommentUpdate);
+    return () => {
+      socket.off('post:comment_updated', onCommentUpdate);
+    };
+  }, [postId, socket]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

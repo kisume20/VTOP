@@ -1,5 +1,5 @@
 import { getDb } from '../db/index.js';
-import { emitToLiveRoom, emitToUser } from './hub.js';
+import { broadcastGlobal, emitToLiveRoom, emitToUser } from './hub.js';
 import { mapUserSummary } from '../utils/userMapper.js';
 import type { PkBattleState, PkMode, PkState } from '@vtop/shared';
 
@@ -108,6 +108,10 @@ export function broadcastPkState(pkId: string): PkBattleState | null {
   emitToLiveRoom(snap.teamB.roomId, 'pk:state', snap);
   emitToUser(snap.teamA.host.id, 'pk:state', snap);
   emitToUser(snap.teamB.host.id, 'pk:state', snap);
+  if (snap.state === 'COMPLETED' || snap.state === 'RUNNING') {
+    broadcastGlobal('rankings:updated', { reason: 'pk', pkId: snap.id });
+    broadcastGlobal('live:rooms_updated', { reason: 'pk', pkId: snap.id });
+  }
   return snap;
 }
 

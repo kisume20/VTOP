@@ -5,6 +5,7 @@ import type { UserProfile } from '@vtop/shared';
 import { Avatar, Button } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 import { useStaggerReveal } from '../../lib/gsapMotion';
@@ -12,6 +13,7 @@ import { useStaggerReveal } from '../../lib/gsapMotion';
 export function DiscoverySidebar() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const { openChatWithUser } = useChatDock();
   const [rankings, setRankings] = useState<any>(null);
@@ -21,9 +23,11 @@ export function DiscoverySidebar() {
   const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    apiRequest('/rankings?period=week')
-      .then(setRankings)
-      .catch(() => {});
+    const loadRank = () =>
+      apiRequest('/rankings?period=week', { skipDedup: true })
+        .then(setRankings)
+        .catch(() => {});
+    loadRank();
     if (user) {
       apiRequest<{ users: UserProfile[] }>('/users/friends/suggestions')
         .then((r) => setSuggestions(r.users.slice(0, 3)))
@@ -32,9 +36,14 @@ export function DiscoverySidebar() {
         .then((r) => setFriends(r.friends.slice(0, 5)))
         .catch(() => {});
     }
-  }, [user?.id]);
+    if (!socket) return;
+    socket.on('rankings:updated', loadRank);
+    return () => {
+      socket.off('rankings:updated', loadRank);
+    };
+  }, [user?.id, socket]);
 
-  useStaggerReveal(asideRef, '.vtop-side-card', [Boolean(rankings), suggestions.length]);
+  useStaggerReveal(asideRef, '.vtop-side-card', []);
 
   const quickAddFriend = async (targetId: string) => {
     try {

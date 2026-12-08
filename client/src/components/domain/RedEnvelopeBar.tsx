@@ -68,9 +68,22 @@ export function RedEnvelopeBar({
       setEnvelopes((prev) => (prev.some((x) => x.id === env.id) ? prev : [env, ...prev]));
       showToast(`🧧 ${env.sender.displayName} vừa thả Lì Xì ${env.totalCoins} Coin!`, 'info');
     };
+    const onUpdated = (p: { envelopeId: string; remainingSlots: number; remainingCoins: number }) => {
+      setEnvelopes((prev) =>
+        prev
+          .map((x) =>
+            x.id === p.envelopeId
+              ? { ...x, remainingSlots: p.remainingSlots, remainingCoins: p.remainingCoins }
+              : x,
+          )
+          .filter((x) => x.remainingSlots > 0 || x.claimedByMe),
+      );
+    };
     socket.on('envelope:new', onNew);
+    socket.on('envelope:updated', onUpdated);
     return () => {
       socket.off('envelope:new', onNew);
+      socket.off('envelope:updated', onUpdated);
     };
   }, [socket, scopeType, scopeId]);
 

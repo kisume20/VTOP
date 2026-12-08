@@ -6,11 +6,13 @@ import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Switch, Tabs } from '../components/ui';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useSocket } from '../context/SocketContext';
 import { useToast } from '../context/ToastContext';
 
 export function LivePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const { showToast } = useToast();
   const [tab, setTab] = useState<'live' | 'pk'>('live');
   const [category, setCategory] = useState<string>('Tất cả');
@@ -24,8 +26,8 @@ export function LivePage() {
   const [followerOnly, setFollowerOnly] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [liveRes, pkRes] = await Promise.all([
         apiRequest<{ rooms: LiveRoomItem[] }>(`/live?category=${encodeURIComponent(category)}`, { skipDedup: true }),
@@ -34,13 +36,30 @@ export function LivePage() {
       setRooms(liveRes.rooms);
       setPkHistory(pkRes.battles);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    load(false);
   }, [category]);
+
+  // Realtime LIVE & PK room updates
+  useEffect(() => {
+    if (!socket) return;
+    let timer: number | null = null;
+    const onRoomsUpdate = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(true), 250);
+    };
+    socket.on('live:rooms_updated', onRoomsUpdate);
+    socket.on('rankings:updated', onRoomsUpdate);
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      socket.off('live:rooms_updated', onRoomsUpdate);
+      socket.off('rankings:updated', onRoomsUpdate);
+    };
+  }, [socket, category]);
 
   const startLive = async () => {
     if (!title.trim()) {

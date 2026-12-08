@@ -13,7 +13,7 @@ import {
   type UserRow,
 } from '../../utils/userMapper.js';
 import { createNotification } from '../../utils/audit.js';
-import { emitToUser } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToUser } from '../../realtime/hub.js';
 
 export const usersRouter = Router();
 
@@ -151,6 +151,7 @@ usersRouter.post('/me/crown/enhance', requireAuth, (req, res, next) => {
       };
     });
 
+    if (result.succeeded) broadcastGlobal('rankings:updated', { reason: 'crown', userId: me });
     res.json(result);
   } catch (err) {
     next(err);

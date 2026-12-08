@@ -25,6 +25,10 @@ export function emitToLiveRoom(roomId: string, event: string, payload: unknown):
   ioInstance?.to(`live:${roomId}`).emit(event, payload);
 }
 
+export function broadcastGlobal(event: string, payload: unknown): void {
+  ioInstance?.emit(event, payload);
+}
+
 export function getRealViewerCount(roomId: string): number {
   const map = liveRoomViewers.get(roomId);
   if (!map) return 0;

@@ -8,7 +8,7 @@ import { config } from '../../config.js';
 import { normalizeVietnamese } from '../../utils/vnNormalize.js';
 import { mapUserSummary } from '../../utils/userMapper.js';
 import { containsBannedWords, createNotification } from '../../utils/audit.js';
-import { emitToLiveRoom, emitToUser, getRealViewerCount } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToLiveRoom, emitToUser, getRealViewerCount } from '../../realtime/hub.js';
 import { finishPkBattle, getPkStateSnapshot } from '../../realtime/pkEngine.js';
 import type { LiveRoomItem } from '@vtop/shared';
 
@@ -144,7 +144,9 @@ liveRouter.post('/', requireAuth, (req, res, next) => {
     }
 
     const row = db.prepare('SELECT * FROM live_rooms WHERE id = ?').get(id);
-    res.status(201).json({ room: hydrateLiveRoom(row) });
+    const hydratedRoom = hydrateLiveRoom(row);
+    broadcastGlobal('live:rooms_updated', { action: 'created', roomId: id });
+    res.status(201).json({ room: hydratedRoom });
   } catch (err) {
     next(err);
   }
@@ -493,6 +495,7 @@ liveRouter.post('/:roomId/end', requireAuth, (req, res, next) => {
     const updated = db.prepare('SELECT * FROM live_rooms WHERE id = ?').get(room.id);
     const hydrated = hydrateLiveRoom(updated);
     emitToLiveRoom(room.id, 'live:ended', { roomId: room.id, stats: hydrated });
+    broadcastGlobal('live:rooms_updated', { action: 'ended', roomId: room.id });
     res.json({ room: hydrated });
   } catch (err) {
     next(err);
