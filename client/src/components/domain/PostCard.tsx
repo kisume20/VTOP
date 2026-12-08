@@ -7,6 +7,7 @@ import {
   Globe,
   Link2,
   Lock,
+  MessageCircle,
   MessageSquare,
   MoreHorizontal,
   Pin,
@@ -22,12 +23,14 @@ import {
   REACTION_TYPES,
   type PostItem,
   type ReactionType,
+  type UserSummary,
 } from '@vtop/shared';
-import { Avatar, BottomSheet } from '../ui';
+import { Avatar, BottomSheet, Button, LoadingIndicator } from '../ui';
 import { formatRelativeTime } from '../../lib/format';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useChatDock } from '../../context/ChatDockContext';
 import { CommentSection } from './CommentSection';
 import { animateDoubleTapHeart, animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
 
@@ -80,8 +83,29 @@ export function PostCard({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { openChatWithUser } = useChatDock();
   const [showReactions, setShowReactions] = useState(false);
+  const [showReactorsSheet, setShowReactorsSheet] = useState(false);
+  const [reactorsLoading, setReactorsLoading] = useState(false);
+  const [reactorsFilter, setReactorsFilter] = useState<'all' | ReactionType>('all');
+  const [reactors, setReactors] = useState<Array<{ reaction: ReactionType; createdAt: string; user: UserSummary }>>([]);
   const [showMenu, setShowMenu] = useState(false);
+
+  const openReactors = async () => {
+    setShowReactorsSheet(true);
+    setReactorsFilter('all');
+    setReactorsLoading(true);
+    try {
+      const res = await apiRequest<{
+        reactions: Array<{ reaction: ReactionType; createdAt: string; user: UserSummary }>;
+      }>(`/posts/${localPost.id}/reactions`, { skipDedup: true });
+      setReactors(res.reactions);
+    } catch {
+      setReactors([]);
+    } finally {
+      setReactorsLoading(false);
+    }
+  };
   const [showComments, setShowComments] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [localPost, setLocalPost] = useState(post);
@@ -384,15 +408,19 @@ export function PostCard({
       <div className="flex items-center justify-between px-3.5 py-2 text-[14px] vtop-muted">
         <div className="flex items-center gap-1">
           {localPost.totalReactions > 0 && (
-            <>
+            <button
+              type="button"
+              onClick={openReactors}
+              className="inline-flex items-center gap-1.5 hover:underline hover:text-[var(--vtop-text)] cursor-pointer transition-colors"
+            >
               <span>
                 {REACTION_TYPES.filter((t) => localPost.reactionCounts[t] > 0)
                   .slice(0, 3)
                   .map((t) => REACTION_META[t].emoji)
                   .join('')}
               </span>
-              <span>{localPost.totalReactions}</span>
-            </>
+              <span className="font-semibold">{localPost.totalReactions}</span>
+            </button>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -572,6 +600,91 @@ export function PostCard({
           postId={localPost.id}
           onCountChange={(count) => setLocalPost((p) => ({ ...p, commentsCount: count }))}
         />
+      </BottomSheet>
+
+      {/* Reactors Viewer BottomSheet (Who reacted to this post) */}
+      <BottomSheet
+        open={showReactorsSheet}
+        onClose={() => setShowReactorsSheet(false)}
+        title={`Cảm xúc (${localPost.totalReactions})`}
+      >
+        <div className="space-y-3">
+          {/* Reaction Type Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button
+              type="button"
+              onClick={() => setReactorsFilter('all')}
+              className={`shrink-0 px-3 min-h-[36px] rounded-full text-[13px] font-bold cursor-pointer ${
+                reactorsFilter === 'all' ? 'bg-[#FF2E5B] text-white' : 'vtop-surface-2'
+              }`}
+            >
+              Tất cả ({reactors.length})
+            </button>
+            {REACTION_TYPES.filter((t) => reactors.some((r) => r.reaction === t)).map((t) => {
+              const cnt = reactors.filter((r) => r.reaction === t).length;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setReactorsFilter(t)}
+                  className={`shrink-0 px-3 min-h-[36px] rounded-full text-[13px] font-bold cursor-pointer inline-flex items-center gap-1 ${
+                    reactorsFilter === t ? 'bg-[#FF2E5B] text-white' : 'vtop-surface-2'
+                  }`}
+                >
+                  <span>{REACTION_META[t].emoji}</span>
+                  <span>{cnt}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {reactorsLoading ? (
+            <LoadingIndicator />
+          ) : (
+            <div className="divide-y vtop-border">
+              {reactors
+                .filter((r) => reactorsFilter === 'all' || r.reaction === reactorsFilter)
+                .map((r) => (
+                  <div key={`${r.user.id}-${r.reaction}`} className="py-2.5 flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowReactorsSheet(false);
+                        navigate(`/profile/${r.user.username}`);
+                      }}
+                      className="flex items-center gap-3 min-w-0 text-left cursor-pointer"
+                    >
+                      <div className="relative">
+                        <Avatar src={r.user.avatarUrl} name={r.user.displayName} size="md" verified={r.user.verified} />
+                        <span className="absolute -bottom-1 -right-1 text-[15px] leading-none bg-[var(--vtop-surface)] rounded-full p-0.5">
+                          {REACTION_META[r.reaction].emoji}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[15px] font-bold truncate">{r.user.displayName}</div>
+                        <div className="text-[12px] vtop-muted truncate">
+                          @{r.user.username} · {REACTION_META[r.reaction].label}
+                        </div>
+                      </div>
+                    </button>
+
+                    {user && user.id !== r.user.id && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setShowReactorsSheet(false);
+                          openChatWithUser(r.user.id);
+                        }}
+                      >
+                        <MessageCircle className="w-4 h-4" /> Nhắn tin
+                      </Button>
+                    )}
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
       </BottomSheet>
     </article>
   );

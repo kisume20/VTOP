@@ -467,6 +467,42 @@ feedRouter.post('/:postId/react', requireAuth, (req, res, next) => {
   }
 });
 
+// List users who reacted to a post (Facebook-style Reactions viewer)
+feedRouter.get('/:postId/reactions', optionalAuth, (req, res, next) => {
+  try {
+    const db = getDb();
+    const postId = String(req.params.postId);
+    const post = db.prepare('SELECT * FROM posts WHERE id = ? AND is_deleted = 0').get(postId);
+    if (!post || !canViewPost(post, req.user?.id)) {
+      throw new AppError(404, 'Không tìm thấy bài viết');
+    }
+
+    const blocked = getBlockedUserIds(req.user?.id);
+    const rows = db
+      .prepare(
+        `SELECT pr.reaction_type, pr.created_at, u.id, u.username, u.display_name, u.avatar_url, u.verified, u.role, u.user_level, u.creator_level, u.show_online_status, u.last_seen_at
+         FROM post_reactions pr
+         JOIN users u ON u.id = pr.user_id
+         WHERE pr.post_id = ?
+         ORDER BY pr.created_at DESC
+         LIMIT 200`,
+      )
+      .all(postId) as any[];
+
+    const reactions = rows
+      .filter((r) => !blocked.includes(r.id))
+      .map((r) => ({
+        reaction: r.reaction_type as ReactionType,
+        createdAt: r.created_at,
+        user: mapUserSummary(r),
+      }));
+
+    res.json({ reactions });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Poll Vote
 feedRouter.post('/:postId/poll/vote', requireAuth, (req, res, next) => {
   try {
