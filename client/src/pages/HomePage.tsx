@@ -36,7 +36,12 @@ export function HomePage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [softRefreshing, setSoftRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
+  const pullStartYRef = useRef<number | null>(null);
+  const wheelOverscrollRef = useRef<number>(0);
+  const lastOverscrollRefreshRef = useRef<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
@@ -86,6 +91,108 @@ export function HomePage() {
     loadFeed(true);
   }, [feedMode]);
 
+  // Facebook-style soft feed refresh when clicking VTOP logo or Home icon while on '/'
+  useEffect(() => {
+    const onSoftRefresh = async () => {
+      if (softRefreshing) return;
+      setSoftRefreshing(true);
+      const started = Date.now();
+      try {
+        const res = await apiRequest<{ posts: PostItem[]; nextCursor: string | null }>(
+          `/feed?mode=${feedMode}&limit=15`,
+          { skipDedup: true },
+        );
+        const elapsed = Date.now() - started;
+        if (elapsed < 420) {
+          await new Promise((r) => setTimeout(r, 420 - elapsed));
+        }
+        setPosts(res.posts);
+        setNextCursor(res.nextCursor);
+      } catch {
+        // ignore transient error
+      } finally {
+        setSoftRefreshing(false);
+      }
+    };
+    window.addEventListener('vtop:refresh-feed', onSoftRefresh);
+    return () => window.removeEventListener('vtop:refresh-feed', onSoftRefresh);
+  }, [feedMode, softRefreshing]);
+
+  // Pull-to-Refresh (Mobile Touch pull-down at top + Desktop Wheel overscroll at top)
+  useEffect(() => {
+    const THRESHOLD = 56;
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.scrollY <= 2 && !softRefreshing) {
+        pullStartYRef.current = e.touches[0].clientY;
+      } else {
+        pullStartYRef.current = null;
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (pullStartYRef.current === null || softRefreshing) return;
+      if (window.scrollY > 2) {
+        pullStartYRef.current = null;
+        setPullDistance(0);
+        return;
+      }
+      const dy = e.touches[0].clientY - pullStartYRef.current;
+      if (dy > 0) {
+        const damped = Math.min(84, Math.round(dy * 0.45));
+        setPullDistance(damped);
+      } else {
+        setPullDistance(0);
+      }
+    };
+    const onTouchEnd = () => {
+      if (pullStartYRef.current === null) return;
+      pullStartYRef.current = null;
+      setPullDistance((current) => {
+        if (current >= THRESHOLD && !softRefreshing) {
+          window.dispatchEvent(new CustomEvent('vtop:refresh-feed'));
+        }
+        return 0;
+      });
+    };
+
+    // Desktop trackpad / mouse-wheel overscroll up while already at top of page
+    let wheelResetTimer: ReturnType<typeof setTimeout> | null = null;
+    const onWheel = (e: WheelEvent) => {
+      if (softRefreshing) return;
+      if (window.scrollY <= 0 && e.deltaY < -24) {
+        wheelOverscrollRef.current += Math.abs(e.deltaY);
+        const visualPull = Math.min(72, Math.round(wheelOverscrollRef.current * 0.28));
+        setPullDistance(visualPull);
+        if (wheelResetTimer) clearTimeout(wheelResetTimer);
+        if (wheelOverscrollRef.current >= 220 && Date.now() - lastOverscrollRefreshRef.current > 2500) {
+          lastOverscrollRefreshRef.current = Date.now();
+          wheelOverscrollRef.current = 0;
+          setPullDistance(0);
+          window.dispatchEvent(new CustomEvent('vtop:refresh-feed'));
+          return;
+        }
+        wheelResetTimer = setTimeout(() => {
+          wheelOverscrollRef.current = 0;
+          setPullDistance(0);
+        }, 320);
+      } else if (e.deltaY > 0) {
+        wheelOverscrollRef.current = 0;
+        setPullDistance(0);
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      if (wheelResetTimer) clearTimeout(wheelResetTimer);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, [softRefreshing]);
+
   // Realtime Feed: live post creation, deletion & reaction count sync
   useEffect(() => {
     if (!socket) return;
@@ -126,7 +233,31 @@ export function HomePage() {
     <AppShell>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 lg:items-start pt-4">
         {/* Main Feed Column */}
-        <div className="min-w-0 space-y-4">
+        <div
+          className={`min-w-0 space-y-4 transition-all duration-200 ${
+            softRefreshing ? 'opacity-80' : ''
+          }`}
+          style={pullDistance > 0 && !softRefreshing ? { transform: `translateY(${Math.min(pullDistance, 56)}px)` } : undefined}
+        >
+          {/* Facebook-style Pull-to-Refresh & Soft Feed Refresh Indicator (Zero Browser Reload) */}
+          {(softRefreshing || pullDistance > 8) && (
+            <div
+              data-testid="feed-soft-refresh"
+              className="mx-3 sm:mx-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-[#EAF3E9] dark:bg-[#173026] text-[#176451] dark:text-[#8FE3C4] text-[13px] font-bold shadow-sm animate-vtop-fade"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${softRefreshing ? 'animate-spin' : ''}`}
+                style={!softRefreshing ? { transform: `rotate(${pullDistance * 4}deg)` } : undefined}
+              />
+              <span>
+                {softRefreshing
+                  ? 'Đang làm mới bảng tin...'
+                  : pullDistance >= 56
+                    ? 'Thả ra để làm mới bảng tin'
+                    : 'Kéo xuống để làm mới bảng tin'}
+              </span>
+            </div>
+          )}
           {/* VTOP Greeting Banner + "Tìm bạn quanh đây" (from VTOP_GUI_BAN) */}
           <div className="px-4 sm:px-0 flex flex-wrap items-center justify-between gap-3">
             <div>

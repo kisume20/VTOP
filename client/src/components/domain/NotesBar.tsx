@@ -45,10 +45,12 @@ export function NotesBar() {
 
   useEffect(() => {
     load();
-    if (!socket) return;
-    socket.on('notes:updated', load);
+    const onRefresh = () => load();
+    window.addEventListener('vtop:refresh-feed', onRefresh);
+    if (socket) socket.on('notes:updated', load);
     return () => {
-      socket.off('notes:updated', load);
+      window.removeEventListener('vtop:refresh-feed', onRefresh);
+      if (socket) socket.off('notes:updated', load);
     };
   }, [socket]);
 

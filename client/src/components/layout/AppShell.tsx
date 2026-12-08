@@ -162,6 +162,15 @@ export function AppShell({
     setMsgMenuOpen((v) => !v);
   };
 
+  const handleNavClick = (targetPath: string) => {
+    if (targetPath === '/' && pathname === '/') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.dispatchEvent(new CustomEvent('vtop:refresh-feed'));
+      return;
+    }
+    navigate(targetPath);
+  };
+
   const mainRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -305,7 +314,7 @@ export function AppShell({
                 type="button"
                 onClick={(e) => {
                   animatePop(e.currentTarget, 1.06);
-                  navigate('/');
+                  handleNavClick('/');
                 }}
                 className="flex items-center gap-2.5 cursor-pointer min-h-[44px] shrink-0"
                 aria-label="VTOP Trang chủ"
@@ -402,7 +411,7 @@ export function AppShell({
                     type="button"
                     title={t.label}
                     aria-label={t.label}
-                    onClick={() => navigate(t.path)}
+                    onClick={() => handleNavClick(t.path)}
                     className={`relative flex-1 h-[48px] max-w-[88px] rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
                       active
                         ? 'text-[#176451] dark:text-[#8FE3C4]'
@@ -650,7 +659,7 @@ export function AppShell({
                   type="button"
                   onClick={(e) => {
                     animatePop(e.currentTarget.querySelector('svg'), 1.2);
-                    navigate(tab.path);
+                    handleNavClick(tab.path);
                   }}
                   aria-current={active ? 'page' : undefined}
                   className={`flex-1 flex flex-col items-center justify-center gap-0.5 h-[48px] rounded-[26px] cursor-pointer transition-colors ${

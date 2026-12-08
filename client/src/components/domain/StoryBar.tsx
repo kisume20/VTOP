@@ -33,6 +33,9 @@ export function StoryBar() {
 
   useEffect(() => {
     load();
+    const onRefresh = () => load();
+    window.addEventListener('vtop:refresh-feed', onRefresh);
+    return () => window.removeEventListener('vtop:refresh-feed', onRefresh);
   }, []);
 
   useEffect(() => {
