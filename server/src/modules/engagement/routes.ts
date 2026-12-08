@@ -5,7 +5,8 @@ import { getDb, withTransaction } from '../../db/index.js';
 import { optionalAuth, requireAuth } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { mapUserSummary } from '../../utils/userMapper.js';
-import { broadcastGlobal, emitToLiveRoom, getSocketServer } from '../../realtime/hub.js';
+import { broadcastGlobal, emitToLiveRoom, emitToUser, getSocketServer } from '../../realtime/hub.js';
+import { createNotification } from '../../utils/audit.js';
 
 export const engagementRouter = Router();
 
@@ -503,6 +504,151 @@ engagementRouter.post('/envelopes/:id/claim', requireAuth, (req, res, next) => {
       remainingSlots: result.remainingSlots,
       remainingCoins: result.remainingCoins,
     });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =========================================================
+// 4. HỘP MÙ QUÀ TẶNG (MYSTERY BOX 🎁 — x1, x2, x5, x10, x50)
+// =========================================================
+engagementRouter.post('/mystery-box', requireAuth, (req, res, next) => {
+  try {
+    const input = z
+      .object({
+        roomId: z.string().min(1),
+        recipientId: z.string().min(1),
+      })
+      .parse(req.body);
+
+    const me = req.user!.id;
+    const cost = 50;
+
+    const result = withTransaction((db) => {
+      const sender = db.prepare('SELECT id, display_name, coin_balance FROM users WHERE id = ?').get(me) as any;
+      if (!sender || sender.coin_balance < cost) {
+        throw new AppError(400, 'Cần 50 VTOP Coin để mở Hộp Mù quà tặng');
+      }
+
+      // Weighted lucky multiplier roll
+      const roll = Math.random() * 100;
+      const multiplier = roll < 2 ? 50 : roll < 10 ? 10 : roll < 28 ? 5 : roll < 60 ? 2 : 1;
+      const pkPoints = cost * multiplier;
+      const nextBalance = sender.coin_balance - cost;
+
+      db.prepare('UPDATE users SET coin_balance = ? WHERE id = ?').run(nextBalance, me);
+      db.prepare('UPDATE users SET creator_earnings_coins = creator_earnings_coins + ? WHERE id = ?').run(
+        cost,
+        input.recipientId,
+      );
+      db.prepare('UPDATE live_rooms SET total_gift_coins = total_gift_coins + ? WHERE id = ?').run(
+        pkPoints,
+        input.roomId,
+      );
+
+      db.prepare(
+        `INSERT INTO wallet_ledger (id, user_id, entry_type, amount_coins, balance_after, reference_type, reference_id, description)
+         VALUES (?, ?, 'debit', ?, ?, 'mystery_box', ?, ?)`,
+      ).run(uuid(), me, -cost, nextBalance, input.roomId, `Mở Hộp Mù 🎁 nổ ×${multiplier} (+${pkPoints} điểm)`);
+
+      return {
+        senderName: sender.display_name,
+        costCoins: cost,
+        multiplier,
+        pkPoints,
+        coinBalance: nextBalance,
+        isJackpot: multiplier >= 10,
+      };
+    });
+
+    emitToLiveRoom(input.roomId, 'live:mystery_box', result);
+    broadcastGlobal('rankings:updated', { reason: 'mystery_box', roomId: input.roomId });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =========================================================
+// 5. VẪY TAY / CHỌC BẠN BÈ (WAVE / POKE 👋)
+// =========================================================
+engagementRouter.post('/wave/:targetUserId', requireAuth, (req, res, next) => {
+  try {
+    const me = req.user!.id;
+    const targetId = String(req.params.targetUserId);
+    if (me === targetId) throw new AppError(400, 'Không thể tự vẫy tay với chính mình');
+
+    const db = getDb();
+    const sender = db.prepare('SELECT display_name, username FROM users WHERE id = ?').get(me) as any;
+    const target = db.prepare('SELECT id, display_name FROM users WHERE id = ?').get(targetId) as any;
+    if (!target) throw new AppError(404, 'Không tìm thấy người dùng');
+
+    const nid = createNotification({
+      userId: targetId,
+      actorId: me,
+      type: 'wave',
+      title: `${sender.display_name} vừa vẫy tay chào bạn! 👋`,
+      body: 'Nhấn để mở trang cá nhân hoặc nhắn tin làm quen ngay.',
+      linkUrl: `/profile/${sender.username}`,
+    });
+    if (nid) emitToUser(targetId, 'notification:new', { id: nid });
+    emitToUser(targetId, 'wave:received', {
+      fromUserId: me,
+      fromName: sender.display_name,
+      fromUsername: sender.username,
+    });
+
+    res.json({ ok: true, targetName: target.display_name });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =========================================================
+// 6. CỬA HÀNG KHUNG AVATAR (AVATAR FRAME SHOP ✨)
+// =========================================================
+const AVATAR_FRAMES = [
+  { id: 'none', name: 'Mặc định', price: 0 },
+  { id: 'emerald', name: 'Ngọc Lục Bảo', price: 0 },
+  { id: 'gold', name: 'Vàng Hoàng Gia', price: 100 },
+  { id: 'pink', name: 'Hồng Lấp Lánh', price: 150 },
+  { id: 'diamond', name: 'Kim Cương VTOP', price: 300 },
+];
+
+engagementRouter.get('/frames', requireAuth, (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT avatar_frame FROM users WHERE id = ?').get(req.user!.id) as
+    | { avatar_frame?: string }
+    | undefined;
+  res.json({ currentFrame: row?.avatar_frame || 'none', frames: AVATAR_FRAMES });
+});
+
+engagementRouter.post('/frames/equip', requireAuth, (req, res, next) => {
+  try {
+    const frameId = z.enum(['none', 'emerald', 'gold', 'pink', 'diamond']).parse(req.body?.frameId);
+    const frame = AVATAR_FRAMES.find((f) => f.id === frameId)!;
+    const me = req.user!.id;
+
+    const result = withTransaction((db) => {
+      const u = db.prepare('SELECT coin_balance, avatar_frame FROM users WHERE id = ?').get(me) as any;
+      if (u.avatar_frame === frameId) {
+        return { frameId, coinBalance: u.coin_balance, charged: 0 };
+      }
+      if (frame.price > 0 && u.coin_balance < frame.price) {
+        throw new AppError(400, `Cần ${frame.price} VTOP Coin để trang bị khung ${frame.name}`);
+      }
+      const nextBalance = u.coin_balance - frame.price;
+      db.prepare('UPDATE users SET avatar_frame = ?, coin_balance = ? WHERE id = ?').run(frameId, nextBalance, me);
+      if (frame.price > 0) {
+        db.prepare(
+          `INSERT INTO wallet_ledger (id, user_id, entry_type, amount_coins, balance_after, reference_type, reference_id, description)
+           VALUES (?, ?, 'debit', ?, ?, 'avatar_frame', ?, ?)`,
+        ).run(uuid(), me, -frame.price, nextBalance, frameId, `Trang bị khung Avatar: ${frame.name}`);
+      }
+      return { frameId, coinBalance: nextBalance, charged: frame.price };
+    });
+
     res.json(result);
   } catch (err) {
     next(err);

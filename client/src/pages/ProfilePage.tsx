@@ -20,6 +20,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { Avatar, BottomSheet, Button, EmptyState, Input, LoadingIndicator, Tabs, TextArea } from '../components/ui';
 import { PostCard } from '../components/domain/PostCard';
 import { CrownBadge, CrownForgeModal } from '../components/domain/CrownBadge';
+import { AvatarFrameModal, FRAME_STYLES } from '../components/domain/AvatarFrameModal';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -40,6 +41,8 @@ export function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [crownForgeOpen, setCrownForgeOpen] = useState(false);
+  const [frameShopOpen, setFrameShopOpen] = useState(false);
+  const [activeFrame, setActiveFrame] = useState<string>('none');
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -98,6 +101,11 @@ export function ProfilePage() {
           setCrownForgeOpen(false);
           load();
         }}
+      />
+      <AvatarFrameModal
+        open={frameShopOpen}
+        onClose={() => setFrameShopOpen(false)}
+        onEquipped={(frameId) => setActiveFrame(frameId)}
       />
     </AppShell>
     );
@@ -180,7 +188,7 @@ export function ProfilePage() {
                     name={profile.displayName}
                     size="xl"
                     verified={profile.verified}
-                    className="ring-4 ring-[var(--vtop-surface)] rounded-full"
+                    className={`${FRAME_STYLES[activeFrame] || FRAME_STYLES.none} rounded-full`}
                   />
                   {isMe && (
                     <label className="absolute bottom-0 right-0 w-9 h-9 rounded-full vtop-surface-2 border vtop-border flex items-center justify-center cursor-pointer">
@@ -241,6 +249,9 @@ export function ProfilePage() {
                       </Button>
                       <Button variant="secondary" onClick={() => setCrownForgeOpen(true)}>
                         ♛ Vương Miện +{user?.crownLevel || 0}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setFrameShopOpen(true)}>
+                        ✨ Khung Avatar
                       </Button>
                       <Button variant="secondary" onClick={() => navigate('/wallet')}>
                         <Coins className="w-4 h-4 text-[#C88B2B]" /> {formatCoins(user?.coinBalance || 0)}
@@ -381,6 +392,11 @@ export function ProfilePage() {
           setCrownForgeOpen(false);
           load();
         }}
+      />
+      <AvatarFrameModal
+        open={frameShopOpen}
+        onClose={() => setFrameShopOpen(false)}
+        onEquipped={(frameId) => setActiveFrame(frameId)}
       />
     </AppShell>
   );

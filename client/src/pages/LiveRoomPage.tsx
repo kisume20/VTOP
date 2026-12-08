@@ -24,6 +24,7 @@ import { Avatar, BottomSheet, Button, Input, LoadingIndicator } from '../compone
 import { PKProgressBar } from '../components/domain/PKProgressBar';
 import { CrownBadge } from '../components/domain/CrownBadge';
 import { RedEnvelopeBar } from '../components/domain/RedEnvelopeBar';
+import { MysteryBoxButton, PkDareWheelModal } from '../components/domain/LiveExtras';
 import { GiftPanel } from '../components/domain/GiftPanel';
 import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -83,6 +84,7 @@ export function LiveRoomPage() {
   const [loading, setLoading] = useState(true);
   const [chatText, setChatText] = useState('');
   const [giftOpen, setGiftOpen] = useState(false);
+  const [showDareWheel, setShowDareWheel] = useState(false);
   const [giftTarget, setGiftTarget] = useState<{ id: string; name: string } | null>(null);
   const [hearts, setHearts] = useState<number[]>([]);
   const [giftBanners, setGiftBanners] = useState<GiftBanner[]>([]);
@@ -545,7 +547,19 @@ export function LiveRoomPage() {
     return (
       <AppShell hideHeader hideBottomNav>
         <LoadingIndicator label="Đang vào phòng LIVE..." />
-      </AppShell>
+        <PkDareWheelModal
+        open={showDareWheel}
+        onClose={() => setShowDareWheel(false)}
+        onResult={(dare) => {
+          if (room && user) {
+            apiRequest(`/live/${room.id}/comments`, {
+              method: 'POST',
+              body: JSON.stringify({ content: `🎡 Kết quả Vòng Quay Hình Phạt PK: ${dare}` }),
+            }).catch(() => {});
+          }
+        }}
+      />
+    </AppShell>
     );
   }
 
@@ -810,10 +824,18 @@ export function LiveRoomPage() {
           </div>
         )}
 
-        {/* Live Red Envelope Bar (Lì Xì Mưa Coin) */}
+        {/* Live Red Envelope + Mystery Box + PK Dare Wheel Bar */}
         {room && (
-          <div className="px-3 py-1.5 bg-black/55 border-t border-white/10">
+          <div className="px-3 py-1.5 bg-black/55 border-t border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
             <RedEnvelopeBar scopeType="live" scopeId={room.id} compact />
+            <MysteryBoxButton roomId={room.id} recipientId={room.host.id} />
+            <button
+              type="button"
+              onClick={() => setShowDareWheel(true)}
+              className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#176451] text-white text-[12px] font-extrabold shadow cursor-pointer pressable"
+            >
+              🎡 Hình phạt PK
+            </button>
           </div>
         )}
 
@@ -1119,6 +1141,18 @@ export function LiveRoomPage() {
         recipientId={giftTarget?.id || room.host.id}
         recipientName={giftTarget?.name || room.host.displayName}
         roomId={room.id}
+      />
+      <PkDareWheelModal
+        open={showDareWheel}
+        onClose={() => setShowDareWheel(false)}
+        onResult={(dare) => {
+          if (room && user) {
+            apiRequest(`/live/${room.id}/comments`, {
+              method: 'POST',
+              body: JSON.stringify({ content: `🎡 Kết quả Vòng Quay Hình Phạt PK: ${dare}` }),
+            }).catch(() => {});
+          }
+        }}
       />
     </AppShell>
   );

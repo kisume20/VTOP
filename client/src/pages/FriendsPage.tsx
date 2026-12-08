@@ -85,6 +85,15 @@ export function FriendsPage() {
     await openChatWithUser(targetId);
   };
 
+  const sendWave = async (targetId: string, name: string) => {
+    try {
+      await apiRequest(`/engagement/wave/${targetId}`, { method: 'POST' });
+      showToast(`👋 Đã vẫy tay chào ${name}!`, 'success');
+    } catch (err: any) {
+      showToast(err.message || 'Không thể vẫy tay lúc này', 'error');
+    }
+  };
+
   if (!user) {
     return (
       <AppShell>
@@ -234,9 +243,14 @@ export function FriendsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-[16px] font-bold truncate">{u.displayName}</div>
                     <div className="text-[13px] vtop-muted mb-2">@{u.username} · {u.mutualFriendCount || 0} bạn chung</div>
-                    <Button size="sm" fullWidth onClick={() => sendRequest(u.id)}>
-                      <UserPlus className="w-4 h-4" /> Thêm bạn bè
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button size="sm" variant="secondary" onClick={() => sendWave(u.id, u.displayName)} title="Vẫy tay chào làm quen">
+                        👋 Vẫy tay
+                      </Button>
+                      <Button size="sm" className="flex-1" onClick={() => sendRequest(u.id)}>
+                        <UserPlus className="w-4 h-4" /> Thêm bạn bè
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ))
