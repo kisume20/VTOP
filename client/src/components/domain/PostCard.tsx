@@ -33,6 +33,8 @@ import { useToast } from '../../context/ToastContext';
 import { useChatDock } from '../../context/ChatDockContext';
 import { CommentSection } from './CommentSection';
 import { CrownBadge } from './CrownBadge';
+import { UserHoverCard } from './UserHoverCard';
+import { useConfirm } from '../../context/ConfirmContext';
 import { animateDoubleTapHeart, animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
 
 function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag: (tag: string) => void; onMention: (uname: string) => void }) {
@@ -84,6 +86,7 @@ export function PostCard({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const { openChatWithUser } = useChatDock();
   const [showReactions, setShowReactions] = useState(false);
   const [showReactorsSheet, setShowReactorsSheet] = useState(false);
@@ -207,6 +210,13 @@ export function PostCard({
 
   const handleDelete = async () => {
     setShowMenu(false);
+    const ok = await confirm({
+      title: 'Xóa bài viết này?',
+      description: 'Bài viết cùng toàn bộ bình luận và cảm xúc sẽ bị xóa khỏi bảng tin. Bạn có chắc chắn muốn tiếp tục?',
+      confirmText: 'Xóa bài viết',
+      variant: 'danger',
+    });
+    if (!ok) return;
     await apiRequest(`/posts/${localPost.id}`, { method: 'DELETE' });
     onDeleted?.(localPost.id);
     showToast('Đã xóa bài viết', 'success');
@@ -234,43 +244,45 @@ export function PostCard({
   const isOwner = user?.id === localPost.author.id;
 
   return (
-    <article className="vtop-elevated sm:rounded-2xl overflow-hidden" data-testid="post-card">
+    <article className="vtop-elevated vtop-lazy-card sm:rounded-2xl overflow-visible" data-testid="post-card">
       {/* Author Header */}
       <div className="flex items-start justify-between px-3.5 pt-3 pb-2">
-        <button
-          type="button"
-          onClick={() => navigate(`/profile/${localPost.author.username}`)}
-          className="flex items-center gap-2.5 text-left cursor-pointer min-h-[44px]"
-        >
-          <Avatar
-            src={localPost.author.avatarUrl}
-            name={localPost.author.displayName}
-            isOnline={localPost.author.isOnline}
-            verified={localPost.author.verified}
-          />
-          <div>
-            <div className="text-[16px] font-bold leading-snug flex items-center flex-wrap gap-1.5">
-              <span>{localPost.author.displayName}</span>
-              <CrownBadge crownLevel={localPost.author.crownLevel} enabled={localPost.author.crownEnabled} compact />
-              {localPost.author.role === 'creator' && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">Creator</span>
-              )}
-              {(localPost.author.userLevel || 1) >= 2 && (
-                <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#C88B2B]/15 text-[#C88B2B] font-bold">
-                  Lv.{localPost.author.userLevel}
-                </span>
-              )}
-              {localPost.feeling && <span className="font-normal vtop-muted">đang cảm thấy {localPost.feeling}</span>}
-              {localPost.location && <span className="font-normal vtop-muted">tại {localPost.location}</span>}
+        <UserHoverCard user={localPost.author}>
+          <button
+            type="button"
+            onClick={() => navigate(`/profile/${localPost.author.username}`)}
+            className="flex items-center gap-2.5 text-left cursor-pointer min-h-[44px]"
+          >
+            <Avatar
+              src={localPost.author.avatarUrl}
+              name={localPost.author.displayName}
+              isOnline={localPost.author.isOnline}
+              verified={localPost.author.verified}
+            />
+            <div>
+              <div className="text-[16px] font-bold leading-snug flex items-center flex-wrap gap-1.5">
+                <span>{localPost.author.displayName}</span>
+                <CrownBadge crownLevel={localPost.author.crownLevel} enabled={localPost.author.crownEnabled} compact />
+                {localPost.author.role === 'creator' && (
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">Creator</span>
+                )}
+                {(localPost.author.userLevel || 1) >= 2 && (
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#C88B2B]/15 text-[#C88B2B] font-bold">
+                    Lv.{localPost.author.userLevel}
+                  </span>
+                )}
+                {localPost.feeling && <span className="font-normal vtop-muted">đang cảm thấy {localPost.feeling}</span>}
+                {localPost.location && <span className="font-normal vtop-muted">tại {localPost.location}</span>}
+              </div>
+              <div className="flex items-center gap-1.5 text-[13px] vtop-muted">
+                {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#176451]" />}
+                <span>{formatRelativeTime(localPost.createdAt)}</span>
+                <span>·</span>
+                <PrivacyIcon className="w-3.5 h-3.5" />
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[13px] vtop-muted">
-              {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#176451]" />}
-              <span>{formatRelativeTime(localPost.createdAt)}</span>
-              <span>·</span>
-              <PrivacyIcon className="w-3.5 h-3.5" />
-            </div>
-          </div>
-        </button>
+          </button>
+        </UserHoverCard>
 
         <button
           type="button"

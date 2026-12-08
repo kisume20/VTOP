@@ -31,6 +31,7 @@ import { CHAT_THEMES, useChatDock, type OpenChatWindow } from '../../context/Cha
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { apiRequest, generateIdempotencyKey, uploadFiles } from '../../lib/api';
 import { formatRelativeTime } from '../../lib/format';
 import { getIceConfig, stopMediaStream } from '../../lib/webrtc';
@@ -111,6 +112,7 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
   const { user } = useAuth();
   const { socket, refreshBadges } = useSocket();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const { closeWindow, toggleMinimize, getCustomization, setCustomization } = useChatDock();
 
   const custom = getCustomization(win.conversationId);
@@ -436,6 +438,13 @@ function FloatingChatBox({ win }: { win: OpenChatWindow }) {
   };
 
   const recallMessage = async (msgId: string) => {
+    const ok = await confirm({
+      title: 'Thu hồi tin nhắn?',
+      description: 'Tin nhắn này sẽ bị thu hồi với tất cả mọi người trong đoạn chat.',
+      confirmText: 'Thu hồi',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       const res = await apiRequest<{ message: MessageItem }>(`/messenger/messages/${msgId}/recall`, {
         method: 'POST',
@@ -1213,6 +1222,7 @@ function NewMessagePopup() {
   const { user } = useAuth();
   const { closeCompose, openConversation, openChatWithUser } = useChatDock();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<UserSummary[]>([]);
   const [selected, setSelected] = useState<UserSummary[]>([]);

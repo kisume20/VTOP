@@ -17,6 +17,7 @@ import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import { useStaggerReveal } from '../lib/gsapMotion';
+import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -41,6 +42,13 @@ export function HomePage() {
   const feedRef = useRef<HTMLDivElement>(null);
 
   useStaggerReveal(feedRef, '[data-testid="post-card"]', [loading, feedMode]);
+
+  const loadMoreRef = useInfiniteScroll(
+    () => {
+      if (!loadingMore && nextCursor) loadFeed(false);
+    },
+    Boolean(nextCursor) && !loading && !loadingMore,
+  );
 
   const loadFeed = async (reset = true) => {
     if (reset) {
@@ -271,9 +279,9 @@ export function HomePage() {
                 />
               ))}
               {nextCursor && (
-                <div className="py-2 flex justify-center">
+                <div ref={loadMoreRef} className="py-3 flex justify-center">
                   <Button variant="secondary" loading={loadingMore} onClick={() => loadFeed(false)}>
-                    Xem thêm bài viết
+                    {loadingMore ? 'Đang tải thêm...' : 'Tải thêm bài viết'}
                   </Button>
                 </div>
               )}

@@ -7,12 +7,14 @@ import { Avatar, Button, EmptyState, LoadingIndicator, Tabs } from '../component
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useConfirm } from '../context/ConfirmContext';
 import { useChatDock } from '../context/ChatDockContext';
 
 export function FriendsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const { openChatWithUser } = useChatDock();
   const [tab, setTab] = useState<'requests' | 'suggestions' | 'friends'>('suggestions');
   const [distanceFilter, setDistanceFilter] = useState<'all' | '1km' | '5km' | 'friends'>('all');
@@ -67,6 +69,13 @@ export function FriendsPage() {
   };
 
   const removeFriend = async (targetId: string) => {
+    const ok = await confirm({
+      title: 'Hủy kết bạn?',
+      description: 'Bạn có chắc chắn muốn xóa người này khỏi danh sách bạn bè?',
+      confirmText: 'Hủy kết bạn',
+      variant: 'danger',
+    });
+    if (!ok) return;
     await apiRequest(`/users/${targetId}/friend`, { method: 'DELETE' });
     showToast('Đã cập nhật danh sách bạn bè');
     await load();

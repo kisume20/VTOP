@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Hash, MessageCircle, Trophy, UserPlus, Users } from 'lucide-react';
 import type { UserProfile } from '@vtop/shared';
 import { Avatar, Button } from '../ui';
+import { UserHoverCard } from './UserHoverCard';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
@@ -82,18 +83,19 @@ export function DiscoverySidebar() {
           </div>
           <div className="space-y-2">
             {friends.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => quickMessage(f.id)}
-                className="w-full flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Avatar src={f.avatarUrl} name={f.displayName} size="sm" isOnline={f.isOnline} />
-                  <span className="text-[14px] font-semibold truncate">{f.displayName}</span>
-                </div>
-                <MessageCircle className="w-4 h-4 vtop-muted shrink-0" />
-              </button>
+              <UserHoverCard key={f.id} user={f}>
+                <button
+                  type="button"
+                  onClick={() => quickMessage(f.id)}
+                  className="w-full flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar src={f.avatarUrl} name={f.displayName} size="sm" isOnline={f.isOnline} />
+                    <span className="text-[14px] font-semibold truncate">{f.displayName}</span>
+                  </div>
+                  <MessageCircle className="w-4 h-4 vtop-muted shrink-0" />
+                </button>
+              </UserHoverCard>
             ))}
           </div>
         </div>

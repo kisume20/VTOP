@@ -3,6 +3,8 @@ import { History, Pencil, Send, Trash2 } from 'lucide-react';
 import type { CommentItem } from '@vtop/shared';
 import { Avatar, Button, EmptyState, LoadingIndicator, Modal } from '../ui';
 import { CrownBadge } from './CrownBadge';
+import { UserHoverCard } from './UserHoverCard';
+import { useConfirm } from '../../context/ConfirmContext';
 import { apiRequest } from '../../lib/api';
 import { formatRelativeTime } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
@@ -27,6 +29,7 @@ export function CommentSection({
   const { user } = useAuth();
   const { socket } = useSocket();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const [comments, setComments] = useState<CommentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState('');
@@ -110,6 +113,13 @@ export function CommentSection({
   };
 
   const handleDelete = async (commentId: string) => {
+    const ok = await confirm({
+      title: 'Xóa bình luận?',
+      description: 'Bình luận này sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+      confirmText: 'Xóa bình luận',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await apiRequest(`/posts/comments/${commentId}`, { method: 'DELETE' });
       await load();
@@ -142,7 +152,9 @@ export function CommentSection({
 
     return (
       <div className="flex items-start gap-2.5">
-        <Avatar src={c.author.avatarUrl} name={c.author.displayName} size={isReply ? 'xs' : 'sm'} />
+        <UserHoverCard user={c.author}>
+          <Avatar src={c.author.avatarUrl} name={c.author.displayName} size={isReply ? 'xs' : 'sm'} isOnline={c.author.isOnline} />
+        </UserHoverCard>
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <form

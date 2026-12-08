@@ -111,10 +111,42 @@ export function AppShell({
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { user } = useAuth();
+  const { user, refreshMe } = useAuth();
   const { unreadMessages, unreadNotifications } = useSocket();
   const { theme, toggleTheme } = useTheme();
   const [msgMenuOpen, setMsgMenuOpen] = useState(false);
+  const [presenceMenuOpen, setPresenceMenuOpen] = useState(false);
+  const [presenceMode, setPresenceMode] = useState<'online' | 'idle' | 'dnd' | 'invisible'>(() => {
+    try {
+      const saved = localStorage.getItem('vtop_presence_mode');
+      if (saved === 'online' || saved === 'idle' || saved === 'dnd' || saved === 'invisible') return saved;
+    } catch {
+      // ignore
+    }
+    return 'online';
+  });
+
+  const updatePresenceMode = async (mode: 'online' | 'idle' | 'dnd' | 'invisible') => {
+    setPresenceMode(mode);
+    setPresenceMenuOpen(false);
+    try {
+      localStorage.setItem('vtop_presence_mode', mode);
+    } catch {
+      // ignore
+    }
+    await apiRequest('/auth/privacy', {
+      method: 'PATCH',
+      body: JSON.stringify({ showOnlineStatus: mode !== 'invisible' }),
+    }).catch(() => {});
+    refreshMe().catch(() => {});
+  };
+
+  const presenceMeta = {
+    online: { label: 'Trực tuyến', dot: 'bg-[#68BD80]', desc: 'Hiển thị chấm xanh đang hoạt động' },
+    idle: { label: 'Tạm vắng', dot: 'bg-[#C88B2B]', desc: 'Đang rời bàn tạm thời' },
+    dnd: { label: 'Đừng làm phiền', dot: 'bg-[#F0445D]', desc: 'Tạm ẩn thông báo nổi' },
+    invisible: { label: 'Ẩn trạng thái', dot: 'bg-[#929792]', desc: 'Hiển thị ngoại tuyến với mọi người' },
+  }[presenceMode];
 
   const toggleMessengerMenu = () => {
     if (!user) {
@@ -437,27 +469,76 @@ export function AppShell({
       <div className={`vtop-container flex-1 flex w-full sm:px-6 ${showRail ? 'xl:gap-6 xl:items-start' : ''}`}>
         {showRail && (
           <aside className="hidden xl:flex flex-col gap-3 w-[244px] shrink-0 sticky top-[76px] mt-4 pb-6">
-            {/* Mini Profile Card */}
+            {/* Mini Profile Card + Discord/Facebook Presence Status Selector */}
             {user ? (
-              <button
-                type="button"
-                onClick={() => navigate('/profile')}
-                className="vtop-elevated rounded-2xl p-3.5 flex items-center gap-3 text-left cursor-pointer pressable"
-              >
-                <Avatar src={user.avatarUrl} name={user.displayName} isOnline verified={user.verified} />
-                <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-bold truncate">{user.displayName}</div>
-                  <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5 flex-wrap">
-                    <span className="px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">
-                      Lv.{user.userLevel || 1}
-                    </span>
-                    <CrownBadge crownLevel={user.crownLevel} enabled={user.crownEnabled} compact />
-                    <span className="inline-flex items-center gap-0.5 text-[#C88B2B] font-bold">
-                      <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
-                    </span>
+              <div className="vtop-elevated rounded-2xl p-3.5 space-y-2.5 relative">
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  className="w-full flex items-center gap-3 text-left cursor-pointer pressable"
+                >
+                  <div className="relative shrink-0">
+                    <Avatar src={user.avatarUrl} name={user.displayName} verified={user.verified} />
+                    <span
+                      title={presenceMeta.label}
+                      className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ring-2 ring-[var(--vtop-surface)] ${presenceMeta.dot}`}
+                    />
                   </div>
-                </div>
-              </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[15px] font-bold truncate">{user.displayName}</div>
+                    <div className="flex items-center gap-1.5 text-[12px] vtop-muted mt-0.5 flex-wrap">
+                      <span className="px-1.5 py-0.5 rounded bg-[#176451]/15 text-[#176451] font-bold">
+                        Lv.{user.userLevel || 1}
+                      </span>
+                      <CrownBadge crownLevel={user.crownLevel} enabled={user.crownEnabled} compact />
+                      <span className="inline-flex items-center gap-0.5 text-[#C88B2B] font-bold">
+                        <Coins className="w-3.5 h-3.5" /> {formatCoins(user.coinBalance)}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Discord / Facebook Presence Selector Pill */}
+                <button
+                  type="button"
+                  onClick={() => setPresenceMenuOpen((v) => !v)}
+                  className="w-full px-2.5 py-1.5 rounded-xl vtop-surface-2 hover:brightness-95 flex items-center justify-between text-[12px] font-bold cursor-pointer transition"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className={`w-2.5 h-2.5 rounded-full ${presenceMeta.dot}`} />
+                    {presenceMeta.label}
+                  </span>
+                  <span className="vtop-muted text-[11px]">Đổi trạng thái ▾</span>
+                </button>
+
+                {presenceMenuOpen && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 vtop-elevated rounded-2xl p-1.5 shadow-2xl border vtop-border space-y-0.5">
+                    {(
+                      [
+                        { id: 'online', label: 'Trực tuyến', dot: 'bg-[#68BD80]', desc: 'Đang hoạt động' },
+                        { id: 'idle', label: 'Tạm vắng', dot: 'bg-[#C88B2B]', desc: 'Rời bàn tạm thời' },
+                        { id: 'dnd', label: 'Đừng làm phiền', dot: 'bg-[#F0445D]', desc: 'Tắt tiếng thông báo' },
+                        { id: 'invisible', label: 'Ẩn trạng thái', dot: 'bg-[#929792]', desc: 'Hiện ngoại tuyến' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updatePresenceMode(opt.id)}
+                        className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-2.5 cursor-pointer ${
+                          presenceMode === opt.id ? 'bg-[#EAF3E9] dark:bg-[#173026]' : 'hover:bg-black/5 dark:hover:bg-white/5'
+                        }`}
+                      >
+                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${opt.dot}`} />
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-bold leading-tight">{opt.label}</div>
+                          <div className="text-[10.5px] vtop-muted">{opt.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="vtop-elevated rounded-2xl p-4 space-y-2.5">
                 <div className="text-[15px] font-bold">Tham gia VTOP</div>

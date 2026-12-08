@@ -23,6 +23,7 @@ import { CrownBadge, CrownForgeModal } from '../components/domain/CrownBadge';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useConfirm } from '../context/ConfirmContext';
 import { useChatDock } from '../context/ChatDockContext';
 import { formatCoins } from '../lib/format';
 
@@ -31,6 +32,7 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { user, refreshMe } = useAuth();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   const { openChatWithUser } = useChatDock();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [posts, setPosts] = useState<PostItem[]>([]);
@@ -120,6 +122,13 @@ export function ProfilePage() {
   };
 
   const handleSaveProfile = async () => {
+    const ok = await confirm({
+      title: 'Lưu thay đổi hồ sơ?',
+      description: 'Thông tin hiển thị trên trang cá nhân của bạn sẽ được cập nhật ngay lập tức.',
+      confirmText: 'Lưu thay đổi',
+      variant: 'primary',
+    });
+    if (!ok) return;
     try {
       await apiRequest('/users/me/profile', {
         method: 'PATCH',

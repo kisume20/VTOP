@@ -5,6 +5,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { ChatDockProvider } from './context/ChatDockContext';
+import { ConfirmProvider } from './context/ConfirmContext';
 import { CallOverlay } from './components/domain/CallOverlay';
 import { ChatDock } from './components/domain/ChatDock';
 import { LoadingIndicator } from './components/ui';
@@ -37,7 +38,8 @@ export function App() {
         <AuthProvider>
           <SocketProvider>
             <ChatDockProvider>
-              <BrowserRouter>
+              <ConfirmProvider>
+                <BrowserRouter>
                 <CallOverlay />
                 <ChatDock />
                 <Suspense
@@ -72,6 +74,7 @@ export function App() {
                 </Routes>
               </Suspense>
               </BrowserRouter>
+              </ConfirmProvider>
             </ChatDockProvider>
           </SocketProvider>
         </AuthProvider>
