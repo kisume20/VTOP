@@ -73,7 +73,7 @@ export function UserHoverCard({
           onMouseEnter={handleEnter}
           onMouseLeave={handleLeave}
           onClick={(e) => e.stopPropagation()}
-          className="hidden sm:block absolute left-0 top-full mt-2 z-[80] w-[308px] vtop-elevated rounded-[22px] shadow-2xl overflow-hidden text-left"
+          className="hidden sm:block absolute left-0 top-full mt-2 z-[80] w-[308px] vtop-elevated rounded-[22px] shadow-2xl overflow-hidden text-left animate-vtop-pop origin-top-left"
         >
           {/* Discord / Facebook Mini Cover Banner */}
           <div

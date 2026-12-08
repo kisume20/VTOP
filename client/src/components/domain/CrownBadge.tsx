@@ -141,7 +141,7 @@ export function CrownBadge({
       {showUserCrown && (
         <span
           title={`Vương Miện cường hoá +${crownLevel}`}
-          className={`inline-flex items-center gap-0.5 rounded-lg bg-[#FFF1CB] dark:bg-[#3A2E14] text-[#946414] dark:text-[#F5D77E] border border-[#E6C77C] dark:border-[#6B5320] font-black leading-none ${
+          className={`vtop-crown-glow inline-flex items-center gap-0.5 rounded-lg bg-[#FFF1CB] dark:bg-[#3A2E14] text-[#946414] dark:text-[#F5D77E] border border-[#E6C77C] dark:border-[#6B5320] font-black leading-none ${
             compact ? 'px-1.5 py-[2px] text-[10px]' : 'px-1.5 py-[3px] text-[11px]'
           }`}
         >

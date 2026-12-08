@@ -216,7 +216,7 @@ export function RedEnvelopeBar({
             {envelopes.map((env) => (
               <div
                 key={env.id}
-                className="w-[240px] shrink-0 p-3.5 rounded-[20px] bg-gradient-to-br from-[#C8233C] to-[#E63950] text-white border border-[#F5D77E]/50 shadow-md flex flex-col justify-between gap-2.5"
+                className="vtop-envelope-card w-[240px] shrink-0 p-3.5 rounded-[20px] bg-gradient-to-br from-[#C8233C] to-[#E63950] text-white border border-[#F5D77E]/50 shadow-md flex flex-col justify-between gap-2.5"
               >
                 <div className="flex items-center gap-2">
                   <Avatar src={env.sender.avatarUrl} name={env.sender.displayName} size="xs" />

@@ -38,11 +38,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {pending && (
         <div
           data-testid="confirm-dialog"
-          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px] animate-vtop-fade"
           onClick={() => handleClose(false)}
         >
           <div
-            className="w-full max-w-[420px] vtop-surface rounded-[24px] border vtop-border shadow-2xl p-5 space-y-4"
+            className="w-full max-w-[420px] vtop-surface rounded-[24px] border vtop-border shadow-2xl p-5 space-y-4 animate-vtop-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3">

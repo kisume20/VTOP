@@ -512,7 +512,7 @@ export function AppShell({
                 </button>
 
                 {presenceMenuOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 vtop-elevated rounded-2xl p-1.5 shadow-2xl border vtop-border space-y-0.5">
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 vtop-elevated rounded-2xl p-1.5 shadow-2xl border vtop-border space-y-0.5 animate-vtop-pop">
                     {(
                       [
                         { id: 'online', label: 'Trực tuyến', dot: 'bg-[#68BD80]', desc: 'Đang hoạt động' },
