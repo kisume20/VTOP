@@ -22,6 +22,7 @@ import { PostCard } from '../components/domain/PostCard';
 import { apiRequest, uploadFiles } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useChatDock } from '../context/ChatDockContext';
 import { formatCoins } from '../lib/format';
 
 export function ProfilePage() {
@@ -29,6 +30,7 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { user, refreshMe } = useAuth();
   const { showToast } = useToast();
+  const { openChatWithUser } = useChatDock();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [tab, setTab] = useState<'posts' | 'saved' | 'drafts'>('posts');
@@ -233,11 +235,7 @@ export function ProfilePage() {
                       <Button
                         variant="secondary"
                         onClick={async () => {
-                          const res = await apiRequest<{ conversationId: string }>('/messenger/conversations', {
-                            method: 'POST',
-                            body: JSON.stringify({ type: 'direct', participantIds: [profile.id] }),
-                          });
-                          navigate(`/messages/${res.conversationId}`);
+                          await openChatWithUser(profile.id);
                         }}
                       >
                         <MessageCircle className="w-4 h-4" /> Nhắn tin

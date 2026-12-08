@@ -7,11 +7,13 @@ import { Avatar, Button, EmptyState, LoadingIndicator, Tabs } from '../component
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useChatDock } from '../context/ChatDockContext';
 
 export function FriendsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { openChatWithUser } = useChatDock();
   const [tab, setTab] = useState<'requests' | 'suggestions' | 'friends'>('requests');
   const [incoming, setIncoming] = useState<Array<{ requestId: string; user: UserProfile }>>([]);
   const [suggestions, setSuggestions] = useState<UserProfile[]>([]);
@@ -69,11 +71,7 @@ export function FriendsPage() {
   };
 
   const startChat = async (targetId: string) => {
-    const res = await apiRequest<{ conversationId: string }>('/messenger/conversations', {
-      method: 'POST',
-      body: JSON.stringify({ type: 'direct', participantIds: [targetId] }),
-    });
-    navigate(`/messages/${res.conversationId}`);
+    await openChatWithUser(targetId);
   };
 
   if (!user) {

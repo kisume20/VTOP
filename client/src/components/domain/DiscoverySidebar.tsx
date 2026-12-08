@@ -6,12 +6,14 @@ import { Avatar, Button } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useChatDock } from '../../context/ChatDockContext';
 import { useStaggerReveal } from '../../lib/gsapMotion';
 
 export function DiscoverySidebar() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { openChatWithUser } = useChatDock();
   const [rankings, setRankings] = useState<any>(null);
   const [suggestions, setSuggestions] = useState<UserProfile[]>([]);
   const [friends, setFriends] = useState<UserProfile[]>([]);
@@ -46,11 +48,7 @@ export function DiscoverySidebar() {
 
   const quickMessage = async (targetId: string) => {
     try {
-      const res = await apiRequest<{ conversationId: string }>('/messenger/conversations', {
-        method: 'POST',
-        body: JSON.stringify({ type: 'direct', participantIds: [targetId] }),
-      });
-      navigate(`/messages/${res.conversationId}`);
+      await openChatWithUser(targetId);
     } catch {
       navigate('/messages');
     }

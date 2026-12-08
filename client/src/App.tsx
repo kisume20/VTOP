@@ -4,7 +4,9 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
+import { ChatDockProvider } from './context/ChatDockContext';
 import { CallOverlay } from './components/domain/CallOverlay';
+import { ChatDock } from './components/domain/ChatDock';
 import { LoadingIndicator } from './components/ui';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
@@ -33,9 +35,11 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <SocketProvider>
-            <BrowserRouter>
-              <CallOverlay />
-              <Suspense
+            <ChatDockProvider>
+              <BrowserRouter>
+                <CallOverlay />
+                <ChatDock />
+                <Suspense
                 fallback={
                   <div className="vtop-shell justify-center">
                     <LoadingIndicator label="Đang tải VTOP..." />
@@ -65,7 +69,8 @@ export function App() {
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
-            </BrowserRouter>
+              </BrowserRouter>
+            </ChatDockProvider>
           </SocketProvider>
         </AuthProvider>
       </ToastProvider>

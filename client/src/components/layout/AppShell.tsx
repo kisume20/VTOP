@@ -22,6 +22,9 @@ import {
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useChatDock } from '../../context/ChatDockContext';
+import type { ConversationItem } from '@vtop/shared';
+import { formatRelativeTime } from '../../lib/format';
 import { Avatar, Button, IconButton } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { formatCoins } from '../../lib/format';
@@ -51,6 +54,29 @@ export function AppShell({
   const { user } = useAuth();
   const { unreadMessages, unreadNotifications } = useSocket();
   const { theme, toggleTheme } = useTheme();
+  const { openConversation } = useChatDock();
+
+  const [msgMenuOpen, setMsgMenuOpen] = useState(false);
+  const [recentConvs, setRecentConvs] = useState<ConversationItem[]>([]);
+  const msgMenuRef = useRef<HTMLDivElement>(null);
+
+  const toggleMessengerMenu = () => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    const next = !msgMenuOpen;
+    setMsgMenuOpen(next);
+    if (next) {
+      apiRequest<{ conversations: ConversationItem[] }>('/messenger/conversations', { skipDedup: true })
+        .then((res) => setRecentConvs(res.conversations.slice(0, 8)))
+        .catch(() => {});
+    }
+  };
+
+  useEffect(() => {
+    if (msgMenuOpen) animateDropdownIn(msgMenuRef.current);
+  }, [msgMenuOpen]);
 
   const mainRef = useRef<HTMLElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -287,14 +313,88 @@ export function AppShell({
                   <Search className="w-5 h-5" />
                 </IconButton>
               </div>
-              <IconButton
-                label="Messenger"
-                badge={unreadMessages}
-                onClick={() => navigate('/messages')}
-                active={pathname.startsWith('/messages')}
-              >
-                <MessageCircle className="w-5 h-5" />
-              </IconButton>
+              <div className="relative">
+                <IconButton
+                  label="Messenger"
+                  badge={unreadMessages}
+                  onClick={toggleMessengerMenu}
+                  active={msgMenuOpen || pathname.startsWith('/messages')}
+                >
+                  <MessageCircle className="w-5 h-5" />
+                </IconButton>
+
+                {/* Facebook / Instagram Style Messenger Dropdown Popover */}
+                {msgMenuOpen && (
+                  <div
+                    ref={msgMenuRef}
+                    className="absolute right-0 top-[52px] z-50 w-[330px] sm:w-[360px] vtop-elevated rounded-2xl shadow-2xl overflow-hidden"
+                  >
+                    <div className="px-4 py-3 border-b vtop-border flex items-center justify-between">
+                      <span className="text-[17px] font-extrabold">Đoạn chat</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMsgMenuOpen(false);
+                          navigate('/messages');
+                        }}
+                        className="text-[13px] font-bold text-[#FF2E5B] hover:underline cursor-pointer"
+                      >
+                        Xem tất cả
+                      </button>
+                    </div>
+                    <div className="max-h-[380px] overflow-y-auto divide-y vtop-border">
+                      {recentConvs.length === 0 ? (
+                        <div className="p-6 text-center text-[14px] vtop-muted">
+                          Chưa có cuộc trò chuyện nào. Hãy nhắn tin với bạn bè!
+                        </div>
+                      ) : (
+                        recentConvs.map((c) => {
+                          const other = c.participants.find((p) => p.id !== user?.id) || c.participants[0];
+                          const label = c.type === 'group' ? c.name || 'Nhóm chat' : other?.displayName || 'Người dùng';
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => {
+                                setMsgMenuOpen(false);
+                                openConversation(c.id);
+                              }}
+                              className="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                            >
+                              <Avatar
+                                src={c.type === 'group' ? c.avatarUrl : other?.avatarUrl}
+                                name={label}
+                                size="md"
+                                isOnline={c.type === 'direct' && other?.isOnline}
+                              />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[14px] font-bold truncate">{label}</span>
+                                  <span className="text-[11px] vtop-muted shrink-0">
+                                    {c.lastMessage ? formatRelativeTime(c.lastMessage.createdAt) : ''}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 mt-0.5">
+                                  <span
+                                    className={`text-[13px] truncate ${
+                                      c.unreadCount > 0 ? 'font-bold text-[var(--vtop-text)]' : 'vtop-muted'
+                                    }`}
+                                  >
+                                    {c.lastMessage ? c.lastMessage.content || `[${c.lastMessage.type}]` : 'Bắt đầu trò chuyện'}
+                                  </span>
+                                  {c.unreadCount > 0 && (
+                                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF2E5B] shrink-0" />
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
               <IconButton
                 label="Thông báo"
                 badge={unreadNotifications}
