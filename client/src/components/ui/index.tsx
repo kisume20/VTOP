@@ -22,11 +22,12 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const variantCls = {
-    primary: 'bg-[var(--vtop-primary)] text-[var(--vtop-primary-fg)] hover:opacity-90 font-bold',
-    secondary: 'vtop-surface-2 border vtop-border hover:border-white/25 font-bold',
+    primary:
+      'bg-gradient-to-r from-[#FF2E5B] to-[#FF5744] hover:brightness-110 text-white font-bold shadow-[0_4px_16px_rgba(255,46,91,0.34)]',
+    secondary: 'vtop-surface-2 border vtop-border hover:border-[#FF2E5B]/45 font-bold',
     ghost: 'bg-transparent hover:bg-black/5 dark:hover:bg-white/10 font-semibold',
-    danger: 'bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold',
-    success: 'bg-[#16A34A] hover:opacity-90 text-white font-bold',
+    danger: 'bg-[#FF2E5B] hover:bg-[#FF4770] text-white font-bold shadow-[0_4px_16px_rgba(255,46,91,0.34)]',
+    success: 'bg-[#00D68F] hover:opacity-90 text-[#0A0C10] font-bold',
   }[variant];
 
   const sizeCls = {
@@ -64,7 +65,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={`relative touch-target rounded-full pressable cursor-pointer ${
-        active ? 'bg-[var(--vtop-primary)] text-[var(--vtop-primary-fg)]' : 'vtop-surface-2'
+        active ? 'bg-[#FF2E5B]/18 text-[#FF2E5B]' : 'vtop-surface-2'
       } ${className}`}
       {...rest}
     >
@@ -276,7 +277,7 @@ export function Tabs({
             type="button"
             onClick={() => onChange(t.id)}
             className={`shrink-0 flex-1 min-h-[44px] px-3 text-[15px] font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-              active ? 'border-[var(--vtop-text)] text-[var(--vtop-text)]' : 'border-transparent vtop-muted'
+              active ? 'border-[#FF2E5B] text-[#FF2E5B]' : 'border-transparent vtop-muted'
             }`}
           >
             {t.label}

@@ -1,38 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  /* Clean Architectural Light Mode */
-  --vtop-bg: #EBECEF;
-  --vtop-outer-bg: #EBECEF;
-  --vtop-surface: #F8F8FA;
-  --vtop-surface-2: #E4E6EB;
-  --vtop-border: #D4D7DF;
-  --vtop-text: #0A0A0C;
-  --vtop-text-muted: #525660;
-  --vtop-primary: #0A0A0C;
+  /* Soft Alabaster Light Mode + Signature VTOP Red */
+  --vtop-bg: #ECEEF2;
+  --vtop-outer-bg: #ECEEF2;
+  --vtop-surface: #F9FAFC;
+  --vtop-surface-2: #E4E7EE;
+  --vtop-border: #D2D7E2;
+  --vtop-text: #0B0D12;
+  --vtop-text-muted: #525866;
+  --vtop-primary: #FF2E5B;
   --vtop-primary-fg: #FFFFFF;
-  --vtop-danger: #DC2626;
-  --vtop-success: #16A34A;
-  --vtop-warning: #CA8A04;
+  --vtop-gold: #E5A000;
+  --vtop-danger: #FF2E5B;
+  --vtop-success: #10B981;
+  --vtop-warning: #F59E0B;
   --vtop-content-max: 1380px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
-  /* Clean Monochrome Matte Carbon (Zero Flashy Gradients) */
-  --vtop-bg: #09090B;
-  --vtop-outer-bg: #09090B;
-  --vtop-surface: #121215;
-  --vtop-surface-2: #1B1B20;
-  --vtop-border: #27272E;
-  --vtop-text: #F4F4F6;
-  --vtop-text-muted: #8E8E9A;
-  --vtop-primary: #F4F4F6;
-  --vtop-primary-fg: #09090B;
-  --vtop-danger: #E11D48;
-  --vtop-success: #22C55E;
-  --vtop-warning: #EAB308;
+  /* Vibrant VTOP Live Entertainment Palette (Not gloomy pitch-black) */
+  --vtop-bg: #101218;
+  --vtop-outer-bg: #101218;
+  --vtop-surface: #181B24;
+  --vtop-surface-2: #222633;
+  --vtop-border: rgba(255, 255, 255, 0.1);
+  --vtop-text: #F7F8FC;
+  --vtop-text-muted: #9AA3B5;
+  --vtop-primary: #FF2E5B;
+  --vtop-primary-fg: #FFFFFF;
+  --vtop-gold: #FFB800;
+  --vtop-danger: #FF2E5B;
+  --vtop-success: #00D68F;
+  --vtop-warning: #FFB800;
 }
 
 * {
@@ -65,6 +67,13 @@ h1, h2, h3, h4, .font-display {
 .font-mono-num {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 65% 40% at 16% -4%, rgba(255, 46, 91, 0.16), transparent 65%),
+    radial-gradient(ellipse 52% 34% at 86% 2%, rgba(255, 184, 0, 0.1), transparent 60%);
+  background-attachment: fixed;
 }
 
 .vtop-shell {
@@ -102,15 +111,14 @@ h1, h2, h3, h4, .font-display {
 .vtop-elevated {
   background-color: var(--vtop-surface);
   border: 1px solid var(--vtop-border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 180ms ease, box-shadow 200ms ease;
 }
 
 .vtop-elevated:hover {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 46, 91, 0.42);
 }
 
-/* Subtle neutral white spotlight sheen (no neon colors) */
 .vtop-spotlight {
   position: relative;
   overflow: hidden;
@@ -122,11 +130,12 @@ h1, h2, h3, h4, .font-display {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 220ms ease;
+  transition: opacity 240ms ease;
   background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.06),
-    transparent 70%
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 46, 91, 0.18),
+    rgba(255, 184, 0, 0.08) 42%,
+    transparent 72%
   );
 }
 .vtop-spotlight:hover::after {
@@ -137,7 +146,10 @@ h1, h2, h3, h4, .font-display {
   font-family: 'Montserrat', sans-serif;
   font-weight: 900;
   letter-spacing: -0.04em;
-  color: var(--vtop-text);
+  background: linear-gradient(110deg, #FF2E5B 0%, #FF6B4A 55%, #FFB800 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @keyframes eqBounce {
@@ -147,7 +159,7 @@ h1, h2, h3, h4, .font-display {
 .vtop-eq-bar {
   width: 3px;
   border-radius: 99px;
-  background: #E11D48;
+  background: linear-gradient(to top, #FF2E5B, #FFB800);
   transform-origin: bottom;
   animation: eqBounce 0.9s ease-in-out infinite;
 }
@@ -162,7 +174,7 @@ h1, h2, h3, h4, .font-display {
 .vtop-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeSlide 28s linear infinite;
+  animation: marqueeSlide 26s linear infinite;
 }
 .vtop-marquee:hover {
   animation-play-state: paused;
@@ -180,7 +192,7 @@ h1, h2, h3, h4, .font-display {
   transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 160ms ease;
 }
 .pressable:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
 @keyframes floatUpHeart {
@@ -212,11 +224,11 @@ h1, h2, h3, h4, .font-display {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 46, 91, 0.55);
 }
 
 .no-scrollbar::-webkit-scrollbar {
