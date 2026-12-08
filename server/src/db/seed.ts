@@ -208,6 +208,87 @@ export async function seedDatabase(db = getDb()): Promise<void> {
     db.prepare(`INSERT INTO event_rsvps (event_id, user_id, status) VALUES (?, ?, 'going')`).run(eventId, creatorAId);
   }
 
+  // 5. Enrich visual media on welcome post & ensure rich showcase posts + active stories exist
+  const adminRow = db.prepare("SELECT id FROM users WHERE username = 'vtop_admin' LIMIT 1").get() as { id: string } | undefined;
+  const minhAnhRow = db.prepare("SELECT id FROM users WHERE username = 'minhanh_live' LIMIT 1").get() as { id: string } | undefined;
+  const quocBaoRow = db.prepare("SELECT id FROM users WHERE username = 'quocbao_vtop' LIMIT 1").get() as { id: string } | undefined;
+
+  if (adminRow && minhAnhRow && quocBaoRow) {
+    // Attach welcome banner artwork to welcome post if it has no media yet
+    db.prepare(`
+      UPDATE posts
+      SET media_json = ?
+      WHERE author_id = ? AND media_json = '[]' AND content LIKE 'Chào mừng bạn đến với VTOP%'
+    `).run(
+      JSON.stringify([{ id: 'banner-welcome', type: 'image', url: '/media/vtop-welcome-banner.svg' }]),
+      adminRow.id,
+    );
+
+    const postCount = (db.prepare('SELECT COUNT(*) as c FROM posts WHERE is_deleted = 0').get() as { c: number }).c;
+    if (postCount <= 1) {
+      const pMusicId = uuid();
+      db.prepare(`
+        INSERT INTO posts (id, author_id, content, content_norm, privacy, feeling, location, media_json, hashtags_json, created_at)
+        VALUES (?, ?, ?, ?, 'public', 'hào hứng 🎵', 'Hà Nội', ?, ?, datetime('now', '-12 minutes'))
+      `).run(
+        pMusicId,
+        minhAnhRow.id,
+        'Tối nay 20:00 mình và @quocbao_vtop sẽ mở phòng LIVE giao lưu Acoustic & đấu PK thân thiện 1v1! Cả nhà muốn nghe bài gì bình luận bên dưới nhé 💙 #VTOPLIVE #Acoustic #PKBattle',
+        normalizeVietnamese('Tối nay 20:00 mình và @quocbao_vtop sẽ mở phòng LIVE giao lưu Acoustic & đấu PK thân thiện 1v1! Cả nhà muốn nghe bài gì bình luận bên dưới nhé #VTOPLIVE #Acoustic #PKBattle'),
+        JSON.stringify([{ id: 'media-music-night', type: 'image', url: '/media/live-music-night.svg' }]),
+        JSON.stringify(['vtoplive', 'acoustic', 'pkbattle']),
+      );
+
+      const pPollId = uuid();
+      db.prepare(`
+        INSERT INTO posts (id, author_id, content, content_norm, privacy, hashtags_json, created_at)
+        VALUES (?, ?, ?, ?, 'public', ?, datetime('now', '-35 minutes'))
+      `).run(
+        pPollId,
+        quocBaoRow.id,
+        'Cuối tuần này anh em muốn mình tổ chức phiên LIVE chủ đề gì trên VTOP? Bình chọn nhanh bên dưới nhé! #CongDongVTOP #Livestream',
+        normalizeVietnamese('Cuối tuần này anh em muốn mình tổ chức phiên LIVE chủ đề gì trên VTOP? Bình chọn nhanh bên dưới nhé! #CongDongVTOP #Livestream'),
+        JSON.stringify(['congdongvtop', 'livestream']),
+      );
+      db.prepare('INSERT INTO post_polls (post_id, question) VALUES (?, ?)').run(
+        pPollId,
+        'Chủ đề LIVE cuối tuần bạn thích nhất?',
+      );
+      ['Đấu PK 1v1 kịch tính', 'Giao lưu âm nhạc Acoustic', 'Talkshow hỏi đáp cùng fan'].forEach((opt, idx) => {
+        db.prepare('INSERT INTO poll_options (id, post_id, option_text, position) VALUES (?, ?, ?, ?)').run(
+          uuid(),
+          pPollId,
+          opt,
+          idx,
+        );
+      });
+
+      // Seed a couple authentic reactions & comment so feed feels alive
+      db.prepare("INSERT OR IGNORE INTO post_reactions (post_id, user_id, reaction_type) VALUES (?, ?, 'love')").run(pMusicId, quocBaoRow.id);
+      db.prepare("INSERT OR IGNORE INTO post_reactions (post_id, user_id, reaction_type) VALUES (?, ?, 'like')").run(pMusicId, adminRow.id);
+      db.prepare('INSERT INTO comments (id, post_id, author_id, content) VALUES (?, ?, ?, ?)').run(
+        uuid(),
+        pMusicId,
+        quocBaoRow.id,
+        'Hẹn gặp cả nhà lúc 20:00 nhé, trận PK tối nay chắc chắn cực cháy! 🔥',
+      );
+    }
+
+    const activeStoryCount = (
+      db.prepare("SELECT COUNT(*) as c FROM stories WHERE expires_at > datetime('now')").get() as { c: number }
+    ).c;
+    if (activeStoryCount === 0) {
+      db.prepare(`
+        INSERT INTO stories (id, author_id, media_type, media_url, caption, text_overlay, expires_at)
+        VALUES (?, ?, 'image', '/media/story-music.svg', 'Hẹn gặp cả nhà 20h tối nay trên VTOP LIVE!', '🎤 LIVE 20:00', datetime('now', '+24 hours'))
+      `).run(uuid(), minhAnhRow.id);
+      db.prepare(`
+        INSERT INTO stories (id, author_id, media_type, media_url, caption, text_overlay, expires_at)
+        VALUES (?, ?, 'image', '/media/story-pk.svg', 'Sẵn sàng đấu PK giao hữu 1v1!', '⚔️ PK 1v1', datetime('now', '+24 hours'))
+      `).run(uuid(), quocBaoRow.id);
+    }
+  }
+
   log('info', 'Database seeded successfully');
 }
 

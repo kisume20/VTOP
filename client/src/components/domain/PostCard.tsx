@@ -28,7 +28,42 @@ import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { CommentSection } from './CommentSection';
-import { animatePop, animateReactionPopover } from '../../lib/gsapMotion';
+import { animatePop, animateReactionBurst, animateReactionPopover } from '../../lib/gsapMotion';
+
+function RichPostText({ text, onHashtag, onMention }: { text: string; onHashtag: (tag: string) => void; onMention: (uname: string) => void }) {
+  const parts = text.split(/(#[\p{L}\p{N}_]+|@[a-zA-Z0-9_.-]{2,32})/gu);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith('#') && part.length > 1) {
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onHashtag(part.slice(1))}
+              className="text-[#2F89FF] hover:underline font-semibold cursor-pointer"
+            >
+              {part}
+            </button>
+          );
+        }
+        if (part.startsWith('@') && part.length > 2) {
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onMention(part.slice(1))}
+              className="text-[#2F89FF] hover:underline font-semibold cursor-pointer"
+            >
+              {part}
+            </button>
+          );
+        }
+        return <React.Fragment key={i}>{part}</React.Fragment>;
+      })}
+    </>
+  );
+}
 
 export function PostCard({
   post,
@@ -207,11 +242,19 @@ export function PostCard({
           className={
             hasColoredBg
               ? 'mx-0 px-6 py-12 text-center text-[22px] font-bold leading-snug'
-              : 'px-3.5 pb-2.5 text-[16px] leading-[1.55] whitespace-pre-wrap break-words'
+              : 'px-4 pb-3 text-[16px] leading-[1.6] whitespace-pre-wrap break-words'
           }
           style={hasColoredBg ? { backgroundColor: bgPreset.bg, color: bgPreset.text } : undefined}
         >
-          {localPost.content}
+          {hasColoredBg ? (
+            localPost.content
+          ) : (
+            <RichPostText
+              text={localPost.content}
+              onHashtag={(tag) => navigate(`/search?q=${encodeURIComponent(tag)}`)}
+              onMention={(uname) => navigate(`/profile/${uname}`)}
+            />
+          )}
         </div>
       )}
 
@@ -345,18 +388,19 @@ export function PostCard({
       )}
 
       {/* Action Bar */}
-      <div className="grid grid-cols-3 border-t vtop-border px-1">
+      <div className="grid grid-cols-3 border-t vtop-border px-1.5 py-1">
         <button
           type="button"
           onClick={(e) => {
             animatePop(e.currentTarget, 1.12);
+            if (!localPost.myReaction) animateReactionBurst(e.currentTarget, '👍');
             handleReact(localPost.myReaction || 'like');
           }}
           onContextMenu={(e) => {
             e.preventDefault();
             setShowReactions((v) => !v);
           }}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold cursor-pointer pressable"
+          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold cursor-pointer pressable"
           style={myMeta ? { color: myMeta.color } : undefined}
         >
           {myMeta ? <span className="text-[18px]">{myMeta.emoji}</span> : <ThumbsUp className="w-5 h-5" />}
@@ -366,7 +410,7 @@ export function PostCard({
         <button
           type="button"
           onClick={() => setShowComments(true)}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
         >
           <MessageSquare className="w-5 h-5" />
           <span>Bình luận</span>
@@ -375,21 +419,21 @@ export function PostCard({
         <button
           type="button"
           onClick={handleShare}
-          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+          className="flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] font-semibold vtop-muted cursor-pointer pressable"
         >
           <Share2 className="w-5 h-5" />
           <span>Chia sẻ</span>
         </button>
       </div>
 
-      {/* Quick Reaction Selector Hint */}
-      <div className="px-3.5 pb-2 flex items-center justify-between">
+      {/* Compact Reaction Picker Trigger */}
+      <div className="px-4 pb-2.5 flex items-center justify-end">
         <button
           type="button"
           onClick={() => setShowReactions((v) => !v)}
-          className="text-[13px] vtop-muted cursor-pointer py-1"
+          className="text-[12px] vtop-muted hover:text-[#2F89FF] cursor-pointer py-0.5 transition-colors"
         >
-          {showReactions ? 'Đóng cảm xúc' : 'Chọn cảm xúc khác (❤️ 😆 😮 😢 😡)'}
+          {showReactions ? 'Đóng cảm xúc' : 'Thả cảm xúc ❤️ 😆 😮'}
         </button>
       </div>
 

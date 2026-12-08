@@ -5,6 +5,8 @@ import type { PostItem } from '@vtop/shared';
 import { AppShell } from '../components/layout/AppShell';
 import { Avatar, Button, EmptyState, ErrorState, Skeleton, Tabs } from '../components/ui';
 import { StoryBar } from '../components/domain/StoryBar';
+import { LiveSpotlight } from '../components/domain/LiveSpotlight';
+import { DiscoverySidebar } from '../components/domain/DiscoverySidebar';
 import { PostCard } from '../components/domain/PostCard';
 import { PostComposer } from '../components/domain/PostComposer';
 import { ReportSheet } from '../components/domain/ReportSheet';
@@ -65,8 +67,14 @@ export function HomePage() {
 
   return (
     <AppShell>
-      {/* Composer Bar */}
-      <div className="vtop-surface sm:mt-4 sm:rounded-2xl border-y sm:border vtop-border px-4 py-3.5 flex items-center gap-3">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5 lg:items-start">
+        {/* Main Feed Column */}
+        <div className="min-w-0">
+          {/* LIVE & PK Spotlight */}
+          <LiveSpotlight />
+
+          {/* Composer Bar */}
+          <div className="vtop-surface sm:mt-3 sm:rounded-2xl border-y sm:border vtop-border px-4 py-3.5 flex items-center gap-3">
         {user ? (
           <>
             <button type="button" onClick={() => navigate('/profile')} className="cursor-pointer">
@@ -99,10 +107,10 @@ export function HomePage() {
         )}
       </div>
 
-      {/* Quick Ecosystem Shortcuts */}
+      {/* Quick Ecosystem Shortcuts (visible on mobile/tablet; desktop uses Discovery Sidebar) */}
       <div
         ref={shortcutsRef}
-        className="vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border px-3.5 py-2.5 flex items-center gap-2.5 flex-wrap"
+        className="lg:hidden vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border px-3.5 py-2.5 flex items-center gap-2.5 flex-wrap"
       >
         <button
           type="button"
@@ -219,6 +227,11 @@ export function HomePage() {
           )}
         </div>
       )}
+        </div>
+
+        {/* Right Sticky Discovery Column on Desktop */}
+        <DiscoverySidebar />
+      </div>
 
       <PostComposer
         open={composerOpen}

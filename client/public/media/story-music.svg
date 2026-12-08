@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" fill="none">
+  <defs>
+    <linearGradient id="st1" x1="0" y1="0" x2="720" y2="1280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="50%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="1280" fill="url(#st1)"/>
+  <circle cx="360" cy="480" r="220" fill="#FFFFFF" fill-opacity="0.06"/>
+  <circle cx="360" cy="480" r="140" fill="#2F89FF" fill-opacity="0.18"/>
+  <text x="360" y="470" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="72">🎤</text>
+  <text x="360" y="560" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="42" font-weight="800">Hẹn gặp 20h tối nay!</text>
+  <text x="360" y="620" text-anchor="middle" fill="#BAE6FD" font-family="system-ui, sans-serif" font-size="26">Phòng LIVE Minh Anh trên VTOP</text>
+</svg>

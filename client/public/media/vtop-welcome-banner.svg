@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#1877F2"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.82" cy="0.25" r="0.45">
+      <stop offset="0%" stop-color="#F4435E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F4435E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg1)"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <circle cx="960" cy="180" r="140" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="960" cy="180" r="210" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="2"/>
+  <rect x="84" y="108" width="142" height="40" rx="20" fill="#F4435E"/>
+  <circle cx="108" cy="128" r="6" fill="#FFFFFF"/>
+  <text x="124" y="134" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="700">VTOP LIVE</text>
+  <text x="84" y="250" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="64" font-weight="800">Kết nối &amp; Giải trí</text>
+  <text x="84" y="328" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="64" font-weight="800">Trực tiếp 24/7</text>
+  <text x="84" y="405" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="28" font-weight="500">Bảng tin · Messenger · Reels · Livestream · Đấu PK đỉnh cao</text>
+  <rect x="84" y="468" width="230" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.2"/>
+  <text x="114" y="505" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="700">⚔️ PK Battle 1v1</text>
+  <rect x="336" y="468" width="240" height="58" rx="14" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.2"/>
+  <text x="366" y="505" fill="#F7B731" font-family="system-ui, sans-serif" font-size="22" font-weight="700">🎁 Quà tặng VTOP</text>
+</svg>

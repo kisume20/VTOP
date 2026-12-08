@@ -67,6 +67,44 @@ export function animatePop(el: Element | null, scale = 1.24) {
 }
 
 /**
+ * Refined radial micro-burst particles when liking / reacting to a post.
+ */
+export function animateReactionBurst(anchor: HTMLElement | null, emoji = '❤️') {
+  if (!anchor || prefersReducedMotion()) return;
+  const rect = anchor.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 6; i++) {
+    const dot = document.createElement('span');
+    dot.textContent = emoji;
+    dot.style.cssText = `
+      position: fixed;
+      left: ${cx}px;
+      top: ${cy}px;
+      font-size: ${13 + (i % 3) * 3}px;
+      pointer-events: none;
+      z-index: 100;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    `;
+    document.body.appendChild(dot);
+
+    const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
+    const dist = 28 + Math.random() * 26;
+    gsap.to(dot, {
+      x: Math.cos(angle) * dist,
+      y: Math.sin(angle) * dist - 18,
+      scale: 0.4,
+      opacity: 0,
+      duration: 0.55 + Math.random() * 0.15,
+      ease: 'power2.out',
+      onComplete: () => dot.remove(),
+    });
+  }
+}
+
+/**
  * Smooth number counter roll (e.g., VTOP Coin balance updates).
  */
 export function animateNumberRoll(

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18121E"/>
+      <stop offset="50%" stop-color="#2D1B3D"/>
+      <stop offset="100%" stop-color="#1A2639"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="0.5" cy="0.3" r="0.6">
+      <stop offset="0%" stop-color="#F7B731" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#F7B731" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg2)"/>
+  <rect width="1200" height="675" fill="url(#spot)"/>
+  <g opacity="0.2" stroke="#F7B731" stroke-width="3">
+    <path d="M120 520 Q 300 380 480 490 T 840 440 T 1120 480" fill="none"/>
+    <path d="M80 560 Q 320 430 560 530 T 920 480 T 1160 520" fill="none"/>
+  </g>
+  <rect x="88" y="96" width="180" height="42" rx="21" fill="#F7B731" fill-opacity="0.2" stroke="#F7B731"/>
+  <text x="116" y="123" fill="#F7B731" font-family="system-ui, sans-serif" font-size="19" font-weight="700">🎵 ACOUSTIC LIVE</text>
+  <text x="88" y="245" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="60" font-weight="800">Đêm Nhạc Giao Lưu</text>
+  <text x="88" y="320" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="48" font-weight="700">Minh Anh × Quốc Bảo</text>
+  <text x="88" y="395" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="26">20:00 Tối nay · Giao lưu hát theo yêu cầu &amp; Đấu PK giao hữu</text>
+</svg>
