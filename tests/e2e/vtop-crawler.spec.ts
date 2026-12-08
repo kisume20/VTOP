@@ -53,7 +53,7 @@ test.describe('VTOP Strict Mobile UI Multi-Viewport Crawler & E2E Flows', () => 
       });
 
       expect(metrics.horizontalOverflow, `No horizontal overflow at ${vp.name}`).toBe(false);
-      expect(metrics.shellWidth, `Shell max-width <= 600px at ${vp.name}`).toBeLessThanOrEqual(602);
+      expect(metrics.shellWidth, `Fluid full-width shell at ${vp.name}`).toBeGreaterThanOrEqual(vp.width - 20);
       expect(metrics.bodyFont, `Readable body font >= 15px at ${vp.name}`).toBeGreaterThanOrEqual(15);
     }
 

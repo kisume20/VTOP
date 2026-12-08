@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BadgeCheck, Loader2, Search, X } from 'lucide-react';
 import { getInitials } from '../../lib/format';
+import { gsap, prefersReducedMotion } from '../../lib/gsapMotion';
 
 /* 1. Button */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -291,7 +292,7 @@ export function Tabs({
   );
 }
 
-/* 7. BottomSheet & Modal */
+/* 7. BottomSheet & Modal (GSAP-powered smooth transitions) */
 export function BottomSheet({
   open,
   onClose,
@@ -303,31 +304,43 @@ export function BottomSheet({
   title?: string;
   children: React.ReactNode;
 }) {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
+    if (!prefersReducedMotion() && backdropRef.current && sheetRef.current) {
+      gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power2.out' });
+      gsap.fromTo(
+        sheetRef.current,
+        { y: 40, opacity: 0.6 },
+        { y: 0, opacity: 1, duration: 0.34, ease: 'power4.out', clearProps: 'transform' },
+      );
+    }
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50" onClick={onClose}>
+    <div ref={backdropRef} className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 sm:p-4" onClick={onClose}>
       <div
-        className="w-full max-w-[600px] max-h-[88dvh] vtop-surface rounded-t-2xl overflow-hidden flex flex-col animate-sheet-up"
+        ref={sheetRef}
+        className="w-full max-w-[720px] max-h-[88dvh] vtop-surface rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl"
         style={{ paddingBottom: 'var(--safe-bottom)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b vtop-border">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b vtop-border">
           <h3 className="text-[18px] font-bold">{title || ''}</h3>
           <IconButton label="Đóng" onClick={onClose}>
             <X className="w-5 h-5" />
           </IconButton>
         </div>
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="overflow-y-auto p-5">{children}</div>
       </div>
     </div>
   );
@@ -344,22 +357,34 @@ export function Modal({
   title?: string;
   children: React.ReactNode;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open || prefersReducedMotion() || !panelRef.current) return;
+    gsap.fromTo(
+      panelRef.current,
+      { scale: 0.94, opacity: 0, y: 12 },
+      { scale: 1, opacity: 1, y: 0, duration: 0.28, ease: 'power3.out', clearProps: 'transform' },
+    );
+  }, [open]);
+
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/55" onClick={onClose}>
       <div
-        className="w-full max-w-[520px] max-h-[88dvh] vtop-surface rounded-2xl overflow-hidden flex flex-col animate-sheet-up"
+        ref={panelRef}
+        className="w-full max-w-[600px] max-h-[88dvh] vtop-surface rounded-2xl overflow-hidden flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
-          <div className="flex items-center justify-between px-4 py-3 border-b vtop-border">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b vtop-border">
             <h3 className="text-[18px] font-bold">{title}</h3>
             <IconButton label="Đóng" onClick={onClose}>
               <X className="w-5 h-5" />
             </IconButton>
           </div>
         )}
-        <div className="overflow-y-auto p-4">{children}</div>
+        <div className="overflow-y-auto p-5">{children}</div>
       </div>
     </div>
   );

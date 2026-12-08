@@ -80,9 +80,11 @@ export function StoryBar() {
 
   const activeStory = activeIndex !== null ? stories[activeIndex] : null;
 
+  if (!user && stories.length === 0) return null;
+
   return (
     <>
-      <div className="vtop-surface border-b vtop-border px-3 py-3 mb-2">
+      <div className="vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border px-3.5 py-3 mb-2">
         <div className="flex gap-2.5 overflow-x-auto no-scrollbar">
           {user && (
             <button

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bookmark,
@@ -28,6 +28,7 @@ import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { CommentSection } from './CommentSection';
+import { animatePop, animateReactionPopover } from '../../lib/gsapMotion';
 
 export function PostCard({
   post,
@@ -47,6 +48,11 @@ export function PostCard({
   const [showMenu, setShowMenu] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [localPost, setLocalPost] = useState(post);
+  const reactionPopoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (showReactions) animateReactionPopover(reactionPopoverRef.current);
+  }, [showReactions]);
 
   React.useEffect(() => {
     setLocalPost(post);
@@ -156,7 +162,7 @@ export function PostCard({
   const isOwner = user?.id === localPost.author.id;
 
   return (
-    <article className="vtop-surface border-y vtop-border mb-2" data-testid="post-card">
+    <article className="vtop-surface border-y sm:border sm:rounded-2xl vtop-border sm:shadow-xs overflow-hidden" data-testid="post-card">
       {/* Author Header */}
       <div className="flex items-start justify-between px-3.5 pt-3 pb-2">
         <button
@@ -318,9 +324,12 @@ export function PostCard({
         </div>
       </div>
 
-      {/* Reaction Popover */}
+      {/* Reaction Popover (GSAP staggered bounce) */}
       {showReactions && (
-        <div className="mx-3.5 mb-2 px-2 py-1.5 rounded-full vtop-surface border vtop-border shadow-md flex items-center justify-around animate-sheet-up">
+        <div
+          ref={reactionPopoverRef}
+          className="mx-3.5 mb-2 px-2 py-1.5 rounded-full vtop-surface border vtop-border shadow-lg flex items-center justify-around"
+        >
           {REACTION_TYPES.map((rt) => (
             <button
               key={rt}
@@ -339,7 +348,10 @@ export function PostCard({
       <div className="grid grid-cols-3 border-t vtop-border px-1">
         <button
           type="button"
-          onClick={() => handleReact(localPost.myReaction || 'like')}
+          onClick={(e) => {
+            animatePop(e.currentTarget, 1.12);
+            handleReact(localPost.myReaction || 'like');
+          }}
           onContextMenu={(e) => {
             e.preventDefault();
             setShowReactions((v) => !v);

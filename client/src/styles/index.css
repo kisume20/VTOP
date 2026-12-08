@@ -2,10 +2,10 @@
 
 :root {
   --vtop-bg: #F0F2F5;
-  --vtop-outer-bg: #E4E6EB;
+  --vtop-outer-bg: #F0F2F5;
   --vtop-surface: #FFFFFF;
   --vtop-surface-2: #F0F2F5;
-  --vtop-border: #DADDE1;
+  --vtop-border: #E0E3E8;
   --vtop-text: #050505;
   --vtop-text-muted: #65676B;
   --vtop-primary: #1877F2;
@@ -15,14 +15,14 @@
   --vtop-warning: #F7B125;
   --vtop-pk-a: #1877F2;
   --vtop-pk-b: #E41E3F;
-  --vtop-shell-max: 600px;
+  --vtop-content-max: 1120px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .dark {
   --vtop-bg: #18191A;
-  --vtop-outer-bg: #111213;
+  --vtop-outer-bg: #18191A;
   --vtop-surface: #242526;
   --vtop-surface-2: #3A3B3C;
   --vtop-border: #3E4042;
@@ -46,7 +46,7 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100dvh;
-  background-color: var(--vtop-outer-bg);
+  background-color: var(--vtop-bg);
   color: var(--vtop-text);
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
@@ -55,25 +55,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Strict Mobile-Only Centered Shell on ALL viewports (360px -> 2560px) */
+/* Full-width spacious fluid shell (no cramped narrow box on desktop) */
 .vtop-shell {
   width: 100%;
-  max-width: var(--vtop-shell-max);
   min-height: 100dvh;
-  margin: 0 auto;
   background-color: var(--vtop-bg);
   position: relative;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--vtop-border);
-  border-right: 1px solid var(--vtop-border);
 }
 
-@media (max-width: 620px) {
-  .vtop-shell {
-    border-left: none;
-    border-right: none;
-  }
+.vtop-container {
+  width: 100%;
+  max-width: var(--vtop-content-max);
+  margin: 0 auto;
 }
 
 .vtop-surface {
@@ -94,7 +89,22 @@ body {
   color: var(--vtop-text-muted);
 }
 
-/* Minimum 44x44px touch targets for buttons and icon actions */
+.vtop-card {
+  background-color: var(--vtop-surface);
+  border: 1px solid var(--vtop-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+@media (hover: hover) {
+  .vtop-card-hover:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+    transform: translateY(-1px);
+  }
+}
+
+/* Minimum 44x44px touch targets */
 .touch-target {
   min-width: 44px;
   min-height: 44px;
@@ -103,9 +113,9 @@ body {
   justify-content: center;
 }
 
-/* Natural micro-interactions (120-250ms, transform + opacity only) */
+/* Natural micro-interactions */
 .pressable {
-  transition: transform 130ms ease, opacity 130ms ease, background-color 150ms ease;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, background-color 160ms ease;
 }
 .pressable:active {
   transform: scale(0.97);
@@ -121,7 +131,7 @@ body {
   }
   100% {
     opacity: 0;
-    transform: translateY(-140px) scale(1.25);
+    transform: translateY(-160px) scale(1.28);
   }
 }
 
@@ -130,38 +140,6 @@ body {
   will-change: transform, opacity;
 }
 
-@keyframes giftSlideIn {
-  0% {
-    opacity: 0;
-    transform: translateX(-24px) scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-
-.animate-gift-in {
-  animation: giftSlideIn 220ms ease-out forwards;
-  will-change: transform, opacity;
-}
-
-@keyframes sheetUp {
-  0% {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-sheet-up {
-  animation: sheetUp 180ms ease-out forwards;
-}
-
-/* Hide scrollbars cleanly for horizontal story/category strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

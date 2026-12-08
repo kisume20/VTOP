@@ -120,7 +120,7 @@ export function LivePage() {
             />
           </div>
         ) : (
-          <div className="p-3 grid grid-cols-2 gap-2.5">
+          <div className="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {rooms.map((room) => (
               <button
                 key={room.id}

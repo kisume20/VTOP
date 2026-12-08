@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Coins, Compass, ImagePlus, Radio, RefreshCw, Sparkles, Trophy } from 'lucide-react';
 import type { PostItem } from '@vtop/shared';
@@ -10,6 +10,7 @@ import { PostComposer } from '../components/domain/PostComposer';
 import { ReportSheet } from '../components/domain/ReportSheet';
 import { apiRequest } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useStaggerReveal } from '../lib/gsapMotion';
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -22,6 +23,11 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const shortcutsRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
+
+  useStaggerReveal(shortcutsRef, '.vtop-shortcut-pill', []);
+  useStaggerReveal(feedRef, '[data-testid="post-card"]', [loading, feedMode, posts.length]);
 
   const loadFeed = async (reset = true) => {
     if (reset) {
@@ -60,7 +66,7 @@ export function HomePage() {
   return (
     <AppShell>
       {/* Composer Bar */}
-      <div className="vtop-surface border-b vtop-border px-3.5 py-3 flex items-center gap-2.5">
+      <div className="vtop-surface sm:mt-4 sm:rounded-2xl border-y sm:border vtop-border px-4 py-3.5 flex items-center gap-3">
         {user ? (
           <>
             <button type="button" onClick={() => navigate('/profile')} className="cursor-pointer">
@@ -94,11 +100,14 @@ export function HomePage() {
       </div>
 
       {/* Quick Ecosystem Shortcuts */}
-      <div className="vtop-surface border-b vtop-border px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div
+        ref={shortcutsRef}
+        className="vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border px-3.5 py-2.5 flex items-center gap-2.5 flex-wrap"
+      >
         <button
           type="button"
           onClick={() => navigate('/live')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full vtop-surface-2 text-[14px] font-semibold cursor-pointer"
+          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
         >
           <Radio className="w-4 h-4 text-[#E41E3F]" />
           <span>Phát LIVE</span>
@@ -106,7 +115,7 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => navigate('/wallet')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full vtop-surface-2 text-[14px] font-semibold cursor-pointer"
+          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
         >
           <Coins className="w-4 h-4 text-[#F7B125]" />
           <span>Ví Coin</span>
@@ -114,7 +123,7 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => navigate('/rankings')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full vtop-surface-2 text-[14px] font-semibold cursor-pointer"
+          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
         >
           <Trophy className="w-4 h-4 text-[#1877F2]" />
           <span>Bảng xếp hạng</span>
@@ -122,7 +131,7 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => navigate('/community')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full vtop-surface-2 text-[14px] font-semibold cursor-pointer"
+          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
         >
           <Compass className="w-4 h-4 text-[#31A24C]" />
           <span>Cộng đồng</span>
@@ -130,7 +139,7 @@ export function HomePage() {
         <button
           type="button"
           onClick={() => navigate('/creator')}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full vtop-surface-2 text-[14px] font-semibold cursor-pointer"
+          className="vtop-shortcut-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-full vtop-surface-2 hover:bg-[#1877F2]/10 text-[14px] font-semibold cursor-pointer pressable"
         >
           <Sparkles className="w-4 h-4 text-[#1877F2]" />
           <span>Nhà sáng tạo</span>
@@ -141,7 +150,7 @@ export function HomePage() {
       <StoryBar />
 
       {/* Feed Mode Tabs + Refresh */}
-      <div className="flex items-center vtop-surface border-b vtop-border mb-2">
+      <div className="flex items-center vtop-surface sm:mt-3 sm:rounded-2xl border-b sm:border vtop-border mb-3 overflow-hidden">
         <div className="flex-1">
           <Tabs
             tabs={[
@@ -191,7 +200,7 @@ export function HomePage() {
           />
         </div>
       ) : (
-        <div>
+        <div ref={feedRef} className="space-y-3">
           {posts.map((post) => (
             <PostCard
               key={post.id}

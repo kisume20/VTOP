@@ -93,7 +93,7 @@ export function AdminPage() {
       ) : (
         <div className="p-3 space-y-2.5">
           {tab === 'overview' && stats && (
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {[
                 ['Tổng người dùng', stats.totalUsers],
                 ['LIVE đang phát', stats.activeLiveRooms],

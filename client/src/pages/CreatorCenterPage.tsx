@@ -64,7 +64,7 @@ export function CreatorCenterPage() {
           <LoadingIndicator />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {[
                 { icon: Users, label: 'Người theo dõi', val: data.overview.followerCount },
                 { icon: Eye, label: 'Lượt xem Reels', val: data.overview.totalReelViews },

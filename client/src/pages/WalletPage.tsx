@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, Coins, ShieldCheck } from 'lucide-react';
 import type { CoinPackage, WalletLedgerEntry } from '@vtop/shared';
@@ -8,6 +8,7 @@ import { apiRequest, generateIdempotencyKey } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatCoins, formatRelativeTime, formatVnd } from '../lib/format';
+import { animateNumberRoll, useStaggerReveal } from '../lib/gsapMotion';
 
 export function WalletPage() {
   const navigate = useNavigate();
@@ -20,6 +21,16 @@ export function WalletPage() {
   const [packages, setPackages] = useState<CoinPackage[]>([]);
   const [ledger, setLedger] = useState<WalletLedgerEntry[]>([]);
   const [buyingId, setBuyingId] = useState<string | null>(null);
+  const balanceRef = useRef<HTMLSpanElement>(null);
+  const prevBalanceRef = useRef<number>(0);
+  const packGridRef = useRef<HTMLDivElement>(null);
+
+  useStaggerReveal(packGridRef, 'button', [packages.length]);
+
+  useEffect(() => {
+    animateNumberRoll(balanceRef.current, prevBalanceRef.current, balance, formatCoins);
+    prevBalanceRef.current = balance;
+  }, [balance]);
 
   const load = async () => {
     if (!user) {
@@ -92,9 +103,9 @@ export function WalletPage() {
               <ShieldCheck className="w-4 h-4" /> Sổ cái bất biến ({provider})
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[30px] font-bold">
+          <div className="flex items-center gap-2 text-[32px] font-bold">
             <Coins className="w-8 h-8 text-[#F7B125]" />
-            <span data-testid="wallet-balance">{formatCoins(balance)}</span>
+            <span ref={balanceRef} data-testid="wallet-balance">{formatCoins(balance)}</span>
           </div>
         </div>
 
@@ -105,7 +116,7 @@ export function WalletPage() {
             {/* Coin Packages */}
             <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
               <h2 className="text-[18px] font-bold">Nạp VTOP Coin</h2>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div ref={packGridRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                 {packages.map((pkg) => (
                   <button
                     key={pkg.id}

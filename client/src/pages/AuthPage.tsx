@@ -93,7 +93,8 @@ export function AuthPage() {
   };
 
   return (
-    <div className="vtop-shell justify-center px-5 py-10">
+    <div className="vtop-shell justify-center items-center px-5 py-10">
+      <div className="w-full max-w-[460px]">
       <div className="text-center mb-8">
         <div className="w-16 h-16 rounded-2xl bg-[#1877F2] text-white text-[34px] font-bold flex items-center justify-center mx-auto mb-3">
           V
@@ -226,6 +227,7 @@ export function AuthPage() {
             </button>
           </form>
         )}
+      </div>
       </div>
     </div>
   );
