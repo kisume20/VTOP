@@ -1,0 +1,199 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowDownLeft, ArrowUpRight, Coins, ShieldCheck } from 'lucide-react';
+import type { CoinPackage, WalletLedgerEntry } from '@vtop/shared';
+import { AppShell } from '../components/layout/AppShell';
+import { Button, EmptyState, Input, LoadingIndicator } from '../components/ui';
+import { apiRequest, generateIdempotencyKey } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { formatCoins, formatRelativeTime, formatVnd } from '../lib/format';
+
+export function WalletPage() {
+  const navigate = useNavigate();
+  const { user, updateCoinBalance } = useAuth();
+  const { showToast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [balance, setBalance] = useState(0);
+  const [spendLimit, setSpendLimit] = useState(1000000);
+  const [provider, setProvider] = useState('vtop-sandbox');
+  const [packages, setPackages] = useState<CoinPackage[]>([]);
+  const [ledger, setLedger] = useState<WalletLedgerEntry[]>([]);
+  const [buyingId, setBuyingId] = useState<string | null>(null);
+
+  const load = async () => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await apiRequest<any>('/wallet', { skipDedup: true });
+      setBalance(res.coinBalance);
+      setSpendLimit(res.dailySpendLimit);
+      setProvider(res.paymentProvider);
+      setPackages(res.packages);
+      setLedger(res.ledger);
+      updateCoinBalance(res.coinBalance);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [user?.id]);
+
+  const handleTopup = async (pkg: CoinPackage) => {
+    setBuyingId(pkg.id);
+    try {
+      const res = await apiRequest<any>('/wallet/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ packageId: pkg.id, idempotencyKey: generateIdempotencyKey('topup') }),
+      });
+
+      if (res.sandboxAvailable) {
+        // Confirm through server-side HMAC-verified sandbox webhook
+        const confirm = await apiRequest<{ coinBalance: number }>('/wallet/sandbox/confirm-order', {
+          method: 'POST',
+          body: JSON.stringify({ orderId: res.order.id }),
+        });
+        updateCoinBalance(confirm.coinBalance);
+        showToast(`Nạp thành công ${formatCoins(pkg.coins + pkg.bonusCoins)} VTOP Coin (Sandbox HMAC)!`, 'success');
+        await load();
+      } else {
+        showToast(`Đã tạo đơn ${res.order.providerOrderId}. Coin sẽ tự động cộng sau khi cổng thanh toán xác nhận webhook.`, 'info');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Nạp coin thất bại', 'error');
+    } finally {
+      setBuyingId(null);
+    }
+  };
+
+  if (!user) {
+    return (
+      <AppShell>
+        <div className="p-4">
+          <EmptyState title="Ví VTOP Coin" description="Đăng nhập để xem số dư, nạp Coin và quản lý lịch sử giao dịch." action={<Button onClick={() => navigate('/auth')}>Đăng nhập</Button>} />
+        </div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      <div className="p-3 space-y-3">
+        {/* Balance Card */}
+        <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] vtop-muted font-semibold">Số dư VTOP Coin</span>
+            <span className="inline-flex items-center gap-1 text-[12px] text-[#31A24C] font-semibold">
+              <ShieldCheck className="w-4 h-4" /> Sổ cái bất biến ({provider})
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-[30px] font-bold">
+            <Coins className="w-8 h-8 text-[#F7B125]" />
+            <span data-testid="wallet-balance">{formatCoins(balance)}</span>
+          </div>
+        </div>
+
+        {loading ? (
+          <LoadingIndicator />
+        ) : (
+          <>
+            {/* Coin Packages */}
+            <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
+              <h2 className="text-[18px] font-bold">Nạp VTOP Coin</h2>
+              <div className="grid grid-cols-2 gap-2.5">
+                {packages.map((pkg) => (
+                  <button
+                    key={pkg.id}
+                    type="button"
+                    disabled={buyingId === pkg.id}
+                    onClick={() => handleTopup(pkg)}
+                    className="p-3 rounded-xl border vtop-border vtop-surface-2 text-left flex flex-col justify-between gap-2 cursor-pointer pressable"
+                  >
+                    <div>
+                      {pkg.badge && (
+                        <span className="inline-block px-2 py-0.5 mb-1 rounded bg-[#1877F2]/15 text-[#1877F2] text-[11px] font-bold">
+                          {pkg.badge}
+                        </span>
+                      )}
+                      <div className="text-[18px] font-bold flex items-center gap-1">
+                        <Coins className="w-4 h-4 text-[#F7B125]" /> {formatCoins(pkg.coins)}
+                      </div>
+                      {pkg.bonusCoins > 0 && (
+                        <div className="text-[12px] text-[#31A24C] font-semibold">+{formatCoins(pkg.bonusCoins)} thưởng</div>
+                      )}
+                    </div>
+                    <div className="text-[15px] font-bold text-[#1877F2]">{formatVnd(pkg.priceVnd)}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Spend Limit */}
+            <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-2.5">
+              <h2 className="text-[16px] font-bold">Giới hạn chi tiêu trong ngày</h2>
+              <div className="flex gap-2">
+                <Input
+                  type="number"
+                  value={spendLimit}
+                  onChange={(e) => setSpendLimit(Number(e.target.value))}
+                />
+                <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    await apiRequest('/wallet/spend-limit', {
+                      method: 'PATCH',
+                      body: JSON.stringify({ dailySpendLimit: spendLimit }),
+                    });
+                    showToast('Đã cập nhật giới hạn chi tiêu', 'success');
+                  }}
+                >
+                  Lưu
+                </Button>
+              </div>
+            </div>
+
+            {/* Ledger History */}
+            <div className="vtop-surface rounded-2xl border vtop-border p-4 space-y-3">
+              <h2 className="text-[18px] font-bold">Lịch sử giao dịch</h2>
+              {ledger.length === 0 ? (
+                <EmptyState title="Chưa có giao dịch nào" />
+              ) : (
+                <div className="divide-y vtop-border">
+                  {ledger.map((l) => {
+                    const positive = l.amountCoins > 0;
+                    return (
+                      <div key={l.id} className="py-3 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                              positive ? 'bg-[#31A24C]/15 text-[#31A24C]' : 'bg-[#E41E3F]/15 text-[#E41E3F]'
+                            }`}
+                          >
+                            {positive ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[14px] font-semibold truncate">{l.description}</div>
+                            <div className="text-[12px] vtop-muted">{formatRelativeTime(l.createdAt)} · Số dư: {formatCoins(l.balanceAfter)}</div>
+                          </div>
+                        </div>
+                        <div className={`text-[15px] font-bold shrink-0 ${positive ? 'text-[#31A24C]' : 'text-[#E41E3F]'}`}>
+                          {positive ? '+' : ''}
+                          {formatCoins(l.amountCoins)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </AppShell>
+  );
+}

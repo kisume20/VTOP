@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  --vtop-bg: #F0F2F5;
+  --vtop-outer-bg: #E4E6EB;
+  --vtop-surface: #FFFFFF;
+  --vtop-surface-2: #F0F2F5;
+  --vtop-border: #DADDE1;
+  --vtop-text: #050505;
+  --vtop-text-muted: #65676B;
+  --vtop-primary: #1877F2;
+  --vtop-primary-hover: #166FE5;
+  --vtop-danger: #E41E3F;
+  --vtop-success: #31A24C;
+  --vtop-warning: #F7B125;
+  --vtop-pk-a: #1877F2;
+  --vtop-pk-b: #E41E3F;
+  --vtop-shell-max: 600px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.dark {
+  --vtop-bg: #18191A;
+  --vtop-outer-bg: #111213;
+  --vtop-surface: #242526;
+  --vtop-surface-2: #3A3B3C;
+  --vtop-border: #3E4042;
+  --vtop-text: #E4E6EB;
+  --vtop-text-muted: #B0B3B8;
+  --vtop-primary: #2D88FF;
+  --vtop-primary-hover: #4599FF;
+  --vtop-danger: #F35369;
+  --vtop-success: #42B72A;
+  --vtop-warning: #F7B125;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--vtop-outer-bg);
+  color: var(--vtop-text);
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Strict Mobile-Only Centered Shell on ALL viewports (360px -> 2560px) */
+.vtop-shell {
+  width: 100%;
+  max-width: var(--vtop-shell-max);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--vtop-bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--vtop-border);
+  border-right: 1px solid var(--vtop-border);
+}
+
+@media (max-width: 620px) {
+  .vtop-shell {
+    border-left: none;
+    border-right: none;
+  }
+}
+
+.vtop-surface {
+  background-color: var(--vtop-surface);
+  color: var(--vtop-text);
+}
+
+.vtop-surface-2 {
+  background-color: var(--vtop-surface-2);
+  color: var(--vtop-text);
+}
+
+.vtop-border {
+  border-color: var(--vtop-border);
+}
+
+.vtop-muted {
+  color: var(--vtop-text-muted);
+}
+
+/* Minimum 44x44px touch targets for buttons and icon actions */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Natural micro-interactions (120-250ms, transform + opacity only) */
+.pressable {
+  transition: transform 130ms ease, opacity 130ms ease, background-color 150ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@keyframes floatUpHeart {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.85);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-140px) scale(1.25);
+  }
+}
+
+.animate-float-heart {
+  animation: floatUpHeart 1.6s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes giftSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-gift-in {
+  animation: giftSlideIn 220ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sheetUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 180ms ease-out forwards;
+}
+
+/* Hide scrollbars cleanly for horizontal story/category strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

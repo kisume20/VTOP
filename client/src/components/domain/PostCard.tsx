@@ -1,0 +1,462 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Bookmark,
+  EyeOff,
+  Flag,
+  Globe,
+  Link2,
+  Lock,
+  MessageSquare,
+  MoreHorizontal,
+  Pin,
+  Share2,
+  ThumbsUp,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import {
+  POST_BG_PRESETS,
+  REACTION_META,
+  REACTION_TYPES,
+  type PostItem,
+  type ReactionType,
+} from '@vtop/shared';
+import { Avatar, BottomSheet } from '../ui';
+import { formatRelativeTime } from '../../lib/format';
+import { apiRequest } from '../../lib/api';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { CommentSection } from './CommentSection';
+
+export function PostCard({
+  post,
+  onUpdated,
+  onDeleted,
+  onReport,
+}: {
+  post: PostItem;
+  onUpdated?: (p: PostItem) => void;
+  onDeleted?: (postId: string) => void;
+  onReport?: (targetId: string) => void;
+}) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const [showReactions, setShowReactions] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showComments, setShowComments] = useState(false);
+  const [localPost, setLocalPost] = useState(post);
+
+  React.useEffect(() => {
+    setLocalPost(post);
+  }, [post]);
+
+  const bgPreset = POST_BG_PRESETS.find((b) => b.id === localPost.backgroundPreset);
+  const hasColoredBg = bgPreset && bgPreset.id !== 'none' && localPost.media.length === 0 && !localPost.poll;
+
+  const handleReact = async (reaction: ReactionType) => {
+    setShowReactions(false);
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    const prev = localPost;
+    const toggled = localPost.myReaction === reaction ? null : reaction;
+    setLocalPost({
+      ...localPost,
+      myReaction: toggled,
+      totalReactions: localPost.totalReactions + (toggled ? (localPost.myReaction ? 0 : 1) : -1),
+    });
+    try {
+      const res = await apiRequest<{ post: PostItem }>(`/posts/${localPost.id}/react`, {
+        method: 'POST',
+        body: JSON.stringify({ reaction }),
+      });
+      setLocalPost(res.post);
+      onUpdated?.(res.post);
+    } catch {
+      setLocalPost(prev);
+      showToast('Không thể cập nhật cảm xúc', 'error');
+    }
+  };
+
+  const handleVote = async (optionId: string) => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    try {
+      const res = await apiRequest<{ post: PostItem }>(`/posts/${localPost.id}/poll/vote`, {
+        method: 'POST',
+        body: JSON.stringify({ optionId }),
+      });
+      setLocalPost(res.post);
+      onUpdated?.(res.post);
+    } catch {
+      showToast('Không thể bình chọn', 'error');
+    }
+  };
+
+  const handleSave = async () => {
+    setShowMenu(false);
+    try {
+      const res = await apiRequest<{ isSaved: boolean }>(`/posts/${localPost.id}/save`, { method: 'POST' });
+      setLocalPost((p) => ({ ...p, isSaved: res.isSaved }));
+      showToast(res.isSaved ? 'Đã lưu bài viết' : 'Đã bỏ lưu bài viết', 'success');
+    } catch {
+      showToast('Thao tác thất bại', 'error');
+    }
+  };
+
+  const handleHide = async () => {
+    setShowMenu(false);
+    await apiRequest(`/posts/${localPost.id}/hide`, { method: 'POST' });
+    onDeleted?.(localPost.id);
+    showToast('Đã ẩn bài viết khỏi bảng tin');
+  };
+
+  const handlePin = async () => {
+    setShowMenu(false);
+    const res = await apiRequest<{ post: PostItem }>(`/posts/${localPost.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isPinned: !localPost.isPinned }),
+    });
+    setLocalPost(res.post);
+    onUpdated?.(res.post);
+    showToast(res.post.isPinned ? 'Đã ghim bài viết' : 'Đã bỏ ghim');
+  };
+
+  const handleDelete = async () => {
+    setShowMenu(false);
+    await apiRequest(`/posts/${localPost.id}`, { method: 'DELETE' });
+    onDeleted?.(localPost.id);
+    showToast('Đã xóa bài viết', 'success');
+  };
+
+  const handleShare = async () => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    try {
+      await apiRequest('/posts', {
+        method: 'POST',
+        body: JSON.stringify({ content: '', sharedPostId: localPost.id, privacy: 'public' }),
+      });
+      setLocalPost((p) => ({ ...p, sharesCount: p.sharesCount + 1 }));
+      showToast('Đã chia sẻ bài viết lên trang cá nhân', 'success');
+    } catch {
+      showToast('Không thể chia sẻ bài viết', 'error');
+    }
+  };
+
+  const PrivacyIcon = localPost.privacy === 'only_me' ? Lock : localPost.privacy === 'friends' ? Users : Globe;
+  const myMeta = localPost.myReaction ? REACTION_META[localPost.myReaction] : null;
+  const isOwner = user?.id === localPost.author.id;
+
+  return (
+    <article className="vtop-surface border-y vtop-border mb-2" data-testid="post-card">
+      {/* Author Header */}
+      <div className="flex items-start justify-between px-3.5 pt-3 pb-2">
+        <button
+          type="button"
+          onClick={() => navigate(`/profile/${localPost.author.username}`)}
+          className="flex items-center gap-2.5 text-left cursor-pointer min-h-[44px]"
+        >
+          <Avatar
+            src={localPost.author.avatarUrl}
+            name={localPost.author.displayName}
+            isOnline={localPost.author.isOnline}
+            verified={localPost.author.verified}
+          />
+          <div>
+            <div className="text-[16px] font-bold leading-snug">
+              {localPost.author.displayName}
+              {localPost.feeling && <span className="font-normal vtop-muted"> đang cảm thấy {localPost.feeling}</span>}
+              {localPost.location && <span className="font-normal vtop-muted"> tại {localPost.location}</span>}
+            </div>
+            <div className="flex items-center gap-1.5 text-[13px] vtop-muted">
+              {localPost.isPinned && <Pin className="w-3.5 h-3.5 text-[#1877F2]" />}
+              <span>{formatRelativeTime(localPost.createdAt)}</span>
+              <span>·</span>
+              <PrivacyIcon className="w-3.5 h-3.5" />
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowMenu(true)}
+          aria-label="Tùy chọn bài viết"
+          className="touch-target rounded-full vtop-muted hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+        >
+          <MoreHorizontal className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Content */}
+      {localPost.content && (
+        <div
+          className={
+            hasColoredBg
+              ? 'mx-0 px-6 py-12 text-center text-[22px] font-bold leading-snug'
+              : 'px-3.5 pb-2.5 text-[16px] leading-[1.55] whitespace-pre-wrap break-words'
+          }
+          style={hasColoredBg ? { backgroundColor: bgPreset.bg, color: bgPreset.text } : undefined}
+        >
+          {localPost.content}
+        </div>
+      )}
+
+      {/* Link preview */}
+      {localPost.linkUrl && (
+        <a
+          href={localPost.linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block mx-3.5 mb-2.5 p-3 rounded-xl vtop-surface-2 border vtop-border"
+        >
+          <div className="text-[13px] vtop-muted truncate">{localPost.linkUrl}</div>
+          {localPost.linkTitle && <div className="text-[15px] font-bold mt-0.5">{localPost.linkTitle}</div>}
+          {localPost.linkDescription && <div className="text-[14px] vtop-muted mt-0.5 line-clamp-2">{localPost.linkDescription}</div>}
+        </a>
+      )}
+
+      {/* Media Gallery */}
+      {localPost.media.length > 0 && (
+        <div
+          className={`grid gap-0.5 bg-black/5 ${
+            localPost.media.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+          }`}
+        >
+          {localPost.media.slice(0, 4).map((m) =>
+            m.type === 'video' ? (
+              <video key={m.id} src={m.url} controls playsInline preload="metadata" className="w-full max-h-[420px] bg-black" />
+            ) : (
+              <img
+                key={m.id}
+                src={m.url}
+                alt="Ảnh bài viết"
+                loading="lazy"
+                className="w-full max-h-[420px] object-cover"
+              />
+            ),
+          )}
+        </div>
+      )}
+
+      {/* Poll */}
+      {localPost.poll && (
+        <div className="mx-3.5 mb-2.5 p-3.5 rounded-xl vtop-surface-2 border vtop-border">
+          <div className="text-[16px] font-bold mb-2.5">{localPost.poll.question}</div>
+          <div className="space-y-2">
+            {localPost.poll.options.map((opt) => {
+              const pct =
+                localPost.poll!.totalVotes > 0 ? Math.round((opt.votesCount / localPost.poll!.totalVotes) * 100) : 0;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleVote(opt.id)}
+                  className={`relative w-full min-h-[44px] px-3 py-2 rounded-lg border text-left overflow-hidden cursor-pointer ${
+                    opt.votedByMe ? 'border-[#1877F2]' : 'vtop-border'
+                  } vtop-surface`}
+                >
+                  <div
+                    className="absolute inset-y-0 left-0 bg-[#1877F2]/15 transition-all"
+                    style={{ width: `${pct}%` }}
+                  />
+                  <div className="relative flex items-center justify-between text-[15px] font-medium">
+                    <span>{opt.text}</span>
+                    <span className="text-[13px] vtop-muted">{pct}%</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-[13px] vtop-muted mt-2">{localPost.poll.totalVotes} lượt bình chọn</div>
+        </div>
+      )}
+
+      {/* Shared Post Embed */}
+      {localPost.sharedPost && (
+        <div
+          onClick={() => navigate(`/post/${localPost.sharedPost!.id}`)}
+          className="mx-3.5 mb-2.5 p-3 rounded-xl border vtop-border vtop-surface-2 cursor-pointer"
+        >
+          <div className="flex items-center gap-2 mb-1.5">
+            <Avatar src={localPost.sharedPost.author.avatarUrl} name={localPost.sharedPost.author.displayName} size="xs" />
+            <span className="text-[14px] font-bold">{localPost.sharedPost.author.displayName}</span>
+          </div>
+          <p className="text-[15px] line-clamp-3">{localPost.sharedPost.content}</p>
+        </div>
+      )}
+
+      {/* Stats Row */}
+      <div className="flex items-center justify-between px-3.5 py-2 text-[14px] vtop-muted">
+        <div className="flex items-center gap-1">
+          {localPost.totalReactions > 0 && (
+            <>
+              <span>
+                {REACTION_TYPES.filter((t) => localPost.reactionCounts[t] > 0)
+                  .slice(0, 3)
+                  .map((t) => REACTION_META[t].emoji)
+                  .join('')}
+              </span>
+              <span>{localPost.totalReactions}</span>
+            </>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          {localPost.commentsCount > 0 && (
+            <button type="button" onClick={() => setShowComments(true)} className="cursor-pointer">
+              {localPost.commentsCount} bình luận
+            </button>
+          )}
+          {localPost.sharesCount > 0 && <span>{localPost.sharesCount} lượt chia sẻ</span>}
+        </div>
+      </div>
+
+      {/* Reaction Popover */}
+      {showReactions && (
+        <div className="mx-3.5 mb-2 px-2 py-1.5 rounded-full vtop-surface border vtop-border shadow-md flex items-center justify-around animate-sheet-up">
+          {REACTION_TYPES.map((rt) => (
+            <button
+              key={rt}
+              type="button"
+              onClick={() => handleReact(rt)}
+              aria-label={REACTION_META[rt].label}
+              className="touch-target text-[24px] hover:scale-125 transition-transform cursor-pointer"
+            >
+              {REACTION_META[rt].emoji}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Action Bar */}
+      <div className="grid grid-cols-3 border-t vtop-border px-1">
+        <button
+          type="button"
+          onClick={() => handleReact(localPost.myReaction || 'like')}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setShowReactions((v) => !v);
+          }}
+          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold cursor-pointer pressable"
+          style={myMeta ? { color: myMeta.color } : undefined}
+        >
+          {myMeta ? <span className="text-[18px]">{myMeta.emoji}</span> : <ThumbsUp className="w-5 h-5" />}
+          <span>{myMeta ? myMeta.label : 'Thích'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowComments(true)}
+          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+        >
+          <MessageSquare className="w-5 h-5" />
+          <span>Bình luận</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleShare}
+          className="flex items-center justify-center gap-1.5 min-h-[44px] text-[15px] font-semibold vtop-muted cursor-pointer pressable"
+        >
+          <Share2 className="w-5 h-5" />
+          <span>Chia sẻ</span>
+        </button>
+      </div>
+
+      {/* Quick Reaction Selector Hint */}
+      <div className="px-3.5 pb-2 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setShowReactions((v) => !v)}
+          className="text-[13px] vtop-muted cursor-pointer py-1"
+        >
+          {showReactions ? 'Đóng cảm xúc' : 'Chọn cảm xúc khác (❤️ 😆 😮 😢 😡)'}
+        </button>
+      </div>
+
+      {/* Post Menu BottomSheet */}
+      <BottomSheet open={showMenu} onClose={() => setShowMenu(false)} title="Tùy chọn bài viết">
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={handleSave}
+            className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium cursor-pointer"
+          >
+            <Bookmark className="w-5 h-5" />
+            <span>{localPost.isSaved ? 'Bỏ lưu bài viết' : 'Lưu bài viết'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(`${window.location.origin}/post/${localPost.id}`);
+              setShowMenu(false);
+              showToast('Đã sao chép liên kết bài viết');
+            }}
+            className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium cursor-pointer"
+          >
+            <Link2 className="w-5 h-5" />
+            <span>Sao chép liên kết</span>
+          </button>
+          {isOwner && (
+            <button
+              type="button"
+              onClick={handlePin}
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium cursor-pointer"
+            >
+              <Pin className="w-5 h-5" />
+              <span>{localPost.isPinned ? 'Bỏ ghim bài viết' : 'Ghim lên trang cá nhân'}</span>
+            </button>
+          )}
+          {!isOwner && (
+            <button
+              type="button"
+              onClick={handleHide}
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium cursor-pointer"
+            >
+              <EyeOff className="w-5 h-5" />
+              <span>Ẩn bài viết này</span>
+            </button>
+          )}
+          {!isOwner && onReport && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowMenu(false);
+                onReport(localPost.id);
+              }}
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#E41E3F] cursor-pointer"
+            >
+              <Flag className="w-5 h-5" />
+              <span>Báo cáo vi phạm</span>
+            </button>
+          )}
+          {isOwner && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="w-full flex items-center gap-3 px-3 min-h-[48px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[16px] font-medium text-[#E41E3F] cursor-pointer"
+            >
+              <Trash2 className="w-5 h-5" />
+              <span>Xóa bài viết</span>
+            </button>
+          )}
+        </div>
+      </BottomSheet>
+
+      {/* Comments BottomSheet */}
+      <BottomSheet open={showComments} onClose={() => setShowComments(false)} title="Bình luận">
+        <CommentSection
+          postId={localPost.id}
+          onCountChange={(count) => setLocalPost((p) => ({ ...p, commentsCount: count }))}
+        />
+      </BottomSheet>
+    </article>
+  );
+}

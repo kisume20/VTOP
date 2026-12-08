@@ -1,0 +1,180 @@
+import type { Server as HttpServer } from 'node:http';
+import { Server } from 'socket.io';
+import { config } from '../config.js';
+import { getDb } from '../db/index.js';
+import { verifyAccessToken } from '../utils/crypto.js';
+import { onlineUserIds } from '../utils/userMapper.js';
+import { emitToLiveRoom, emitToUser, getRealViewerCount, liveRoomViewers, setSocketServer } from './hub.js';
+import { log } from '../utils/logger.js';
+
+export function initSocketServer(httpServer: HttpServer): Server {
+  const io = new Server(httpServer, {
+    cors: {
+      origin: config.clientOrigin,
+      credentials: true,
+    },
+    transports: ['websocket', 'polling'],
+  });
+
+  setSocketServer(io);
+
+  // Authenticate every WebSocket connection
+  io.use((socket, next) => {
+    const token =
+      (socket.handshake.auth?.token as string | undefined) ||
+      (socket.handshake.headers.authorization?.replace(/^Bearer\s+/i, '') as string | undefined);
+    if (!token) {
+      next(new Error('Unauthorized'));
+      return;
+    }
+    try {
+      const payload = verifyAccessToken(token);
+      const db = getDb();
+      const user = db
+        .prepare("SELECT id, role, status FROM users WHERE id = ? AND status = 'active'")
+        .get(payload.sub) as { id: string; role: string; status: string } | undefined;
+      if (!user) {
+        next(new Error('Unauthorized'));
+        return;
+      }
+      socket.data.userId = user.id;
+      socket.data.role = user.role;
+      next();
+    } catch {
+      next(new Error('Unauthorized'));
+    }
+  });
+
+  io.on('connection', (socket) => {
+    const userId = socket.data.userId as string;
+    socket.join(`user:${userId}`);
+    onlineUserIds.add(userId);
+    io.emit('presence:online', { userId });
+
+    const db = getDb();
+    db.prepare("UPDATE users SET last_seen_at = datetime('now') WHERE id = ?").run(userId);
+
+    // Join conversation rooms the user belongs to
+    socket.on('chat:join', (conversationId: string) => {
+      const member = db
+        .prepare('SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?')
+        .get(conversationId, userId);
+      if (member) {
+        socket.join(`conv:${conversationId}`);
+      }
+    });
+
+    socket.on('chat:leave', (conversationId: string) => {
+      socket.leave(`conv:${conversationId}`);
+    });
+
+    socket.on('chat:typing', (payload: { conversationId: string; isTyping: boolean }) => {
+      if (!payload?.conversationId) return;
+      socket.to(`conv:${payload.conversationId}`).emit('chat:typing', {
+        conversationId: payload.conversationId,
+        userId,
+        isTyping: Boolean(payload.isTyping),
+      });
+    });
+
+    // WebRTC Voice/Video Call Signaling (never raw media over WS)
+    socket.on('call:invite', (payload: { targetUserId: string; callId: string; callType: 'audio' | 'video'; callerName: string; callerAvatar?: string | null }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'call:incoming', {
+        ...payload,
+        callerId: userId,
+      });
+    });
+
+    socket.on('call:accept', (payload: { targetUserId: string; callId: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'call:accepted', { callId: payload.callId, byUserId: userId });
+    });
+
+    socket.on('call:reject', (payload: { targetUserId: string; callId: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'call:rejected', { callId: payload.callId, byUserId: userId });
+    });
+
+    socket.on('call:end', (payload: { targetUserId: string; callId: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'call:ended', { callId: payload.callId, byUserId: userId });
+    });
+
+    socket.on('webrtc:offer', (payload: { targetUserId: string; sdp: unknown; callId?: string; roomId?: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'webrtc:offer', { ...payload, fromUserId: userId });
+    });
+
+    socket.on('webrtc:answer', (payload: { targetUserId: string; sdp: unknown; callId?: string; roomId?: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'webrtc:answer', { ...payload, fromUserId: userId });
+    });
+
+    socket.on('webrtc:ice-candidate', (payload: { targetUserId: string; candidate: unknown; callId?: string; roomId?: string }) => {
+      if (!payload?.targetUserId) return;
+      emitToUser(payload.targetUserId, 'webrtc:ice-candidate', { ...payload, fromUserId: userId });
+    });
+
+    // Livestream room presence & real viewer count
+    socket.on('live:join', (roomId: string) => {
+      if (!roomId) return;
+      const banned = db
+        .prepare("SELECT 1 FROM live_room_roles WHERE room_id = ? AND user_id = ? AND role IN ('banned', 'kicked')")
+        .get(roomId, userId);
+      if (banned) {
+        socket.emit('live:error', { error: 'Bạn đã bị mời khỏi phòng LIVE này' });
+        return;
+      }
+      socket.join(`live:${roomId}`);
+      if (!liveRoomViewers.has(roomId)) liveRoomViewers.set(roomId, new Map());
+      liveRoomViewers.get(roomId)!.set(socket.id, userId);
+      const count = getRealViewerCount(roomId);
+      db.prepare(
+        'UPDATE live_rooms SET viewer_count = ?, peak_viewer_count = MAX(peak_viewer_count, ?) WHERE id = ?',
+      ).run(count, count, roomId);
+      emitToLiveRoom(roomId, 'live:viewer_count', { roomId, viewerCount: count });
+    });
+
+    socket.on('live:leave', (roomId: string) => {
+      if (!roomId) return;
+      socket.leave(`live:${roomId}`);
+      const map = liveRoomViewers.get(roomId);
+      if (map) {
+        map.delete(socket.id);
+        const count = getRealViewerCount(roomId);
+        db.prepare('UPDATE live_rooms SET viewer_count = ? WHERE id = ?').run(count, roomId);
+        emitToLiveRoom(roomId, 'live:viewer_count', { roomId, viewerCount: count });
+      }
+    });
+
+    socket.on('live:heart', (payload: { roomId: string; count?: number }) => {
+      if (!payload?.roomId) return;
+      const inc = Math.min(Math.max(Number(payload.count || 1), 1), 10);
+      db.prepare('UPDATE live_rooms SET total_hearts = total_hearts + ? WHERE id = ?').run(inc, payload.roomId);
+      emitToLiveRoom(payload.roomId, 'live:heart', { roomId: payload.roomId, userId, count: inc });
+    });
+
+    socket.on('disconnect', () => {
+      // Remove from live rooms
+      for (const [roomId, map] of liveRoomViewers.entries()) {
+        if (map.delete(socket.id)) {
+          const count = getRealViewerCount(roomId);
+          db.prepare('UPDATE live_rooms SET viewer_count = ? WHERE id = ?').run(count, roomId);
+          emitToLiveRoom(roomId, 'live:viewer_count', { roomId, viewerCount: count });
+        }
+      }
+
+      // Check if user still has another active socket
+      const userRoom = io.sockets.adapter.rooms.get(`user:${userId}`);
+      if (!userRoom || userRoom.size === 0) {
+        onlineUserIds.delete(userId);
+        db.prepare("UPDATE users SET last_seen_at = datetime('now') WHERE id = ?").run(userId);
+        io.emit('presence:offline', { userId });
+      }
+    });
+  });
+
+  log('info', 'Socket.IO realtime server initialized');
+  return io;
+}

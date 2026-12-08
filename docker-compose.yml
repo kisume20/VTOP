@@ -1,0 +1,51 @@
+services:
+  vtop-app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+    volumes:
+      - vtop_data:/app/server/data
+      - vtop_uploads:/app/server/uploads
+    depends_on:
+      - redis
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vtop
+      POSTGRES_USER: vtop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "-n"
+      - "--log-file=stdout"
+      - "--realm=vtop.local"
+      - "--lt-cred-mech"
+      - "--user=${TURN_USERNAME:-vtop}:${TURN_CREDENTIAL:-CHANGE_ME}"
+
+volumes:
+  vtop_data:
+  vtop_uploads:
+  pg_data:
+  redis_data:
