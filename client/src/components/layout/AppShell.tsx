@@ -260,87 +260,124 @@ export function AppShell({
           style={{ paddingTop: 'var(--safe-top)' }}
         >
           <div className="vtop-container px-4 sm:px-6 flex items-center justify-between gap-4 h-[60px]">
-            <button
-              type="button"
-              onClick={(e) => {
-                animatePop(e.currentTarget, 1.06);
-                navigate('/');
-              }}
-              className="flex items-center gap-2.5 cursor-pointer min-h-[44px] shrink-0"
-              aria-label="VTOP Trang chủ"
-            >
-              {/* Signature VTOP Emerald Squircle Logo (from VTOP_GUI_BAN) */}
-              <span className="relative w-10 h-10 rounded-[14px] bg-[#176451] text-[#D9E878] flex items-center justify-center shadow-[0_3px_12px_rgba(23,100,81,0.32)] -rotate-[5deg] font-display font-black text-[22px]">
-                V
-              </span>
-              <span className="text-[22px] vtop-brand-text">VTOP</span>
-            </button>
-
-            {/* Live Search Command Palette Input on Tablet/Desktop */}
-            <div className="hidden md:block flex-1 max-w-[460px] relative">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSearchOpen(false);
-                  if (quickQuery.trim()) navigate(`/search?q=${encodeURIComponent(quickQuery.trim())}`);
-                  else navigate('/search');
+            {/* Facebook-Style Clean Top Header: Brand + Search | Center Nav Icons (LG+) | Right Actions */}
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  animatePop(e.currentTarget, 1.06);
+                  navigate('/');
                 }}
-                className="flex items-center relative"
+                className="flex items-center gap-2.5 cursor-pointer min-h-[44px] shrink-0"
+                aria-label="VTOP Trang chủ"
               >
-                <Search className="w-4 h-4 vtop-muted absolute left-3.5 pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  value={quickQuery}
-                  onFocus={() => {
-                    if (liveResults) setSearchOpen(true);
-                  }}
-                  onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-                  onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Tìm kiếm người dùng, bài viết, LIVE..."
-                  className="w-full h-[40px] pl-10 pr-16 rounded-full vtop-surface-2 border border-transparent focus:border-[#176451]/60 outline-none text-[14px] transition-colors"
-                />
-                <span className="absolute right-3 text-[11px] font-semibold vtop-muted px-1.5 py-0.5 rounded border vtop-border pointer-events-none">
-                  Ctrl K
+                {/* Signature VTOP Emerald Squircle Logo */}
+                <span className="relative w-10 h-10 rounded-[14px] bg-[#176451] text-[#D9E878] flex items-center justify-center shadow-[0_3px_12px_rgba(23,100,81,0.32)] -rotate-[5deg] font-display font-black text-[22px]">
+                  V
                 </span>
-              </form>
+                <span className="text-[22px] vtop-brand-text">VTOP</span>
+              </button>
 
-              {searchOpen && liveResults && (
-                <div
-                  ref={dropdownRef}
-                  className="absolute left-0 right-0 top-[46px] z-50 vtop-elevated rounded-2xl p-2.5 shadow-2xl space-y-2 max-h-[380px] overflow-y-auto"
+              {/* Compact Search Input */}
+              <div className="hidden md:block w-[240px] xl:w-[270px] relative">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSearchOpen(false);
+                    if (quickQuery.trim()) navigate(`/search?q=${encodeURIComponent(quickQuery.trim())}`);
+                    else navigate('/search');
+                  }}
+                  className="flex items-center relative"
                 >
-                  {liveResults.users?.slice(0, 3).map((u: any) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onMouseDown={() => navigate(`/profile/${u.username}`)}
-                      className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
-                    >
-                      <Avatar src={u.avatarUrl} name={u.displayName} size="sm" verified={u.verified} />
-                      <div className="min-w-0">
-                        <div className="text-[14px] font-bold truncate">{u.displayName}</div>
-                        <div className="text-[12px] vtop-muted truncate">@{u.username}</div>
-                      </div>
-                    </button>
-                  ))}
-                  {liveResults.posts?.slice(0, 2).map((p: any) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onMouseDown={() => navigate(`/post/${p.id}`)}
-                      className="w-full p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
-                    >
-                      <div className="text-[12px] font-bold text-[#176451]">{p.author.displayName}</div>
-                      <div className="text-[13px] line-clamp-1">{p.content}</div>
-                    </button>
-                  ))}
-                  {liveResults.users?.length === 0 && liveResults.posts?.length === 0 && (
-                    <div className="text-[13px] vtop-muted text-center py-3">Không có kết quả khớp với "{quickQuery}"</div>
-                  )}
-                </div>
-              )}
+                  <Search className="w-4 h-4 vtop-muted absolute left-3.5 pointer-events-none" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={quickQuery}
+                    onFocus={() => {
+                      if (liveResults) setSearchOpen(true);
+                    }}
+                    onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
+                    onChange={(e) => setQuickQuery(e.target.value)}
+                    placeholder="Tìm kiếm trên VTOP..."
+                    className="w-full h-[40px] pl-10 pr-12 rounded-full vtop-surface-2 border border-transparent focus:border-[#176451]/60 outline-none text-[14px] transition-colors"
+                  />
+                  <span className="absolute right-3 text-[10.5px] font-semibold vtop-muted px-1.5 py-0.5 rounded border vtop-border pointer-events-none">
+                    Ctrl K
+                  </span>
+                </form>
+
+                {searchOpen && liveResults && (
+                  <div
+                    ref={dropdownRef}
+                    className="absolute left-0 right-0 top-[46px] z-50 vtop-elevated rounded-2xl p-2.5 shadow-2xl space-y-2 max-h-[380px] overflow-y-auto"
+                  >
+                    {liveResults.users?.slice(0, 3).map((u: any) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onMouseDown={() => navigate(`/profile/${u.username}`)}
+                        className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                      >
+                        <Avatar src={u.avatarUrl} name={u.displayName} size="sm" verified={u.verified} />
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-bold truncate">{u.displayName}</div>
+                          <div className="text-[12px] vtop-muted truncate">@{u.username}</div>
+                        </div>
+                      </button>
+                    ))}
+                    {liveResults.posts?.slice(0, 2).map((p: any) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onMouseDown={() => navigate(`/post/${p.id}`)}
+                        className="w-full p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-left cursor-pointer"
+                      >
+                        <div className="text-[12px] font-bold text-[#176451]">{p.author.displayName}</div>
+                        <div className="text-[13px] line-clamp-1">{p.content}</div>
+                      </button>
+                    ))}
+                    {liveResults.users?.length === 0 && liveResults.posts?.length === 0 && (
+                      <div className="text-[13px] vtop-muted text-center py-3">Không có kết quả khớp với "{quickQuery}"</div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
+
+            {/* Centered Facebook-Style Desktop Nav Tabs */}
+            <nav aria-label="Điều hướng nhanh" className="hidden lg:flex items-center gap-1 flex-1 justify-center max-w-[540px]">
+              {[
+                { path: '/', label: 'Trang chủ', icon: Home },
+                { path: '/reels', label: 'VTOK', icon: Clapperboard },
+                { path: '/friends', label: 'Bạn bè', icon: Users },
+                { path: '/live', label: 'LIVE & PK', icon: Radio },
+                { path: '/games', label: 'Giải trí', icon: Gamepad2 },
+                { path: '/community', label: 'Fanpage', icon: Compass },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = t.path === '/' ? pathname === '/' : pathname === t.path || pathname.startsWith(`${t.path}/`);
+                return (
+                  <button
+                    key={t.path}
+                    type="button"
+                    title={t.label}
+                    aria-label={t.label}
+                    onClick={() => navigate(t.path)}
+                    className={`relative flex-1 h-[48px] max-w-[88px] rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
+                      active
+                        ? 'text-[#176451] dark:text-[#8FE3C4]'
+                        : 'vtop-muted hover:bg-black/5 dark:hover:bg-white/6 hover:text-[var(--vtop-text)]'
+                    }`}
+                  >
+                    <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.9} />
+                    {active && (
+                      <span className="absolute bottom-0 left-2 right-2 h-[3px] rounded-t-full bg-[#176451] dark:bg-[#8FE3C4]" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -394,44 +431,6 @@ export function AppShell({
             style={{ transform: 'scaleX(0)' }}
           />
         </header>
-      )}
-
-      {/* Persistent "Khám phá VTOP" Balanced Full-Width Shortcut Bar */}
-      {!hideHeader && !hideBottomNav && (
-        <div className="w-full vtop-surface border-b vtop-border">
-          <div className="vtop-container px-3 sm:px-6 py-2.5">
-            <div className="flex md:grid md:grid-cols-7 items-stretch gap-2.5 overflow-x-auto no-scrollbar">
-              {KHAMP_TOOLS.map((tool) => {
-                const active =
-                  tool.path === '/' ? pathname === '/' : pathname === tool.path || pathname.startsWith(`${tool.path}/`);
-                return (
-                  <button
-                    key={tool.path}
-                    type="button"
-                    onClick={() => navigate(tool.path)}
-                    className={`flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 rounded-[16px] border shrink-0 cursor-pointer transition-all pressable ${
-                      tool.cardBg
-                    } ${
-                      active
-                        ? 'ring-2 ring-[#176451] dark:ring-[#8FE3C4] shadow-sm'
-                        : 'hover:brightness-[0.97]'
-                    }`}
-                  >
-                    <span className={`w-8 h-8 rounded-[11px] flex items-center justify-center text-[16px] shrink-0 ${tool.iconBg}`}>
-                      {tool.emoji}
-                    </span>
-                    <span className="text-left min-w-0">
-                      <span className="block text-[13px] font-extrabold leading-tight truncate">{tool.label}</span>
-                      <span className="hidden lg:block text-[11px] opacity-75 font-semibold leading-tight truncate">
-                        {tool.sub}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Main Layout: 3-Col Flagship on XL Desktop (Left Rail + Content), Clean Mobile/Tablet below XL */}

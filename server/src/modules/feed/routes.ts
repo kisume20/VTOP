@@ -572,6 +572,10 @@ feedRouter.get('/:postId/comments', optionalAuth, (req, res) => {
         )?.reaction_type || null)
       : null;
 
+    const editCount = (
+      db.prepare('SELECT COUNT(*) as c FROM comment_edits WHERE comment_id = ?').get(r.id) as { c: number }
+    ).c;
+
     return {
       id: r.id,
       postId: r.post_id,
@@ -593,6 +597,8 @@ feedRouter.get('/:postId/comments', optionalAuth, (req, res) => {
       myReaction,
       repliesCount: 0,
       replies: [],
+      isEdited: editCount > 0,
+      editCount,
       createdAt: r.created_at,
       updatedAt: r.updated_at,
     };
@@ -684,13 +690,51 @@ feedRouter.patch('/comments/:commentId', requireAuth, (req, res, next) => {
   try {
     const content = z.string().trim().min(1).max(2000).parse(req.body?.content);
     const db = getDb();
-    const row = db.prepare('SELECT author_id FROM comments WHERE id = ? AND is_deleted = 0').get(String(req.params.commentId)) as
-      | { author_id: string }
-      | undefined;
+    const commentId = String(req.params.commentId);
+    const row = db
+      .prepare('SELECT author_id, content FROM comments WHERE id = ? AND is_deleted = 0')
+      .get(commentId) as { author_id: string; content: string } | undefined;
     if (!row) throw new AppError(404, 'Không tìm thấy bình luận');
     if (row.author_id !== req.user!.id) throw new AppError(403, 'Bạn không có quyền sửa bình luận này');
-    db.prepare("UPDATE comments SET content = ?, updated_at = datetime('now') WHERE id = ?").run(content, String(req.params.commentId));
-    res.json({ ok: true, content });
+
+    if (row.content !== content) {
+      db.prepare('INSERT INTO comment_edits (id, comment_id, previous_content) VALUES (?, ?, ?)').run(
+        uuid(),
+        commentId,
+        row.content,
+      );
+      db.prepare("UPDATE comments SET content = ?, updated_at = datetime('now') WHERE id = ?").run(content, commentId);
+    }
+    const editCount = (
+      db.prepare('SELECT COUNT(*) as c FROM comment_edits WHERE comment_id = ?').get(commentId) as { c: number }
+    ).c;
+    res.json({ ok: true, content, isEdited: editCount > 0, editCount });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Comment edit history
+feedRouter.get('/comments/:commentId/history', optionalAuth, (req, res, next) => {
+  try {
+    const db = getDb();
+    const commentId = String(req.params.commentId);
+    const comment = db
+      .prepare('SELECT id, content, created_at, updated_at FROM comments WHERE id = ? AND is_deleted = 0')
+      .get(commentId) as { id: string; content: string; created_at: string; updated_at: string } | undefined;
+    if (!comment) throw new AppError(404, 'Không tìm thấy bình luận');
+
+    const edits = db
+      .prepare('SELECT id, previous_content, edited_at FROM comment_edits WHERE comment_id = ? ORDER BY edited_at DESC')
+      .all(commentId) as Array<{ id: string; previous_content: string; edited_at: string }>;
+
+    res.json({
+      commentId: comment.id,
+      currentContent: comment.content,
+      createdAt: comment.created_at,
+      updatedAt: comment.updated_at,
+      edits: edits.map((e) => ({ id: e.id, content: e.previous_content, editedAt: e.edited_at })),
+    });
   } catch (err) {
     next(err);
   }

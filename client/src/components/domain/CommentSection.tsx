@@ -1,11 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Send, Trash2 } from 'lucide-react';
+import { History, Pencil, Send, Trash2 } from 'lucide-react';
 import type { CommentItem } from '@vtop/shared';
-import { Avatar, EmptyState, LoadingIndicator } from '../ui';
+import { Avatar, Button, EmptyState, LoadingIndicator, Modal } from '../ui';
+import { CrownBadge } from './CrownBadge';
 import { apiRequest } from '../../lib/api';
 import { formatRelativeTime } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+
+interface CommentHistoryPayload {
+  commentId: string;
+  currentContent: string;
+  createdAt: string;
+  updatedAt: string;
+  edits: Array<{ id: string; content: string; editedAt: string }>;
+}
 
 export function CommentSection({
   postId,
@@ -21,6 +30,16 @@ export function CommentSection({
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Inline edit state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  // Edit history modal state
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyData, setHistoryData] = useState<CommentHistoryPayload | null>(null);
 
   const load = async () => {
     try {
@@ -56,13 +75,158 @@ export function CommentSection({
     }
   };
 
+  const startEdit = (c: CommentItem) => {
+    setEditingId(c.id);
+    setEditText(c.content);
+  };
+
+  const saveEdit = async (commentId: string) => {
+    if (!editText.trim()) return;
+    setSavingEdit(true);
+    try {
+      await apiRequest(`/posts/comments/${commentId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ content: editText.trim() }),
+      });
+      setEditingId(null);
+      setEditText('');
+      await load();
+      showToast('Đã cập nhật bình luận', 'success');
+    } catch (err: any) {
+      showToast(err.message || 'Không thể sửa bình luận', 'error');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const handleDelete = async (commentId: string) => {
     try {
       await apiRequest(`/posts/comments/${commentId}`, { method: 'DELETE' });
       await load();
+      showToast('Đã xóa bình luận', 'success');
     } catch {
       showToast('Không thể xóa bình luận', 'error');
     }
+  };
+
+  const openHistory = async (commentId: string) => {
+    setHistoryOpen(true);
+    setHistoryLoading(true);
+    setHistoryData(null);
+    try {
+      const res = await apiRequest<CommentHistoryPayload>(`/posts/comments/${commentId}/history`, { skipDedup: true });
+      setHistoryData(res);
+    } catch {
+      showToast('Không thể tải lịch sử chỉnh sửa', 'error');
+      setHistoryOpen(false);
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const renderCommentNode = (c: CommentItem, isReply = false) => {
+    const canEdit = user?.id === c.author.id;
+    const canDelete =
+      user?.id === c.author.id || ['moderator', 'admin', 'super_admin'].includes(user?.role || '');
+    const isEditing = editingId === c.id;
+
+    return (
+      <div className="flex items-start gap-2.5">
+        <Avatar src={c.author.avatarUrl} name={c.author.displayName} size={isReply ? 'xs' : 'sm'} />
+        <div className="flex-1 min-w-0">
+          {isEditing ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveEdit(c.id);
+              }}
+              className="space-y-2"
+            >
+              <input
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setEditingId(null);
+                    setEditText('');
+                  }
+                }}
+                autoFocus
+                className="w-full min-h-[40px] px-3.5 rounded-2xl vtop-surface-2 border border-[#176451] text-[14.5px] outline-none"
+              />
+              <div className="flex items-center gap-2">
+                <Button size="sm" type="submit" loading={savingEdit} disabled={!editText.trim()}>
+                  Lưu
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    setEditingId(null);
+                    setEditText('');
+                  }}
+                >
+                  Hủy
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className={`inline-block max-w-full rounded-2xl vtop-surface-2 ${isReply ? 'px-3 py-1.5' : 'px-3.5 py-2'}`}>
+              <div className="text-[14px] font-bold flex items-center gap-1.5 flex-wrap">
+                <span>{c.author.displayName}</span>
+                <CrownBadge crownLevel={c.author.crownLevel} enabled={c.author.crownEnabled} compact />
+              </div>
+              <div className="text-[15px] break-words">{c.content}</div>
+            </div>
+          )}
+
+          {!isEditing && (
+            <div className="flex items-center flex-wrap gap-3 px-2 mt-1 text-[12.5px] vtop-muted">
+              <span>{formatRelativeTime(c.createdAt)}</span>
+              {c.isEdited && (
+                <button
+                  type="button"
+                  onClick={() => openHistory(c.id)}
+                  className="inline-flex items-center gap-1 font-semibold text-[#176451] hover:underline cursor-pointer"
+                  title="Xem lịch sử chỉnh sửa"
+                >
+                  <History className="w-3 h-3" />
+                  Đã chỉnh sửa
+                </button>
+              )}
+              {user && !isReply && (
+                <button
+                  type="button"
+                  onClick={() => setReplyTo({ id: c.id, name: c.author.displayName })}
+                  className="font-semibold hover:underline cursor-pointer"
+                >
+                  Trả lời
+                </button>
+              )}
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => startEdit(c)}
+                  className="inline-flex items-center gap-0.5 font-semibold hover:text-[#176451] cursor-pointer"
+                >
+                  <Pencil className="w-3 h-3" /> Sửa
+                </button>
+              )}
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(c.id)}
+                  className="inline-flex items-center gap-0.5 font-semibold text-[#F0445D] hover:underline cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" /> Xóa
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   if (loading) return <LoadingIndicator />;
@@ -75,47 +239,13 @@ export function CommentSection({
         <div className="space-y-3">
           {comments.map((c) => (
             <div key={c.id} className="space-y-2">
-              <div className="flex items-start gap-2.5">
-                <Avatar src={c.author.avatarUrl} name={c.author.displayName} size="sm" />
-                <div className="flex-1 min-w-0">
-                  <div className="inline-block max-w-full px-3.5 py-2 rounded-2xl vtop-surface-2">
-                    <div className="text-[14px] font-bold">{c.author.displayName}</div>
-                    <div className="text-[15px] break-words">{c.content}</div>
-                  </div>
-                  <div className="flex items-center gap-3 px-2 mt-1 text-[13px] vtop-muted">
-                    <span>{formatRelativeTime(c.createdAt)}</span>
-                    {user && (
-                      <button
-                        type="button"
-                        onClick={() => setReplyTo({ id: c.id, name: c.author.displayName })}
-                        className="font-semibold cursor-pointer"
-                      >
-                        Trả lời
-                      </button>
-                    )}
-                    {user?.id === c.author.id && (
-                      <button type="button" onClick={() => handleDelete(c.id)} className="text-[#F0445D] cursor-pointer">
-                        <Trash2 className="w-3.5 h-3.5 inline" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+              {renderCommentNode(c, false)}
 
               {/* Nested replies */}
               {c.replies && c.replies.length > 0 && (
                 <div className="pl-10 space-y-2">
                   {c.replies.map((r) => (
-                    <div key={r.id} className="flex items-start gap-2">
-                      <Avatar src={r.author.avatarUrl} name={r.author.displayName} size="xs" />
-                      <div className="flex-1 min-w-0">
-                        <div className="inline-block max-w-full px-3 py-1.5 rounded-2xl vtop-surface-2">
-                          <div className="text-[14px] font-bold">{r.author.displayName}</div>
-                          <div className="text-[15px] break-words">{r.content}</div>
-                        </div>
-                        <div className="text-[12px] vtop-muted px-2 mt-0.5">{formatRelativeTime(r.createdAt)}</div>
-                      </div>
-                    </div>
+                    <div key={r.id}>{renderCommentNode(r, true)}</div>
                   ))}
                 </div>
               )}
@@ -152,6 +282,33 @@ export function CommentSection({
           </div>
         </form>
       )}
+
+      {/* Comment Edit History Modal */}
+      <Modal open={historyOpen} onClose={() => setHistoryOpen(false)} title="Lịch sử chỉnh sửa bình luận">
+        {historyLoading ? (
+          <LoadingIndicator />
+        ) : !historyData ? (
+          <div className="text-center py-6 text-[14px] vtop-muted">Không có lịch sử chỉnh sửa.</div>
+        ) : (
+          <div className="space-y-3 max-h-[55vh] overflow-y-auto">
+            <div className="p-3 rounded-2xl bg-[#EAF3E9] dark:bg-[#173026] border border-[#176451]/25">
+              <div className="text-[11.5px] font-extrabold text-[#176451] dark:text-[#8FE3C4] mb-1">
+                Phiên bản hiện tại · {formatRelativeTime(historyData.updatedAt)}
+              </div>
+              <div className="text-[14.5px] break-words">{historyData.currentContent}</div>
+            </div>
+
+            {historyData.edits.map((ed, idx) => (
+              <div key={ed.id} className="p-3 rounded-2xl vtop-surface-2 border vtop-border">
+                <div className="text-[11.5px] font-semibold vtop-muted mb-1">
+                  {idx === historyData.edits.length - 1 ? 'Bản gốc' : `Bản trước đó`} · {formatRelativeTime(ed.editedAt)}
+                </div>
+                <div className="text-[14px] break-words">{ed.content}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

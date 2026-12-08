@@ -101,6 +101,8 @@ export interface CommentItem {
   myReaction: ReactionType | null;
   repliesCount: number;
   replies?: CommentItem[];
+  isEdited?: boolean;
+  editCount?: number;
   createdAt: string;
   updatedAt: string;
 }
